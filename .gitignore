@@ -1,0 +1,21 @@
+# Build-Ausgaben
+bin/
+obj/
+dist/
+build/
+*.exe
+*.syso
+/src/seite.html
+
+# Abhängigkeiten
+node_modules/
+
+# Temporäre Dateien
+*.tmp
+*.temp
+*.log
+*.bak
+*~
+.DS_Store
+Thumbs.db
+__pycache__/
