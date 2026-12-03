@@ -8,7 +8,13 @@ Abgedeckt ist der Normalfall: eine Rechnung mit deutscher Umsatzsteuer zu einem 
 
 ### Im Browser
 
-Die Seite ist eine einzige Datei, [`docs/index.html`](docs/index.html), ohne Server und ohne fremde Bibliotheken: herunterladen und doppelklicken. Am einfachsten auf der GitHub-Seite des Projekts über „Code“ → „Download ZIP“ alles laden, entpacken und im Ordner `docs` die Datei `index.html` öffnen. Im Netz steht die Seite unter https://klotzkette.github.io/E-Rechnung/.
+**Vom Desktop starten**
+
+1. Mit der rechten Maustaste auf [Formular als HTML-Datei](https://klotzkette.github.io/E-Rechnung/index.html) klicken und „Link speichern unter …“ wählen.
+2. Als Speicherort **Desktop** wählen, den Dateinamen `index.html` beibehalten und auf „Speichern“ klicken.
+3. Auf dem Desktop die Datei `index.html` doppelt anklicken. Das Formular öffnet sich im Standardbrowser und funktioniert auch ohne Internetverbindung.
+
+[Formular online öffnen](https://klotzkette.github.io/E-Rechnung/)
 
 1. Oben das Rechnungsformat wählen. In der Voreinstellung entsteht ein **ZUGFeRD-PDF mit eingebetteter XRechnung**, wenn alle XRechnungsangaben vorliegen. Fehlen Zusatzangaben, wechselt das Formular automatisch zum ZUGFeRD-Profil **EN 16931**. Das aktive Profil steht bereits vor dem Speichern im Formular. **Nur ZUGFeRD** verwendet immer EN 16931. **Nur XRechnung** verlangt die vollständigen Angaben und liefert eine eigenständige XML-Datei.
 2. Unter „Meine Angaben“ Absender, Steuer- und Bankdaten eintragen. Wer diese Angaben für weitere Rechnungen übernehmen möchte, kann das Speichern dort aktivieren.
