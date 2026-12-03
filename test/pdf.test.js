@@ -4,7 +4,7 @@
 // Gesichert wird der Aufbau, an dem Lesbarkeit und Anerkennung hängen: Kopf und Ende der Datei, eine
 // Querverweistabelle, die auf echte Objekte zeigt, genau ein Anhang mit dem vorgeschriebenen Namen und
 // bytegleich der XML, die Metadaten (PDF/A-3 B, Profil, Dateiname), das Ausgabefarbprofil, eingebettete
-// Schriften (mit Umriss für jedes gesetzte Zeichen), genau eine A4-Seite, vollständigen Text bei 11 pt
+// Schriften (mit Umriss für jedes gesetzte Zeichen), bis zu drei A4-Seiten, vollständigen Text bei 11 pt
 // und die Zurückweisung zu umfangreicher Eingaben. Dazu der Inhalt des Briefs: die Tage, die Beträge und die
 // Kennungen, die eine Rechnung nennen muss. Und: In jeder Zeitzone entsteht dieselbe Rechnung.
 //
@@ -138,7 +138,7 @@ function pruefeLage(p, wozu) {
 }
 
 // ---------------------------------------------------------------------------------------------- Beispiele
-const VIELE = Array.from({length: 45}, (_, i) => ({text: `Position ${i + 1} mit einer langen Bezeichnung, die umbrochen werden muss, weil sie nicht in eine Zeile passt`, betrag: `${100 + i},99`}));
+const VIELE = Array.from({length: 120}, (_, i) => ({text: `Position ${i + 1} mit einer langen Bezeichnung, die umbrochen werden muss, weil sie nicht in eine Zeile passt`, betrag: `${100 + i},99`}));
 const FAELLE = {
   kurz: eingabe(),
   en16931: eingabe({absender: {telefon: ""}}),
@@ -454,6 +454,36 @@ test("Seiten: Alle Briefzeilen stehen bei 11 Punkt rechts und links innerhalb ei
   for (const pos of FAELLE.lang.positionen) assert.ok(ganzerText(texte).includes(pos.betrag));
 });
 
+for (const [sprache, erwartet, laenge] of [["de", 2, 2500], ["en", 3, 5000]]) {
+  test(`Eine Position über ${erwartet} Seiten (${sprache}): korrekte Fußzeilen, vollständiger Text und ein Betrag`, async () => {
+    const text = "Q".repeat(laenge);
+    const e = eingabe({sprache, empfaenger: {referenz: "REF"}, absender: {kontakt: "Buchhaltung"}, positionen: [{text, betrag: "75"}]});
+    const a = await E.erzeuge({...e, format: "hybrid"}, mittel, JETZT);
+    assert.ok(a.ok, JSON.stringify(a.fehler));
+    const p = pdfLies(a.pdf), seiten = pruefeLage(p, "lange Position");
+    assert.equal(a.seiten, erwartet);
+    assert.equal(seiten.length, erwartet);
+    assert.match(verweis(p, katalog(p).dict, "Pages").dict, new RegExp(`/Count ${erwartet}\\b`));
+    assert.equal(anzahlZeichen(seiten, "Q"), laenge);
+    assert.ok(seiten.filter(zeilen => zeilen.some(z => z.text.includes("Q"))).length > 1, "dieselbe Position wird über den Seitenwechsel weitergesetzt");
+    for (const [i, zeilen] of seiten.entries()) {
+      assert.ok(zeilen.every(z => z.gr === 11));
+      const fuss = zeilen.at(-1), folio = sprache === "de" ? `Seite ${i + 1} von ${erwartet}` : `Page ${i + 1} of ${erwartet}`;
+      assert.ok(fuss.text.includes(a.nummer) && fuss.text.endsWith(folio), fuss.text);
+      assert.ok(zeilen.slice(0, -1).every(z => z.y > fuss.y + 12), "der Seitenfuß hat Abstand zum Brief");
+    }
+    const position = seiten.flat().filter(z => z.text === (sprache === "de" ? "75,00" : "75.00"));
+    assert.equal(position.length, 1, "der Einzelbetrag erscheint nur einmal");
+    const ende = seiten.flat().findLast(z => z.text.includes("Q"));
+    assert.equal(position[0].y, ende.y, "der Betrag steht bei der letzten Zeile der Position");
+    assert.ok(a.xmlText.includes(text));
+    const xml = await E.erzeuge({...e, format: "xml"}, mittel, JETZT);
+    assert.equal(xml.pdf, null);
+    assert.equal(xml.seiten, erwartet);
+    assert.equal(xml.xmlText, a.xmlText);
+  });
+}
+
 test("PDF: Zeichen, die die Schrift nicht drucken kann, werden gemeldet statt verschluckt", async () => {
   const a = await E.erzeuge(eingabe({leistung: "Beratung 日本 im Dezember"}), mittel, JETZT);
   assert.equal(a.ok, false);
@@ -485,7 +515,7 @@ for (const [feld, baue] of Object.entries({
   const a = await E.erzeuge(ein(n), mittel, JETZT);
   assert.ok(a.ok, JSON.stringify(a.fehler));
   const seiten = pruefeLage(pdfLies(a.pdf), feld);
-  assert.equal(seiten.length, 1);
+  assert.equal(seiten.length, 3);
   assert.equal(anzahlZeichen(seiten, "Q"), n);
   for (const format of ["zugferd", "hybrid", "xml"]) {
     const zuLang = ein(n + 1);
@@ -497,11 +527,11 @@ for (const [feld, baue] of Object.entries({
 });
 
 test("Seitengrenze misst Wortbreite und berücksichtigt auch unfertige Positionen", async () => {
-  const zahl = zeichen => groesstePassende(12000, n => eingabe({leistung: zeichen.repeat(n)}));
+  const zahl = zeichen => groesstePassende(40000, n => eingabe({leistung: zeichen.repeat(n)}));
   assert.ok(zahl("i") > zahl("W") * 2);
   const ein = n => eingabe({positionen: VIELE.slice(0, n)});
   const n = groesstePassende(VIELE.length, ein);
-  assert.equal((await E.erzeuge(ein(n), mittel, JETZT)).seiten, 1);
+  assert.equal((await E.erzeuge(ein(n), mittel, JETZT)).seiten, 3);
   const zuViele = ein(n + 1);
   assert.equal((await E.erzeuge(zuViele, mittel, JETZT)).ok, false);
   zuViele.positionen = zuViele.positionen.map(p => ({...p, betrag: ""}));

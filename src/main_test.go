@@ -279,32 +279,34 @@ func TestVorhanden(t *testing.T) {
 func TestSchreibe(t *testing.T) {
 	dir := t.TempDir()
 	pfad := filepath.Join(dir, "datei.json")
-	if err := schreibe(pfad, []byte("eins"), 0o600); err != nil {
+	if err := schreibe(pfad, []byte("eins"), 0o600, true); err != nil {
 		t.Fatal(err)
 	}
-	if err := schreibe(pfad, []byte("zwei"), 0o600); err != nil {
+	if err := schreibe(pfad, []byte("zwei"), 0o600, true); err != nil {
 		t.Fatal(err)
 	}
 	if ist, _ := os.ReadFile(pfad); string(ist) != "zwei" {
 		t.Errorf("nicht ersetzt: %q", ist)
 	}
-	// Das Schreiben scheitert schon an der Zwischendatei: Die bisherige Datei bleibt unversehrt.
+	// Dateien unter dem früheren PID-basierten Zwischennamen gehören dem Nutzer.
 	neu := fmt.Sprintf("%s.%d.neu", pfad, os.Getpid())
-	os.Mkdir(neu, 0o755)
-	if err := schreibe(pfad, []byte("drei"), 0o600); err == nil {
-		t.Error("Fehler beim Schreiben nicht gemeldet")
+	if err := os.WriteFile(neu, []byte("behalten"), 0o600); err != nil {
+		t.Fatal(err)
 	}
-	if ist, _ := os.ReadFile(pfad); string(ist) != "zwei" {
-		t.Errorf("bisherige Datei nach misslungenem Schreiben: %q", ist)
+	if err := schreibe(pfad, []byte("drei"), 0o600, true); err != nil {
+		t.Fatal(err)
+	}
+	if ist, err := os.ReadFile(neu); err != nil || string(ist) != "behalten" {
+		t.Fatal("Fremde Datei angefasst", err)
 	}
 	os.Remove(neu)
 	// Das Austauschen scheitert (Ziel ist ein Verzeichnis): Fehler, keine Zwischendatei bleibt liegen.
 	ziel := filepath.Join(dir, "verzeichnis")
 	os.Mkdir(ziel, 0o755)
-	if err := schreibe(ziel, []byte("x"), 0o600); err == nil {
+	if err := schreibe(ziel, []byte("x"), 0o600, true); err == nil {
 		t.Error("Fehler beim Austauschen nicht gemeldet")
 	}
-	if err := schreibe(filepath.Join(dir, "fehlt", "datei.json"), []byte("x"), 0o600); err == nil {
+	if err := schreibe(filepath.Join(dir, "fehlt", "datei.json"), []byte("x"), 0o600, true); err == nil {
 		t.Error("fehlender Ordner nicht gemeldet")
 	}
 	if r := reste(dir); len(r) != 0 {
@@ -512,6 +514,7 @@ func TestOrdnerwahl(t *testing.T) {
 	}
 
 	auswahl := neu
+	a.festesZiel = true // -out darf im Dialog bewusst ersetzt werden.
 	aufrufe := 0
 	a.ordnerDialog = func(start string, englisch bool) (string, error) {
 		aufrufe++
@@ -525,6 +528,9 @@ func TestOrdnerwahl(t *testing.T) {
 	}
 	if m := alsJSON(t, ruf(h, "POST", path, prüfHost, prüfToken, nil)); m["ok"] != true || m["ordner"] != neu {
 		t.Fatal(m)
+	}
+	if a.festesZiel {
+		t.Fatal("Manuelle Auswahl erlaubt keinen Ersatzordner")
 	}
 	if pfad, fluechtig := ausgabeOrdner("", a.datenPfad, alter, true); pfad != neu || fluechtig {
 		t.Fatal("Ordnerwahl nicht dauerhaft gespeichert", pfad)
@@ -565,5 +571,96 @@ func TestStandardOrdner(t *testing.T) {
 	}
 	if pfad, _ := ausgabeOrdner("", filepath.Join(t.TempDir(), "daten.json"), standard, false); pfad != standard {
 		t.Fatal("Erster Start wählt nicht Desktop/Rechnungen", pfad)
+	}
+}
+
+func TestErsatzordner(t *testing.T) {
+	a, h := prüfApp(t)
+	heim := t.TempDir()
+	t.Setenv("HOME", heim)
+	t.Setenv("USERPROFILE", heim)
+	t.Setenv("LOCALAPPDATA", heim)
+	t.Setenv("TMPDIR", heim)
+	blockiert := a.ordner
+	if err := os.Remove(blockiert); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(blockiert, []byte("blockiert"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	wunsch := func() map[string]any {
+		return alsJSON(t, ruf(h, "GET", "/vorhanden?n=a.pdf&n=a.xml", prüfHost, prüfToken, nil))
+	}
+	speichere := func(ort, name, ersetzen string) map[string]any {
+		return alsJSON(t, ruf(h, "POST", "/speichern?"+url.Values{"n": {name}, "ziel": {ort}, "ersetzen": {ersetzen}}.Encode(), prüfHost, prüfToken, []byte("neu")))
+	}
+
+	a.festesZiel = true
+	if m := wunsch(); m["ok"] != false || m["code"] != "directory-unavailable" {
+		t.Fatal("Stiller Wechsel trotz -out:", m)
+	}
+	a.festesZiel = false
+	ersatz := filepath.Join(heim, "Rechnungen")
+	if err := os.Mkdir(ersatz, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	pdf := filepath.Join(ersatz, "a.pdf")
+	if err := os.WriteFile(pdf, []byte("alt"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	m := wunsch()
+	list := m["vorhanden"].([]any)
+	if m["ordner"] != ersatz || m["ausweich"] != true || len(list) != 1 || list[0] != "a.pdf" {
+		t.Fatal(m)
+	}
+	if m := speichere(ersatz, "a.pdf", "0"); m["code"] != "exists" {
+		t.Fatal(m)
+	}
+	if data, err := os.ReadFile(pdf); err != nil || string(data) != "alt" {
+		t.Fatal("Ungefragt überschrieben:", err)
+	}
+	if m := speichere(ersatz, "a.pdf", "1"); m["ok"] != true || m["ausweich"] != true || m["fluechtig"] != false {
+		t.Fatal(m)
+	}
+	if m := speichere(ersatz, "a.xml", "0"); m["ok"] != true || m["ordner"] != ersatz {
+		t.Fatal(m)
+	}
+	if a.ordner != blockiert {
+		t.Fatal("Gespeicherte Wahl verloren", a.ordner)
+	}
+
+	// Fällt der Ordner erst nach der Kollisionsprüfung aus, die XML nicht woanders ablegen.
+	if err := os.Rename(ersatz, ersatz+"-alt"); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(ersatz, []byte("blockiert"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if m := speichere(ersatz, "a.xml", "0"); m["ok"] != false {
+		t.Fatal(m)
+	}
+	tmp := wunsch()["ordner"].(string)
+	if tmp == ersatz || tmp == blockiert {
+		t.Fatal(tmp)
+	}
+	if m := speichere(tmp, "a.pdf", "0"); m["ordner"] != tmp || m["fluechtig"] != true {
+		t.Fatal(m)
+	}
+	if runtime.GOOS != "windows" {
+		if info, err := os.Stat(tmp); err != nil || info.Mode().Perm()&0o077 != 0 {
+			t.Fatal("Temporärer Ordner nicht privat:", info, err)
+		}
+	}
+	if m := wunsch(); m["ordner"] != tmp {
+		t.Fatal("Temporäres Ziel nicht stabil:", m)
+	}
+	if err := os.Remove(blockiert); err != nil {
+		t.Fatal(err)
+	}
+	if m := wunsch(); m["ordner"] != blockiert || m["ausweich"] != false {
+		t.Fatal("Primäres Ziel nicht wieder gewählt:", m)
+	}
+	if m := speichere(tmp, "a.xml", "0"); m["code"] != "directory-changed" {
+		t.Fatal("Alte Freigabe genutzt:", m)
 	}
 }

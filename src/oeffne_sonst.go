@@ -49,3 +49,12 @@ func ordnerWaehlen(start string, englisch bool) (string, error) {
 	}
 	return strings.TrimSuffix(string(aus), "\n"), nil
 }
+
+func privaterTempOrdner() (string, error) {
+	return os.MkdirTemp("", "E-Rechnung-") // 0700, auch unter einem gemeinsam genutzten /tmp
+}
+
+func veroeffentlicheNeu(quelle, ziel string) error {
+	// Der Aufrufer entfernt den temporären Namen nach der Veröffentlichung.
+	return os.Link(quelle, ziel)
+}

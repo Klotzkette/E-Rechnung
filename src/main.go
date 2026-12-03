@@ -62,13 +62,19 @@ func grund(err error) string {
 
 // schreibe legt die Datei erst vollständig unter einem Zwischennamen ab und tauscht sie dann gegen die bisherige aus.
 // Misslingt das Schreiben (Platte voll, Absturz), bleibt die bisherige Datei unversehrt.
-func schreibe(pfad string, roh []byte, modus os.FileMode) error {
-	// Mehrere laufende App-Instanzen können dieselbe Datei aktualisieren.
-	neu := fmt.Sprintf("%s.%d.neu", pfad, os.Getpid())
-	f, err := os.OpenFile(neu, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, modus)
+func schreibe(pfad string, roh []byte, modus os.FileMode, ersetzen bool) error {
+	// O_EXCL schützt auch vor vorhandenen Verknüpfungen. OpenFile wendet die
+	// Benutzer-umask auf den endgültigen Modus an.
+	var zufall [16]byte
+	if _, err := rand.Read(zufall[:]); err != nil {
+		return err
+	}
+	neu := filepath.Join(filepath.Dir(pfad), ".e-rechnung-"+hex.EncodeToString(zufall[:])+".neu")
+	f, err := os.OpenFile(neu, os.O_WRONLY|os.O_CREATE|os.O_EXCL, modus)
 	if err != nil {
 		return err
 	}
+	defer os.Remove(neu)
 	_, err = f.Write(roh)
 	if err == nil {
 		err = f.Sync()
@@ -78,14 +84,16 @@ func schreibe(pfad string, roh []byte, modus os.FileMode) error {
 	}
 	if err == nil {
 		for versuch := 0; ; versuch++ { // Windows: Virenscanner halten neue Dateien manchmal kurz fest
-			if err = os.Rename(neu, pfad); err == nil || versuch == 4 {
+			if ersetzen {
+				err = os.Rename(neu, pfad)
+			} else {
+				err = veroeffentlicheNeu(neu, pfad)
+			}
+			if err == nil || errors.Is(err, fs.ErrExist) || versuch == 4 {
 				break
 			}
 			time.Sleep(50 * time.Millisecond)
 		}
-	}
-	if err != nil {
-		os.Remove(neu)
 	}
 	return err
 }
@@ -99,7 +107,8 @@ func standardOrdner() (string, bool) {
 	if heim, err := os.UserHomeDir(); err == nil {
 		return filepath.Join(heim, "Rechnungen"), false
 	}
-	return filepath.Join(os.TempDir(), "Rechnungen"), true
+	dir, _ := privaterTempOrdner()
+	return dir, true
 }
 
 func ausgabeOrdner(wunsch, datenPfad, standard string, fluechtig bool) (string, bool) {
@@ -194,10 +203,58 @@ type app struct {
 	besucht                  atomic.Bool
 	ordnerDialog             func(string, bool) (string, error)
 	dialogMu                 sync.Mutex
+	festesZiel               bool            // -out: der Skriptaufruf verlangt genau diesen Pfad
+	aktiverOrdner            string          // zuletzt auf Kollisionen geprüfter Ordner
+	tempOrdner               string          // privater letzter Ausweg für diese Sitzung
+	gespeichertIn            map[string]bool // nur tatsächlich verwendete Ordner im Explorer öffnen
 }
 
 func neueApp(ordner, datenPfad, token string, port int) *app {
-	return &app{ordner: ordner, datenPfad: datenPfad, token: token, port: port, wacht: neuerWaechter(), ordnerDialog: ordnerWaehlen}
+	return &app{ordner: ordner, datenPfad: datenPfad, token: token, port: port, wacht: neuerWaechter(), ordnerDialog: ordnerWaehlen, aktiverOrdner: ordner, gespeichertIn: make(map[string]bool)}
+}
+
+// Eine neue, zufällig benannte Probe kann keine bereits vorhandene Datei ersetzen.
+func pruefeOrdner(dir string) error {
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		return err
+	}
+	f, err := os.CreateTemp(dir, ".e-rechnung-*")
+	if err != nil {
+		return err
+	}
+	_, err = f.Write([]byte{0})
+	if e := f.Close(); err == nil {
+		err = e
+	}
+	if e := os.Remove(f.Name()); err == nil {
+		err = e
+	}
+	return err
+}
+
+// Vor dem Bestätigen vorhandener Dateien wird der wirkliche Speicherort festgelegt.
+// Der gespeicherte Ordnerwunsch bleibt erhalten und wird bei der nächsten Rechnung erneut geprüft.
+func (a *app) waehleSchreibziel() (string, error) {
+	err := pruefeOrdner(a.ordner)
+	if err == nil {
+		return a.ordner, nil
+	}
+	if a.festesZiel {
+		return "", err
+	}
+	if heim, e := os.UserHomeDir(); e == nil {
+		dir := filepath.Join(heim, "Rechnungen")
+		if dir != a.ordner && pruefeOrdner(dir) == nil {
+			return dir, nil
+		}
+	}
+	if a.tempOrdner == "" {
+		a.tempOrdner, err = privaterTempOrdner()
+		if err != nil {
+			return "", err
+		}
+	}
+	return a.tempOrdner, pruefeOrdner(a.tempOrdner)
 }
 
 // erlaubt lässt nur die eigene Seite zu: richtige Adresse (kein fremder Hostname) und das Kennwort dieser Sitzung.
@@ -267,7 +324,7 @@ func (a *app) handler() http.Handler {
 			if alt, err := os.ReadFile(a.datenPfad); err == nil && len(alt) > 0 && !json.Valid(alt) {
 				os.Rename(a.datenPfad, a.datenPfad+".defekt") // beschädigte Angaben aufheben statt sie zu überschreiben
 			}
-			if err := schreibe(a.datenPfad, roh, 0o600); err != nil {
+			if err := schreibe(a.datenPfad, roh, 0o600, true); err != nil {
 				antwort(w, map[string]any{"ok": false, "fehler": err.Error()})
 				return
 			}
@@ -309,19 +366,29 @@ func (a *app) handler() http.Handler {
 		}
 		a.mu.Lock()
 		defer a.mu.Unlock()
-		if ziel := r.URL.Query().Get("ziel"); ziel != "" && ziel != a.ordner {
+		ziel := r.URL.Query().Get("ziel")
+		if ziel == "" { // bestehende Clients ohne Ordnerprüfung bleiben beim gewählten Ordner
+			ziel = a.ordner
+		} else if ziel != a.aktiverOrdner {
 			antwort(w, map[string]any{"ok": false, "fehler": "Der Speicherordner wurde geändert. Bitte erneut speichern.", "code": "directory-changed"})
 			return
 		}
-		if err := os.MkdirAll(a.ordner, 0o755); err != nil { // Ordner inzwischen gelöscht oder umbenannt: wie beim Start neu anlegen
-			antwort(w, map[string]any{"ok": false, "fehler": "Der Ordner " + a.ordner + " ist nicht mehr erreichbar (" + grund(err) + ")."})
+		if err := os.MkdirAll(ziel, 0o700); err != nil {
+			antwort(w, map[string]any{"ok": false, "fehler": "Der Ordner " + ziel + " ist nicht mehr erreichbar (" + grund(err) + ")."})
 			return
 		}
-		if err := schreibe(filepath.Join(a.ordner, name), roh, 0o644); err != nil {
+		vorgabe := r.URL.Query().Get("ersetzen")
+		ersetzen := vorgabe == "1" || (vorgabe == "" && ziel == a.ordner) // v1.2 kannte den Parameter nicht
+		if err := schreibe(filepath.Join(ziel, name), roh, 0o644, ersetzen); err != nil {
+			if !ersetzen && errors.Is(err, fs.ErrExist) {
+				antwort(w, map[string]any{"ok": false, "fehler": "Die Datei existiert bereits: " + name, "code": "exists"})
+				return
+			}
 			antwort(w, map[string]any{"ok": false, "fehler": name + " ließ sich nicht speichern – ist die Datei noch in einem anderen Programm geöffnet? (" + grund(err) + ")"})
 			return
 		}
-		antwort(w, map[string]any{"ok": true, "ordner": a.ordner, "name": name, "fluechtig": a.fluechtig})
+		a.gespeichertIn[ziel] = true
+		antwort(w, map[string]any{"ok": true, "ordner": ziel, "name": name, "fluechtig": ziel == a.tempOrdner || (ziel == a.ordner && a.fluechtig), "ausweich": ziel != a.ordner})
 	})
 	mux.HandleFunc("/vorhanden", func(w http.ResponseWriter, r *http.Request) { // welche dieser Dateien liegen schon im Ordner? Die Seite fragt nach, bevor sie etwas ersetzt
 		if !a.erlaubt(w, r) {
@@ -329,22 +396,39 @@ func (a *app) handler() http.Handler {
 		}
 		a.mu.Lock()
 		defer a.mu.Unlock()
+		ziel, err := a.waehleSchreibziel()
+		if err != nil {
+			antwort(w, map[string]any{"ok": false, "code": "directory-unavailable", "fehler": "Kein beschreibbarer Speicherordner verfügbar (" + grund(err) + ")."})
+			return
+		}
 		da := []string{}
 		for _, n := range r.URL.Query()["n"] {
 			if name := dateiname(n); name != "" {
-				if _, err := os.Stat(filepath.Join(a.ordner, name)); err == nil {
+				if _, err := os.Lstat(filepath.Join(ziel, name)); err == nil {
 					da = append(da, name)
+				} else if !errors.Is(err, fs.ErrNotExist) {
+					antwort(w, map[string]any{"ok": false, "code": "directory-unavailable", "fehler": "Dateien in " + ziel + " sind nicht lesbar (" + grund(err) + ")."})
+					return
 				}
 			}
 		}
-		antwort(w, map[string]any{"ok": true, "vorhanden": da, "ordner": a.ordner})
+		a.aktiverOrdner = ziel
+		antwort(w, map[string]any{"ok": true, "vorhanden": da, "ordner": ziel, "ausweich": ziel != a.ordner})
 	})
 	mux.HandleFunc("/zielordner", a.zielordner)
 	mux.HandleFunc("/ordner", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method == http.MethodPost && a.erlaubt(w, r) {
 			a.mu.Lock()
-			ordner := a.ordner
+			ordner := r.URL.Query().Get("ziel")
+			if ordner == "" {
+				ordner = a.aktiverOrdner
+			}
+			erlaubterOrdner := a.gespeichertIn[ordner] || ordner == a.ordner
 			a.mu.Unlock()
+			if info, err := os.Stat(ordner); !erlaubterOrdner || err != nil || !info.IsDir() {
+				http.Error(w, "Ordner nicht verfügbar", http.StatusBadRequest)
+				return
+			}
 			oeffne(ordner)
 			antwort(w, map[string]any{"ok": true})
 		}
@@ -398,11 +482,12 @@ func (a *app) zielordner(w http.ResponseWriter, r *http.Request) {
 
 		a.mu.Lock()
 		defer a.mu.Unlock()
-		if err := schreibe(a.datenPfad+".ordner", []byte(ordner), 0o600); err != nil {
+		if err := schreibe(a.datenPfad+".ordner", []byte(ordner), 0o600, true); err != nil {
 			antwort(w, map[string]any{"ok": false, "fehler": err.Error()})
 			return
 		}
-		a.ordner, a.fluechtig = ordner, false
+		a.ordner, a.aktiverOrdner = ordner, ordner
+		a.fluechtig, a.festesZiel = false, false
 		antwort(w, map[string]any{"ok": true, "ordner": ordner})
 	default:
 		http.Error(w, "nur GET oder POST", http.StatusMethodNotAllowed)
@@ -414,6 +499,13 @@ func main() {
 	wunschDaten := flag.String("daten", "", "Datei für die gemerkten Angaben")
 	flag.Parse()
 	standard, fluechtig := standardOrdner()
+	if standard == "" {
+		if *wunschOrdner == "" {
+			fehlermeldung("Die App findet keinen verfügbaren Speicherordner. Bitte mit -out ORDNER starten.")
+			os.Exit(1)
+		}
+		standard = *wunschOrdner
+	}
 	datenPfad := datenOrt(*wunschDaten, standard)
 	ordner, fluechtig := ausgabeOrdner(*wunschOrdner, datenPfad, standard, fluechtig)
 
@@ -429,6 +521,7 @@ func main() {
 	adresse := fmt.Sprintf("http://127.0.0.1:%d/?t=%s", port, token)
 	a := neueApp(ordner, datenPfad, token, port)
 	a.fluechtig = fluechtig
+	a.festesZiel = *wunschOrdner != ""
 
 	go func() { // beenden, wenn das letzte Fenster geschlossen wurde oder sich lange niemand meldet
 		for {

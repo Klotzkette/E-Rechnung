@@ -479,17 +479,50 @@ test("Steuerzeichen: Ein halbes Zeichenpaar oder U+FFFE wird gemeldet oder entfe
   }
 });
 
-test("Formatwahl: Bei beiden XRechnungsvarianten sind Kontakt und Käuferreferenz erforderlich", async () => {
-  for (const format of ["hybrid", "xml"]) {
-    const ohneKontakt = await E.erzeuge(eingabe({format, empfaenger: {email: "", referenz: ""}}), mittel, JETZT);
-    assert.equal(ohneKontakt.ok, false);
-    assert.ok(ohneKontakt.fehler.some(f => f.includes("Käuferreferenz")));
-    assert.ok(ohneKontakt.fehler.some(f => f.includes("Kontaktperson")));
-    assert.ok(ohneKontakt.fehler.some(f => f.includes("E-Mail-Adresse des Empfängers")));
+test("Formatwahl: Im Hybridformular führen fehlende XRechnungsangaben zum angekündigten EN-16931-PDF", async () => {
+  const basis = eingabe({format: "hybrid", absender: {kontakt: "Buchhaltung"}, empfaenger: {referenz: "KUNDE-314"}});
+  for (const [seite, feld, de, en] of [
+    ["absender", "kontakt", "Kontaktperson", "contact person"],
+    ["absender", "telefon", "Telefonnummer", "phone number"],
+    ["absender", "email", "E-Mail-Adresse des Absenders", "sender email"],
+    ["empfaenger", "email", "E-Mail-Adresse des Empfängers", "recipient email"],
+    ["empfaenger", "referenz", "Käuferreferenz", "buyer reference"],
+  ]) {
+    for (const sprache of ["de", "en"]) {
+      const e = {...basis, sprache, [seite]: {...basis[seite], [feld]: ""}};
+      const v = E.vorschau(e), a = await E.erzeuge(e, mittel, JETZT);
+      assert.equal(a.ok, true, a.fehlerText?.join("\n"));
+      assert.deepEqual(v.fehler, []);
+      assert.equal(v.profil, "en16931");
+      assert.equal(a.profil, v.profil);
+      assert.match(v.profilHinweis, /EN 16931/);
+      assert.ok(v.profilHinweis.includes(sprache === "de" ? de : en));
+      assert.ok(a.hinweisText.includes(v.profilHinweis));
+      assert.equal(profilKennung(xmlLies(a.xmlText)), URN_EN);
+      const pdf = Buffer.from(a.pdf).toString("latin1");
+      assert.match(pdf, /<fx:ConformanceLevel>EN 16931<\/fx:ConformanceLevel>/);
+      assert.match(pdf, /<fx:DocumentFileName>factur-x.xml<\/fx:DocumentFileName>/);
+      assert.match(a.namen.xml, /factur-x/);
+    }
   }
+  const komplett = E.vorschau(basis);
+  assert.equal(komplett.profil, "xrechnung");
+  assert.equal(komplett.profilHinweis, "");
+  const ungueltig = E.vorschau({...basis, empfaenger: {...basis.empfaenger, email: "keineAdresse"}});
+  assert.ok(ungueltig.fehler.length > 0);
 });
 
-test("Formatwahl: Die gewählte Ausgabe bestimmt Nutzdatei und Profil unabhängig von den Kontaktdaten", async () => {
+test("Formatwahl: Reine XRechnung meldet fehlende Zusatzangaben ohne Profilwechsel", async () => {
+  const e = eingabe({format: "xml", empfaenger: {email: "", referenz: ""}});
+  assert.equal(E.vorschau(e).profil, "xrechnung");
+  assert.match(E.vorschau(e).profilHinweis, /Käuferreferenz/);
+  const a = await E.erzeuge(e, mittel, JETZT);
+  assert.equal(a.ok, false);
+  for (const feld of ["Käuferreferenz", "Kontaktperson", "E-Mail-Adresse des Empfängers"])
+    assert.ok(a.fehler.some(f => f.includes(feld)));
+});
+
+test("Formatwahl: Vollständige Angaben liefern die gewählte Nutzdatei und das passende Profil", async () => {
   const beispiel = eingabe({absender: {kontakt: "Buchhaltung"}, empfaenger: {referenz: "KUNDE-314"}});
   for (const format of ["hybrid", "xml", "zugferd"]) {
     const a = await E.erzeuge({...beispiel, format}, mittel, JETZT);

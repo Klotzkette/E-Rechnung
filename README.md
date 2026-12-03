@@ -10,15 +10,15 @@ Abgedeckt ist der Normalfall: eine Rechnung mit deutscher Umsatzsteuer zu einem 
 
 Die Seite ist eine einzige Datei, [`docs/index.html`](docs/index.html), ohne Server und ohne fremde Bibliotheken: herunterladen und doppelklicken. Am einfachsten auf der GitHub-Seite des Projekts über „Code“ → „Download ZIP“ alles laden, entpacken und im Ordner `docs` die Datei `index.html` öffnen. Im Netz steht die Seite unter https://klotzkette.github.io/E-Rechnung/.
 
-1. Oben das Rechnungsformat wählen. Voreingestellt ist **XRechnung im ZUGFeRD-PDF**. Die PDF enthält die strukturierte XRechnungs-XML. **Nur ZUGFeRD** erzeugt ein PDF mit XML im Profil EN 16931 und benötigt weniger Eingaben. **Nur XRechnung** liefert die XML als eigenständige Rechnungsdatei.
+1. Oben das Rechnungsformat wählen. In der Voreinstellung entsteht ein **ZUGFeRD-PDF mit eingebetteter XRechnung**, wenn alle XRechnungsangaben vorliegen. Fehlen Zusatzangaben, wechselt das Formular automatisch zum ZUGFeRD-Profil **EN 16931**. Das aktive Profil steht bereits vor dem Speichern im Formular. **Nur ZUGFeRD** verwendet immer EN 16931. **Nur XRechnung** verlangt die vollständigen Angaben und liefert eine eigenständige XML-Datei.
 2. Unter „Meine Angaben“ Absender, Steuer- und Bankdaten eintragen. Wer diese Angaben für weitere Rechnungen übernehmen möchte, kann das Speichern dort aktivieren.
-3. Den Rechnungsbrief ausfüllen. Für beide XRechnungsvarianten gehören auch Kontaktperson oder Abteilung, Telefon, die E-Mail-Adressen beider Seiten und die vom Käufer vorgegebene Referenz dazu. Bei öffentlichen Auftraggebern kann das die Leitweg-ID sein.
-4. Die Rechnung speichern. Für einen Ausdruck „PDF zum Drucken öffnen“ wählen oder die gespeicherte PDF öffnen. Ihr Rechnungsbrief umfasst eine A4-Seite in einer eingebetteten, Times-kompatiblen Schrift mit 11 Punkt. Beim Ausfüllen meldet das Formular, wenn eine weitere Eingabe den verfügbaren Platz überschreitet.
+3. Den Rechnungsbrief ausfüllen. Verlangt der Empfänger eine XRechnung, Kontaktperson oder Abteilung, Telefon, die E-Mail-Adressen beider Seiten und die vom Käufer vorgegebene Referenz ergänzen. Bei öffentlichen Auftraggebern kann das die Leitweg-ID sein.
+4. Die Rechnung speichern. Für einen Ausdruck „PDF zum Drucken öffnen“ wählen oder die gespeicherte PDF öffnen. Der Rechnungsbrief darf bis zu drei A4-Seiten umfassen. Die Schrift bleibt bei 11 Punkt und ist Times-kompatibel. Mehrseitige Briefe tragen Seitenzahlen. Eine Eingabe, die eine vierte Seite erfordern würde, meldet das Formular bereits beim Ausfüllen.
 5. „Nächste Rechnung“ öffnet einen leeren Brief mit einem Vorschlag für die nächste Rechnungsnummer.
 
 ### Windows-App
 
-`E-Rechnung-Formular.exe` per Doppelklick starten: Das Formular öffnet sich im Standardbrowser und wird genauso ausgefüllt. Die App schlägt den Ordner „Rechnungen“ auf dem Desktop vor. Über die Ordnerwahl lässt sich ein anderes Ziel festlegen. Bei den PDF-Formaten legt die App auch die separate XML ab. Die App beendet sich, wenn das Formular geschlossen wird.
+`E-Rechnung-Formular.exe` per Doppelklick starten. Das Formular öffnet sich im Standardbrowser. Die App speichert im Ordner „Rechnungen“ auf dem Desktop oder im selbst gewählten Zielordner. Kann sie dort nicht schreiben, verwendet sie „Rechnungen“ im Benutzerordner. Ist auch dieser gesperrt, weicht sie auf einen privaten temporären Ordner aus. Nach dem Speichern zeigt sie den tatsächlichen Pfad an. Dateien aus dem temporären Ordner bitte an einen dauerhaften Ort verschieben. Bei der nächsten Rechnung versucht die App wieder den bevorzugten Ordner. Bei den PDF-Formaten legt sie auch die separate XML ab. Die App beendet sich, wenn das Formular geschlossen wird.
 
 Die fertige `E-Rechnung-Formular.exe` hängt samt Prüfsumme `SHA256SUMS.txt` an jeder Veröffentlichung auf der GitHub-Seite dieses Projekts („Releases“). Die jeweils neueste steht unter https://github.com/Klotzkette/E-Rechnung/releases/latest.
 
@@ -45,7 +45,12 @@ In Browsern mit Ordnerzugriff können Sie beim ersten Speichern den Desktop oder
 
 ## Rechnung prüfen
 
-Prüfen Sie vor dem Versand Empfänger, Leistung, Beträge und Bankverbindung. Für eine technische Prüfung können Sie ein unabhängiges Werkzeug verwenden. Zur Sichtprüfung können Sie freiwillig bei ELSTER Ihre gespeicherte Rechnungs-XML auswählen und ansehen. Über die Weitergabe der Datei entscheiden Sie selbst. [E-Rechnung bei ELSTER ansehen](https://www.elster.de/eportal/e-rechnung)
+Das Formular prüft die Eingaben und rechnet selbst. Eine Gewähr für die Richtigkeit der Rechnung gibt es nicht.
+
+- Vor dem Versand die gespeicherte Rechnung öffnen und lesen. Stimmen Empfänger, Leistung, Beträge und Bankverbindung? Beachten Sie auch die Hinweise, die das Formular nach dem Speichern anzeigt.
+- Vor dem ersten Versand eine Rechnung mit einem unabhängigen Prüfprogramm prüfen lassen. Dafür eignen sich der KoSIT-Validator für XRechnung, Mustangproject für ZUGFeRD und veraPDF für PDF/A-3. Bei Bedarf kann die Steuerberatung bei der Prüfung helfen.
+
+Zur Sichtprüfung können Sie freiwillig bei ELSTER Ihre gespeicherte Rechnungs-XML auswählen und ansehen. Über die Weitergabe der Datei entscheiden Sie selbst. [E-Rechnung bei ELSTER ansehen](https://www.elster.de/eportal/e-rechnung)
 
 ## Windows-App selbst bauen
 

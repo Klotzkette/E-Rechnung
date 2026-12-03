@@ -135,7 +135,7 @@ footer summary{cursor:pointer;color:var(--akzent)}
 <header class="spalte">
   <div>
     <h1 data-en="E-invoice form">E-Rechnung-Formular</h1>
-    <p data-en="A one-page A4 invoice set in an 11-point Times-compatible font.">Ein Rechnungsbrief auf einer A4-Seite, mit Times-kompatibler Schrift in 11 Punkt.</p>
+    <p data-en="Up to three A4 pages in an 11-point Times-compatible font.">Bis zu drei A4-Seiten in Times-kompatibler Schrift mit 11 Punkt.</p>
   </div>
   <label class="sprachwahl"><span data-en="Language">Sprache</span>
     <select id="sprache"><option value="de" lang="de">Deutsch</option><option value="en" lang="en">English</option></select>
@@ -147,11 +147,12 @@ footer summary{cursor:pointer;color:var(--akzent)}
 <label class="formatwahl" for="rechnungsformat">
   <span data-en="Invoice format">Rechnungsformat</span>
   <select id="rechnungsformat">
-    <option value="hybrid" data-en="XRechnung in a ZUGFeRD PDF">XRechnung im ZUGFeRD-PDF</option>
+    <option value="hybrid" data-en="ZUGFeRD PDF (XRechnung when details are complete)">ZUGFeRD-PDF (XRechnung bei vollständigen Angaben)</option>
     <option value="zugferd" data-en="ZUGFeRD only (PDF, EN 16931)">Nur ZUGFeRD (PDF, EN 16931)</option>
     <option value="xml" data-en="XRechnung only (XML)">Nur XRechnung (XML)</option>
   </select>
 </label>
+<p id="profilhinweis" role="status" hidden></p>
 <details class="angaben" id="angaben">
   <summary data-en="My details">Meine Angaben <span id="angabenstand">einmal eintragen</span></summary>
   <div class="raster">
@@ -256,7 +257,7 @@ footer summary{cursor:pointer;color:var(--akzent)}
 <footer class="spalte">
   <p data-en="Your invoice is created entirely on this device. Nothing is uploaded.">Die Rechnung entsteht vollständig auf diesem Gerät. Es wird nichts hochgeladen. <span id="merkt">Ihre Absender- und Standardangaben werden auf Wunsch gespeichert. Dieser Browser merkt sich außerdem die zuletzt verwendeten Empfänger und die vergebenen Rechnungsnummern – solange er die Daten dieser Seite behält. In privaten Fenstern, beim Löschen der Website-Daten und in manchen Browsern nach längerer Pause gehen sie verloren; unter „Meine Angaben“ lassen sie sich deshalb als Datei sichern.</span> <button type="button" class="still" id="vergiss" data-en="Delete saved details">Gemerktes löschen</button></p>
   <p id="dateihinweis" hidden data-en="You opened a local HTML file. Chrome and Edge may allow other local HTML files to read the saved details. Use trusted HTML files or the Windows app.">Diese Seite ist als Datei vom Rechner geöffnet: In Chrome und Edge kann dann jede andere so geöffnete HTML-Datei die gemerkten Angaben lesen. Öffnen Sie dort keine HTML-Dateien aus unbekannter Quelle oder nutzen Sie die Windows-App.</p>
-  <p data-en="The default is a ZUGFeRD PDF/A-3 with embedded XRechnung XML. You can also choose a ZUGFeRD EN 16931 PDF or a standalone XRechnung XML. It covers invoices with a single German VAT rate, payable in full. Excluded cases include VAT exemptions, small-business exemptions, reverse charge and other invoices without German VAT, mixed VAT rates, disbursements, advance or final invoices, early-payment discounts, credit notes and corrections.">Voreingestellt ist ein ZUGFeRD-PDF/A-3 mit eingebetteter XRechnungs-XML. Alternativ können Sie ein ZUGFeRD-PDF im Profil EN 16931 oder eine eigenständige XRechnungs-XML wählen. Abgedeckt ist der Normalfall: eine Rechnung mit deutscher Umsatzsteuer zu einem einzigen Steuersatz, zahlbar ohne Abzug. Nicht dazu gehören steuerfreie Umsätze, Kleinunternehmer, Reverse Charge und andere Rechnungen ohne deutsche Umsatzsteuer (häufig bei Kunden im Ausland), mehrere Steuersätze in einer Rechnung, durchlaufende Posten (etwa verauslagte Gerichtskosten), Voraus-, Anzahlungs- und Schlussrechnungen, Skonto, Gutschriften und Korrekturen.</p>
+  <p data-en="The default is a ZUGFeRD PDF/A-3. It embeds XRechnung XML when all XRechnung details are provided and EN 16931 XML otherwise. You can also choose a ZUGFeRD EN 16931 PDF or a standalone XRechnung XML. It covers invoices with a single German VAT rate, payable in full. Excluded cases include VAT exemptions, small-business exemptions, reverse charge and other invoices without German VAT, mixed VAT rates, disbursements, advance or final invoices, early-payment discounts, credit notes and corrections.">Voreingestellt ist ein ZUGFeRD-PDF/A-3. Bei vollständigen XRechnungsangaben enthält es XRechnungs-XML, andernfalls XML im Profil EN 16931. Alternativ können Sie ein ZUGFeRD-PDF im Profil EN 16931 oder eine eigenständige XRechnungs-XML wählen. Abgedeckt ist der Normalfall: eine Rechnung mit deutscher Umsatzsteuer zu einem einzigen Steuersatz, zahlbar ohne Abzug. Nicht dazu gehören steuerfreie Umsätze, Kleinunternehmer, Reverse Charge und andere Rechnungen ohne deutsche Umsatzsteuer (häufig bei Kunden im Ausland), mehrere Steuersätze in einer Rechnung, durchlaufende Posten (etwa verauslagte Gerichtskosten), Voraus-, Anzahlungs- und Schlussrechnungen, Skonto, Gutschriften und Korrekturen.</p>
   <p data-en="Printing this page does not include the invoice XML. To print your invoice, open the saved PDF.">Der Druck dieser Seite über den Browser ergibt keine E-Rechnung, weil dabei keine XML eingebettet wird. Drucken Sie bei Bedarf die gespeicherte PDF.</p>
   <details><summary data-en="Font and licence">Schrift und Lizenz</summary><pre id="lizenz"><span data-en="Rechnung Serif (Regular, Bold) is a renamed subset of Liberation Serif 2.1.5 with Latin characters and no hinting.">Rechnung Serif (Regular, Bold) ist eine veränderte Fassung der Schrift Liberation Serif 2.1.5:
 auf lateinische Zeichen verkleinert, ohne Hinting, umbenannt.</span>
@@ -1282,7 +1283,7 @@ WFlaIAAAAAAAACSfAAAPhAAAtsNYWVogAAAAAAAAYpcAALeHAAAY2XBhcmEAAAAAAAMAAAACZmYAAPKn
    PDF/A-3b mit eingebetteter XML. Keine fremden Bibliotheken; läuft im Browser und in Node. */
 const ERechnung = (() => {
 "use strict";
-const VERSION = "1.2";
+const VERSION = "1.3";
 const MONATE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const LAENDER = {AT: "Österreich", CH: "Schweiz", FR: "Frankreich", NL: "Niederlande", BE: "Belgien", LU: "Luxemburg", IT: "Italien",
@@ -1577,29 +1578,34 @@ function aufbereiten(e, heute = new Date()) {
   r.faellig = new Date(r.datum.getTime() + r.tage * 86400000);
   [r.fristBrief, r.fristXML] = fristText(r.tage, r.faellig, sprache);
 
-  // Profil: XRECHNUNG nur, wenn alles da ist, was die deutschen Regeln (BR-DE, PEPPOL-R010/R020) verlangen
-  const fehlt = [];
-  if (!E.email) fehlt.push(["die E-Mail-Adresse des Empfängers", "the recipient’s email address"]);
-  if (!A.email) fehlt.push(["Ihre E-Mail-Adresse", "your email address"]);
-  if (!A.telefon) fehlt.push(["Ihre Telefonnummer", "your phone number"]);
-  // Ältere Aufrufer ohne Formatwahl behalten die bisherige automatische Profilauswahl.
-  const automatisch = !e.format;
-  r.profil = e.format === "zugferd" || (automatisch && fehlt.length) ? PROFILE.en16931 : PROFILE.xrechnung;
-  if (!automatisch && r.profil === PROFILE.xrechnung) {
-    for (const [wert, de, en] of [
-      [a.kontakt, "Meine Angaben: Kontaktperson oder Abteilung", "My details: contact person or department"],
-      [A.telefon, "Meine Angaben: Telefonnummer", "My details: telephone number"],
-      [A.email, "Meine Angaben: E-Mail-Adresse", "My details: email address"],
-      [E.email, "E-Mail-Adresse des Empfängers", "Recipient email address"],
-      [E.referenz, "Käuferreferenz", "Buyer reference"],
-    ]) {
-      if (!sauber(wert)) melde(de + " fehlt für XRechnung.", en + " is required for XRechnung.");
+  // Nur im alten Aufruf ohne Formatwahl ersetzten Name und Rechnungsnummer fehlende Kontaktperson und Referenz.
+  const zusatz = [
+    [A.telefon, "Telefonnummer des Absenders", "sender phone number", "Meine Angaben: Telefonnummer"],
+    [A.email, "E-Mail-Adresse des Absenders", "sender email address", "Meine Angaben: E-Mail-Adresse"],
+    [E.email, "E-Mail-Adresse des Empfängers", "recipient email address", "E-Mail-Adresse des Empfängers"],
+  ];
+  if (e.format) zusatz.push(
+    [sauber(a.kontakt), "Kontaktperson oder Abteilung", "contact person or department", "Meine Angaben: Kontaktperson oder Abteilung"],
+    [E.referenz, "Käuferreferenz", "buyer reference", "Käuferreferenz"]
+  );
+  const fehlt = zusatz.filter(([wert]) => !wert);
+  const streng = e.format === "xml", nurEN = e.format === "zugferd";
+  r.profil = nurEN || (!streng && fehlt.length) ? PROFILE.en16931 : PROFILE.xrechnung;
+  r.profilHinweis = "";
+  if (!nurEN && fehlt.length) {
+    const de = "Für XRechnung noch erforderlich: " + fehlt.map(f => f[1]).join(", ") + ".";
+    const eng = "Still needed for XRechnung: " + fehlt.map(f => f[2]).join(", ") + ".";
+    if (streng) {
+      r.profilHinweis = en ? eng : de;
+      for (const [, , feldEN, feldDE] of fehlt) melde(feldDE + " fehlt für XRechnung.", feldEN + " is required for XRechnung.");
+    } else {
+      hinweis("Das PDF enthält XML im ZUGFeRD-Profil EN 16931. " + de,
+        "The PDF contains XML using the ZUGFeRD EN 16931 profile. " + eng);
+      r.profilHinweis = hinweisText[hinweisText.length - 1];
+      if (istLeitweg(E.referenz)) hinweis("Die Referenz ist eine Leitweg-ID. Behörden verlangen in der Regel XRechnung. Bitte ergänzen Sie dafür die fehlenden Angaben.",
+        "The reference is a Leitweg-ID. Public authorities generally require XRechnung. Complete the missing details to use that profile.");
     }
   }
-  if (automatisch && fehlt.length) hinweis("Für das Profil XRECHNUNG fehlt noch: " + fehlt.map(f => f[0]).join(", ") + ". Erzeugt wird ZUGFeRD im Profil EN 16931 – zwischen Unternehmen ebenfalls eine E-Rechnung; Behörden verlangen in der Regel das Profil XRECHNUNG.",
-    "Missing for the XRECHNUNG profile: " + fehlt.map(f => f[1]).join(", ") + ". The invoice uses the ZUGFeRD EN 16931 profile, which businesses can use. Public authorities generally require XRECHNUNG.");
-  if (automatisch && fehlt.length && istLeitweg(E.referenz)) hinweis("Die Referenz ist eine Leitweg-ID, der Empfänger also wohl eine Behörde: Bitte erst die fehlenden Angaben ergänzen.",
-    "The reference is a Leitweg-ID, so the recipient is likely a public authority. Please complete the missing details first.");
   // Hinweise zum Inhalt stehen hinter denen zum Profil
   if (landOk(E.land) && E.land !== "DE") hinweis(`Der Empfänger sitzt im Ausland (${landName(E.land)}). Dieses Formular weist immer deutsche Umsatzsteuer aus. ` +
     "Bei Leistungen an Unternehmen im Ausland ist das häufig falsch, und zu Unrecht ausgewiesene Steuer schulden Sie dem Finanzamt trotzdem. Bitte vor dem Versand prüfen.",
@@ -1922,6 +1928,7 @@ class TTF {
 
 // ------------------------------------------------------------------------------------------------ PDF/A-3b
 const SEITE_B = 595.28, SEITE_H = 841.89, LINKS = 70.8, RECHTS = 527.2, OBEN = 72.0, UNTEN = 780.0, ZH = 12.65, GR = 11;
+const MAX_SEITEN = 3, FUSS = 36;
 const X_POS = 124.8, X_SUM = 160.8, X_BETRAG = 344.6, X_WERT = 325.0, ABSATZ = 10.0, HAENG = 18.0, X_BANK = LINKS + 35.4;
 
 function lat(s) { const a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; }
@@ -1951,11 +1958,17 @@ const z2 = x => x.toFixed(2);
 class Satz {
   constructor(reg, fett, nurMessen = false) {
     this.reg = reg; this.fett = fett; this.nurMessen = nurMessen;
-    this.inhalt = ""; this.y = OBEN; this.passt = true;
+    this.seiten = [""]; this.y = OBEN; this.passt = true;
+  }
+  // Kurze zusammengehörige Blöcke gemeinsam umbrechen. Lange Blöcke setzen sich zeilenweise fort.
+  platz(zeilen = 1) {
+    if (this.y + zeilen * ZH <= UNTEN) return;
+    if (this.seiten.length === MAX_SEITEN) { this.passt = false; return; }
+    this.seiten.push("");
+    this.y = OBEN;
   }
   schreib(s) {
-    if (this.y + ZH > UNTEN) this.passt = false;
-    if (!this.nurMessen) this.inhalt += s;
+    if (this.passt && !this.nurMessen) this.seiten[this.seiten.length - 1] += s;
   }
   vor(n = 1) { this.y += ZH * n; }
   f(fett) { return fett ? [this.fett, "F2"] : [this.reg, "F1"]; }
@@ -1963,8 +1976,9 @@ class Satz {
   grundlinie() { return SEITE_H - (this.y + ZH / 2 + 0.3 * GR); }
   links(x, t, fett = false) {
     if (!t) return;
+    this.platz();
     if (x < LINKS - 0.01 || x + this.breite(t, fett) > RECHTS + 0.01) this.passt = false;
-    if (this.nurMessen) { this.schreib(""); return; }
+    if (this.nurMessen || !this.passt) return;
     const [f, n] = this.f(fett);
     this.schreib(`BT /${n} ${GR} Tf ${z2(x)} ${z2(this.grundlinie())} Td <${hex4(f.glyphen(t))}> Tj ET\n`);
   }
@@ -2030,7 +2044,8 @@ class Satz {
   }
   blocksatz(zeilen, maxw) {
     zeilen.forEach((z, i) => {
-      if (this.nurMessen) { this.schreib(""); this.vor(); return; }
+      this.platz();
+      if (this.nurMessen || !this.passt) { this.vor(); return; }
       let nat = 0, luecken = 0;
       z.forEach((st, j) => { nat += this.breite(st.text); if (j > 0 && st.leer) { nat += this.breite(" "); luecken++; } });
       const frei = luecken > 0 ? (maxw - nat) / luecken : 0;
@@ -2056,6 +2071,7 @@ class Satz {
     // Der Abstand nach der letzten Zeile bleibt ein Schritt – vor(2) und zweimal vor() runden in der letzten Stelle verschieden.
     const zeilen = (teile, setze, danach) => teile.forEach((z, i) => { setze(z); this.vor(i < teile.length - 1 ? 1 : danach); });
     zeilen(this.umbrechen(t.ortdatum, RECHTS - LINKS), z => this.rechts(RECHTS, z), 2);
+    this.platz(3);  // Titel, Abstand und erste Kopfzeile
     this.links((LINKS + RECHTS - this.breite(t.titel, true)) / 2, t.titel, true);
     this.vor(2);
     for (const k of t.kopf) zeilen(this.umbrechen(k, RECHTS - LINKS), z => this.rechts(RECHTS, z), 1);
@@ -2063,6 +2079,7 @@ class Satz {
     zeilen(this.umbrechen(t.anrede, RECHTS - LINKS), z => this.links(LINKS, z), 2);
     this.y += ABSATZ;
     const abs = this.absatzZeilen(t.einleitung, RECHTS - LINKS);
+    this.platz(Math.min(abs.length + 1, 3));
     this.blocksatz(abs, RECHTS - LINKS);
     this.y += ABSATZ;
     // Betragsblock: „EUR“ in einer Flucht, Zahlen rechtsbündig; Spalte wie in der Vorlage, bei Bedarf weiter rechts
@@ -2081,6 +2098,7 @@ class Satz {
     xb = Math.min(xb, RECHTS);
     const xEur = xb - wb;
     t.positionen.forEach((p, i) => {
+      this.platz(Math.min(umbr[i].length, 3));
       this.links(X_POS, "●");
       umbr[i].forEach((z, j) => {
         this.links(X_POS + HAENG, z);
@@ -2089,6 +2107,7 @@ class Satz {
       });
     });
     this.vor();
+    this.platz(t.summen.length + 2);
     for (const p of t.summen) {
       this.links(X_SUM, "-");
       this.links(X_SUM + HAENG, p[0]);
@@ -2104,12 +2123,15 @@ class Satz {
     const zz = this.absatzZeilen(t.zahlung, RECHTS - LINKS);   // mit dem Fälligkeitstag meist zwei Zeilen – gesetzt wie die Einleitung
     const bank = t.bank.flatMap(b => b[1] ? this.umbrechen(b[1], RECHTS - X_BANK).map((z, j) => [j ? "" : b[0], z])
       : this.umbrechen(b[0], RECHTS - LINKS).map(z => [z, ""]));      // Wert in seiner Spalte, Kontoinhaber über die ganze Breite
+    const zahlungsblock = zz.length + 1 + bank.length;
+    this.platz(zahlungsblock <= 8 ? zahlungsblock : zz.length + 2);
     this.blocksatz(zz, RECHTS - LINKS);
     this.vor();
     for (const b of bank) { this.links(LINKS, b[0]); this.links(X_BANK, b[1]); this.vor(); }
     this.vor();
     const steuer = t.steuer.map(s => { const xw = Math.max(X_WERT, LINKS + this.breite(s.label) + 8); return {...s, xw, zeilen: this.umbrechen(s.wert, RECHTS - xw, s.fett)}; });
     for (const s of steuer) {
+      this.platz(Math.min(s.zeilen.length, 2));
       this.links(LINKS, s.label);
       for (const teil of s.zeilen) { this.links(s.xw, teil, s.fett); this.vor(); }
     }
@@ -2117,6 +2139,8 @@ class Satz {
     // Gruß, Unterzeile statt Unterschrift, Absender – zusammenhalten
     const unterz = t.unterzeile ? this.umbrechen(t.unterzeile, RECHTS - LINKS) : [];
     const absender = t.absender.flatMap(z => this.umbrechen(z, RECHTS - LINKS));
+    const grussblock = 2 + (unterz.length ? unterz.length + 1 : 0) + absender.length;
+    this.platz(grussblock <= 10 ? grussblock : 3);
     this.links(LINKS, t.gruss);
     this.vor(2);
     zeilen(unterz, z => this.links(LINKS, z), 2);
@@ -2151,6 +2175,15 @@ function xmpPaket(prof, titel, autor, betreff, werkzeug, zeit) {
 
 async function pdfBauen(r, satz, xml, reg, fett, icc, jetzt) {
   const en = r.sprache === "en", art = en ? "Invoice" : "Rechnung";
+  const seitenzahl = satz.seiten.length;
+  // Die Fußzeilen vor dem Einbetten der Schriften setzen, damit auch ihre Glyphen enthalten sind.
+  if (seitenzahl > 1) satz.seiten.forEach((_, i) => {
+    const folio = en ? `Page ${i + 1} of ${seitenzahl}` : `Seite ${i + 1} von ${seitenzahl}`;
+    const mitNummer = `${art} ${r.nummer} – ${folio}`;
+    const text = reg.breite(mitNummer, GR) <= RECHTS - LINKS ? mitNummer : folio;
+    const x = RECHTS - reg.breite(text, GR);
+    satz.seiten[i] += `BT /F1 ${GR} Tf ${z2(x)} ${FUSS} Td <${hex4(reg.glyphen(text))}> Tj ET\n`;
+  });
   const objs = [];
   const neu = () => { objs.push(null); return objs.length; };
   const setze = (n, b) => { objs[n - 1] = typeof b === "string" ? lat(b) : b; };
@@ -2189,9 +2222,13 @@ async function pdfBauen(r, satz, xml, reg, fett, icc, jetzt) {
   };
   const f1 = await schrift(reg), f2o = await schrift(fett);
   const res = `/Font << /F1 ${f1} 0 R /F2 ${f2o} 0 R >> /ProcSet [/PDF /Text]`;
-  const inhalt = obj(await strom("", lat(satz.inhalt)));
-  const seite = obj(`<< /Type /Page /Parent ${pages} 0 R /MediaBox [0 0 ${z2(SEITE_B)} ${z2(SEITE_H)}] /Resources << ${res} >> /Contents ${inhalt} 0 R >>`);
-  setze(pages, `<< /Type /Pages /Count 1 /Kids [${seite} 0 R] >>`);
+  const kids = [];
+  for (const text of satz.seiten) {
+    const inhalt = obj(await strom("", lat(text)));
+    const seite = obj(`<< /Type /Page /Parent ${pages} 0 R /MediaBox [0 0 ${z2(SEITE_B)} ${z2(SEITE_H)}] /Resources << ${res} >> /Contents ${inhalt} 0 R >>`);
+    kids.push(seite + " 0 R");
+  }
+  setze(pages, `<< /Type /Pages /Count ${seitenzahl} /Kids [${kids.join(" ")}] >>`);
   const off = -jetzt.getTimezoneOffset(), vz = off < 0 ? "-" : "+", ao = Math.abs(off);
   const lokal = `${jetzt.getFullYear()}${zwei(jetzt.getMonth() + 1)}${zwei(jetzt.getDate())}${zwei(jetzt.getHours())}${zwei(jetzt.getMinutes())}${zwei(jetzt.getSeconds())}`;
   const pdfZeit = `D:${lokal}${vz}${zwei(Math.floor(ao / 60))}'${zwei(ao % 60)}'`;
@@ -2226,7 +2263,7 @@ async function pdfBauen(r, satz, xml, reg, fett, icc, jetzt) {
   let xref = `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n`;
   for (const o of offs) xref += String(o).padStart(10, "0") + " 00000 n \n";
   teile.push(lat(`${xref}trailer\n<< /Size ${objs.length + 1} /Root ${root} 0 R /Info ${info} 0 R /ID [<${id}> <${id}>] >>\nstartxref\n${pos}\n%%EOF\n`));
-  return {pdf: zusammen(teile), seiten: 1};
+  return {pdf: zusammen(teile), seiten: seitenzahl};
 }
 
 // ------------------------------------------------------------------------------------------------ Ablauf
@@ -2242,15 +2279,15 @@ function dateinamen(r) {
 }
 
 const seitenmeldung = sprache => sprache === "en"
-  ? "The invoice must fit on one A4 page. Shorten the text or remove an item."
-  : "Die Rechnung muss auf eine A4-Seite passen. Bitte Text kürzen oder eine Position entfernen.";
+  ? "The invoice exceeds the limit of three A4 pages. Shorten the text or remove an item."
+  : "Die Rechnung überschreitet die Grenze von drei A4-Seiten. Bitte Text kürzen oder eine Position entfernen.";
 
-// Eine A4-Seite bei 11 pt kann schon geometrisch weder so viele Zeichen noch so viele Zeilen enthalten.
+// Grobe Obergrenzen pro A4-Seite bei 11 pt; den Umbruch misst anschließend der eigentliche Briefsatz.
 // Diese Vorprüfung fängt auch sehr große Einfügungen ab, bevor Zeichensetzung oder Zahlenkonvertierung beginnen.
 function umfangZuGross(e) {
   const pos = Array.isArray(e?.positionen) ? e.positionen : [];
-  if (pos.length > Math.floor((UNTEN - OBEN) / ZH)) return true;
-  return [e, e?.absender, e?.empfaenger, ...pos].some(o => Object.values(o || {}).some(v => typeof v === "string" && v.length > 20000));
+  if (pos.length > MAX_SEITEN * Math.floor((UNTEN - OBEN) / ZH)) return true;
+  return [e, e?.absender, e?.empfaenger, ...pos].some(o => Object.values(o || {}).some(v => typeof v === "string" && v.length > MAX_SEITEN * 20000));
 }
 
 const messSchriften = new WeakMap();
@@ -2313,7 +2350,7 @@ async function erzeuge(e, mittel, jetzt = new Date()) {
   satz.brief(t);
   if (!satz.passt) return {ok: false, fehler: [seitenmeldung("de")], fehlerText: [seitenmeldung(r.sprache)], hinweise, hinweisText};
   const xmlText = xmlBauen(r), xml = new TextEncoder().encode(xmlText);
-  const {pdf, seiten} = e.format === "xml" ? {pdf: null, seiten: 1} : await pdfBauen(r, satz, xml, reg, fett, mittel.icc, jetzt);
+  const {pdf, seiten} = e.format === "xml" ? {pdf: null, seiten: satz.seiten.length} : await pdfBauen(r, satz, xml, reg, fett, mittel.icc, jetzt);
   return {ok: true, nurXML: e.format === "xml", pdf, xml, xmlText, profil: r.profil.name, profilText: e.format === "xml" ? "XRechnung (XML)" : r.sprache === "en" ? "ZUGFeRD " + r.profil.xmp + " profile" : r.profil.text, namen: dateinamen(r), seiten, hinweise, hinweisText,
     summen: {netto: geld(r.netto, r.sprache), steuer: geld(r.steuer, r.sprache), brutto: geld(r.brutto, r.sprache), satz: zahl(r.satz, r.sprache)},
     nummer: r.nummer, empfaenger: r.E.name, faellig: lang(r.faellig, r.sprache)};
@@ -2322,7 +2359,7 @@ async function erzeuge(e, mittel, jetzt = new Date()) {
 // Vorschau für die Oberfläche: Summen und Profil ohne PDF
 function vorschau(e) {
   const {r, fehler, fehlerText, hinweise, hinweisText} = aufbereiten(e);
-  return {fehler, fehlerText, hinweise, hinweisText, profil: r.profil.name, netto: geld(r.netto, r.sprache), steuer: geld(r.steuer, r.sprache), brutto: geld(r.brutto, r.sprache), satz: zahl(r.satz, r.sprache),
+  return {fehler, fehlerText, hinweise, hinweisText, profil: r.profil.name, profilHinweis: r.profilHinweis, netto: geld(r.netto, r.sprache), steuer: geld(r.steuer, r.sprache), brutto: geld(r.brutto, r.sprache), satz: zahl(r.satz, r.sprache),
     posNetto: r.pos.map(p => geld(p.netto, r.sprache)), tage: r.tage, faellig: lang(r.faellig, r.sprache)};
 }
 
@@ -2551,20 +2588,24 @@ function rechne() {
     : inApp ? tr("Ihre Angaben ließen sich nicht in der Datei der App speichern und gelten nur, bis das Formular geschlossen wird.", "Your details could not be saved to the app’s file and will only be available until the form closes.")
     : tr("Ihre Angaben lassen sich hier nicht speichern (Website-Daten gesperrt oder eingebettete Ansicht) und gelten nur, bis die Seite geschlossen wird; unter „Meine Angaben“ lassen sie sich als Datei sichern.", "Storage is unavailable here. Your details will be lost when you close the page. Back them up to a file under My details.");
   $("dateihinweis").hidden = !(lager.geht && location.protocol === "file:");   // lokale Dateien teilen sich in Chrome und Edge einen Speicher
-  const xr = e.format !== "zugferd", m = $("marke");
+  const zeigtKontakt = e.format !== "zugferd", nurXML = e.format === "xml", xr = v.profil === "xrechnung";
   for (const feld of document.querySelectorAll("[data-xr]")) {
-    feld.hidden = !xr;
+    feld.hidden = !zeigtKontakt;
     const input = feld.querySelector("input");
-    if (input) input.required = xr;
+    if (input) input.required = nurXML;
   }
-  $("re").required = xr;
-  $("referenzLabel").textContent = xr ? tr("Käuferreferenz, z. B. Leitweg-ID (Pflicht für XRechnung)", "Buyer reference, e.g. routing ID (required for XRechnung)")
+  $("re").required = nurXML;
+  $("referenzLabel").textContent = zeigtKontakt ? tr("Käuferreferenz, z. B. Leitweg-ID (Pflicht für XRechnung)", "Buyer reference, e.g. routing ID (required for XRechnung)")
     : tr("Käuferreferenz (optional)", "Buyer reference (optional)");
-  $("go").textContent = e.format === "xml" ? tr("XRechnung als XML speichern", "Save XRechnung as XML")
-    : tr("E-Rechnung als PDF speichern", "Save e-invoice as PDF");
+  $("go").textContent = nurXML ? tr("XRechnung als XML speichern", "Save XRechnung as XML")
+    : xr ? tr("ZUGFeRD-PDF mit XRechnung speichern", "Save ZUGFeRD PDF with XRechnung")
+    : tr("ZUGFeRD-PDF (EN 16931) speichern", "Save ZUGFeRD PDF (EN 16931)");
+  const m = $("marke"), info = $("profilhinweis");
   m.className = "marke" + (xr ? " xr" : "");
   m.textContent = xr ? tr("Profil: XRECHNUNG", "Profile: XRECHNUNG") : tr("Profil: EN 16931", "Profile: EN 16931");
-  m.title = $("rechnungsformat").selectedOptions[0].textContent;
+  m.title = v.profilHinweis || m.textContent;
+  info.hidden = !v.profilHinweis;
+  if (info.textContent !== v.profilHinweis) info.textContent = v.profilHinweis;
   if (fertig && fertig.karte.isConnected) {                 // die Karte gilt nur für den Stand, aus dem sie entstand
     const alt = JSON.stringify(e) !== fertig.stand;
     fertig.karte.className = "karte " + (alt ? "warn" : fertig.art);
@@ -2713,12 +2754,17 @@ async function speichere(name, bytes, mime, imBrowser = false, ziel = null, erse
   let ersatz = ziel === false;                               // App vor dem Speichern nicht mehr erreichbar
   if (inApp && !imBrowser && !ersatz) {
     try {
-      const r = await (await fetch("/speichern?n=" + encodeURIComponent(name) + (ziel ? "&ziel=" + encodeURIComponent(ziel) : ""), {method: "POST", headers: {"X-Token": APP, "Content-Type": "application/octet-stream"}, body: bytes})).json();
-      if (r.ok) return {ok: true, wo: r.ordner, fluechtig: !!r.fluechtig};
-      const meldung = r.code === "directory-changed" ? "The save folder changed. Please save again." :
+      const parameter = new URLSearchParams({n: name, ersetzen: ersetzen ? "1" : "0"});
+      if (ziel) parameter.set("ziel", ziel);
+      const r = await (await fetch("/speichern?" + parameter, {method: "POST", headers: {"X-Token": APP, "Content-Type": "application/octet-stream"}, body: bytes})).json();
+      if (r.ok) return {ok: true, wo: r.ordner, ausweich: !!r.ausweich, fluechtig: !!r.fluechtig};
+      const meldung = r.code === "exists" ? "The file already exists: " + name : r.code === "directory-changed" ? "The save folder changed. Please save again." :
         "Could not save " + name + ". Check that the folder is writable and the file is closed.";
       return {ok: false, text: tr(r.fehler || "Speichern fehlgeschlagen.", meldung)};
-    } catch { ersatz = true; }
+    } catch {
+      if (ziel) return {ok: false, text: tr("Die App konnte das Speichern von " + name + " nicht bestätigen. Bitte den Ordner prüfen: ", "The app could not confirm that " + name + " was saved. Check the folder: ") + ziel};
+      ersatz = true;
+    }
   }
   const dl = await dlBereit;
   if (dl) {
@@ -2771,7 +2817,7 @@ function markiere(e, fehler = []) {
     pruef(d.querySelector(".h"), std && (netto || !satz));
     pruef(d.querySelector(".e"), satz && (netto || !std));
   });
-  if (e.format !== "zugferd") {
+  if (e.format === "xml") {
     for (const id of ["a_kontakt", "a_telefon", "a_email", "em", "re"]) pruef($(id), $(id).value.trim() !== "");
   }
   for (const f of fehler) {
@@ -2841,16 +2887,22 @@ async function erzeugen(bestaetigt) {
        [tr("Browser-Downloads verwenden", "Use browser downloads"), async () => { await setzeBrowserZiel(null); await speichern(); }]]));
     return;
   }
-  let ziel = ordner, da = [];
+  let ziel = ordner, da = [], ausweich = false;
   if (inApp) try {
     const r = await (await fetch("/vorhanden?" + namen.map(n => "n=" + encodeURIComponent(n)).join("&"), {headers: {"X-Token": APP}})).json();
-    if (!r.ok || !Array.isArray(r.vorhanden)) throw new Error();
+    if (!r.ok || !Array.isArray(r.vorhanden)) {
+      zeige(karte("fehl", tr("Speicherordner nicht verfügbar", "Save folder unavailable"),
+        [tr(r.fehler || "Die App konnte den Speicherordner nicht prüfen.", "The app could not check a writable save folder.")]));
+      return;
+    }
+    ausweich = !!r.ausweich;
     ziel = r.ordner;
     da = r.vorhanden;
   } catch { ziel = false; }                               // ohne Kollisionsprüfung nur Download, keine vorhandenen Dateien in der App ersetzen
   if (ordner) for (const name of namen) {
     if (await dateiVorhanden(ordner, name)) da.push(name);
   }
+  const ordnerHinweis = ausweich ? [tr("Ersatzordner: ", "Fallback folder: ") + ziel] : [];
   const kenn = JSON.stringify([a.nummer, namen, zielWechsel, ordner ? ordner.name : ziel, da]);
   const fragen = bestaetigt !== kenn, schon = fragen ? vergeben(a.nummer) : null;
   if (schon) {                                             // nichts speichern, erst fragen: eine Nummer darf es nur einmal geben
@@ -2858,7 +2910,7 @@ async function erzeugen(bestaetigt) {
     const k = [[tr(`Dieselbe Rechnung noch einmal als ${a.nummer} speichern`, `Save the same invoice again as ${a.nummer}`), () => speichern(kenn)]];
     if (frei) k.unshift([tr(`Als neue Rechnung ${frei} speichern`, `Save as new invoice ${frei}`), () => { $("nr").value = frei; speichern(); }]);
     zeige(karte("warn", tr(`Die Rechnungsnummer ${a.nummer} ist schon vergeben`, `Invoice number ${a.nummer} has already been used`),
-      [tr(`Unter dieser Nummer wurde${wann} eine Rechnung an ${schon.an || "einen Empfänger"} gespeichert. Jede Rechnung braucht eine eigene Nummer.`, `An invoice for ${schon.an || "a recipient"} was saved under this number${wann}. Each invoice needs its own number.`),
+      [...ordnerHinweis, tr(`Unter dieser Nummer wurde${wann} eine Rechnung an ${schon.an || "einen Empfänger"} gespeichert. Jede Rechnung braucht eine eigene Nummer.`, `An invoice for ${schon.an || "a recipient"} was saved under this number${wann}. Each invoice needs its own number.`),
        tr("Noch einmal unter derselben Nummer speichern ist nur richtig, wenn Sie dieselbe, noch nicht versandte Rechnung berichtigen.", "Reuse this number only to correct the same invoice before sending it."),
        ...(da.length ? [tr("Dabei wird im Ordner ersetzt: ", "This will replace the following in the folder: ") + da.join(tr(" und ", " and "))] : [])], k));
     $("nr").focus({preventScroll: true});
@@ -2866,7 +2918,7 @@ async function erzeugen(bestaetigt) {
   }
   if (fragen && da.length) {
     zeige(karte("warn", tr(`Zur Rechnung ${a.nummer} liegt schon etwas im Ordner`, `The folder already contains files for invoice ${a.nummer}`),
-      [...da.map(n => tr("Vorhanden: ", "Already exists: ") + n), tr("Ersetzen passt, solange die bisherige Fassung noch nicht verschickt ist. Sonst bitte eine neue Rechnungsnummer vergeben.", "Replace the invoice only if you have not sent it yet. Otherwise, use a new invoice number.")],
+      [...ordnerHinweis, ...da.map(n => tr("Vorhanden: ", "Already exists: ") + n), tr("Ersetzen passt, solange die bisherige Fassung noch nicht verschickt ist. Sonst bitte eine neue Rechnungsnummer vergeben.", "Replace the invoice only if you have not sent it yet. Otherwise, use a new invoice number.")],
       [[tr("Ersetzen", "Replace"), () => speichern(kenn)], [tr("Abbrechen", "Cancel"), () => $("erg").replaceChildren()]]));
     return;
   }
@@ -2898,15 +2950,17 @@ async function erzeugen(bestaetigt) {
   }
   const zeilen = [tr(`netto EUR ${a.summen.netto} · USt ${a.summen.satz} % EUR ${a.summen.steuer} · brutto EUR ${a.summen.brutto} · fällig am ${a.faellig}`, `Net EUR ${a.summen.netto} · VAT ${a.summen.satz}% EUR ${a.summen.steuer} · Total EUR ${a.summen.brutto} · Due ${a.faellig}`), wohin(datei, xml)];
   if (xml && !xml.ok) zeilen.push(tr("Separate XML-Datei: ", "Separate XML file: ") + xml.text);
-  if (datei.fluechtig) zeilen.push(tr("Achtung: Das ist ein vorläufiger Ordner, den Windows von selbst leert. Bitte die Dateien jetzt an einen festen Ort verschieben und die App künftig aus einem festen Ordner starten.", "Windows may clear this temporary folder. Move the files to a permanent folder and start the app from a permanent location next time."));
+  if (datei.ausweich) zeilen.push(tr("Die App hat einen Ersatzordner verwendet, weil der eingestellte Ordner nicht beschreibbar war.", "The app used a fallback folder because the configured folder was not writable."));
+  if (datei.fluechtig) zeilen.push(tr("Windows kann diesen temporären Ordner leeren. Bitte die Dateien an einen dauerhaften Ort verschieben.", "Windows may clear this temporary folder. Move the files to a permanent location."));
   if (appWeg) zeilen.push(tr("Die App läuft nicht mehr – die Datei liegt deshalb im Download-Ordner des Browsers. Die Rechnungsnummer konnte sich die App nicht mehr merken. Für die nächste Rechnung dieses Fenster schließen und die App neu starten.",
     "The app has stopped. The file was sent to your browser’s downloads and the app could not record the invoice number. Close this window and restart the app for your next invoice."));
   zeilen.push(...a.hinweisText);
   if (musterAbsender) zeilen.push(tr("Muster mit Beispielangaben des Absenders – keine echte Rechnung.", "This is a sample invoice using example sender details."));
   if (musterBrief) zeilen.push(tr("Beispielrechnung: Rechnungsnummer und Empfänger werden nicht gemerkt.", "Example invoice: the invoice number and recipient will not be saved."));
   const knoepfe = [];
-  if (inApp && !appWeg) knoepfe.push([tr("Ordner öffnen", "Open folder"), () => fetch("/ordner", {method: "POST", headers: {"X-Token": APP}}).catch(() => {})]);
-  else if (!ordner) {
+  if (inApp && !appWeg) {
+    if (datei.wo) knoepfe.push([tr("Ordner öffnen", "Open folder"), () => fetch("/ordner?ziel=" + encodeURIComponent(datei.wo), {method: "POST", headers: {"X-Token": APP}}).catch(() => {})]);
+  } else if (!ordner) {
     knoepfe.push([a.nurXML ? tr("XML noch einmal speichern", "Save XML again") : tr("PDF noch einmal speichern", "Save PDF again"), async () => {   // ein Fehlschlag ersetzt die Karte nicht: Knöpfe bleiben, nur Farbe und zweite Zeile wechseln
       const r = await speichere(name, inhalt, typ, false, appWeg ? false : null);
       if (r.ok) vergib();

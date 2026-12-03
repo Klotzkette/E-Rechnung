@@ -4,6 +4,8 @@ package main
 
 import (
 	"errors"
+	"os"
+	"path/filepath"
 	"runtime"
 	"syscall"
 	"unsafe"
@@ -105,4 +107,31 @@ func fehlermeldung(text string) {
 		return
 	}
 	user32.NewProc("MessageBoxW").Call(0, uintptr(unsafe.Pointer(t)), uintptr(unsafe.Pointer(k)), 0x40)
+}
+
+// Lokales Benutzerprofil statt eines eventuell gemeinsam genutzten %TEMP%.
+// Die neue Mappe erbt die Zugriffsrechte aus dem privaten Profil.
+func privaterTempOrdner() (string, error) {
+	basis, err := os.UserCacheDir()
+	if err != nil {
+		return "", err
+	}
+	dir := filepath.Join(basis, "Temp")
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		return "", err
+	}
+	return os.MkdirTemp(dir, "E-Rechnung-")
+}
+
+func veroeffentlicheNeu(quelle, ziel string) error {
+	von, err := syscall.UTF16PtrFromString(quelle)
+	if err != nil {
+		return err
+	}
+	nach, err := syscall.UTF16PtrFromString(ziel)
+	if err != nil {
+		return err
+	}
+	// MoveFileW ersetzt nie eine inzwischen angelegte Zieldatei.
+	return syscall.MoveFile(von, nach)
 }
