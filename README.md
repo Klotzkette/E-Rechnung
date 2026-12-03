@@ -2,7 +2,7 @@
 
 Ein Formular für alle, die ihre Rechnungen selbst schreiben, etwa Freiberufler: Rechnungsbrief ausfüllen, speichern – heraus kommt eine E-Rechnung als PDF mit eingebetteter XML (ZUGFeRD nach EN 16931; sind die nötigen Angaben da, im Profil XRECHNUNG). Es gibt das Formular als einzelne Seite für den Browser und als kleine Windows-App, die dieselbe Seite zeigt und die Rechnungen in einem Ordner ablegt; dieselbe Seite lässt sich auch in Claude veröffentlichen.
 
-Abgedeckt ist der Normalfall mit deutscher Umsatzsteuer (19 % oder 7 %). Steuerfreie Umsätze, Kleinunternehmer, Reverse Charge und andere Rechnungen ohne deutsche Umsatzsteuer (häufig bei Kunden im Ausland), Voraus- und Anzahlungsrechnungen, Gutschriften und Korrekturen gehören nicht dazu.
+Abgedeckt ist der Normalfall: eine Rechnung mit deutscher Umsatzsteuer zu einem einzigen Steuersatz (19 % oder 7 %), zahlbar ohne Abzug. Nicht dazu gehören steuerfreie Umsätze, Kleinunternehmer, Reverse Charge und andere Rechnungen ohne deutsche Umsatzsteuer (häufig bei Kunden im Ausland), mehrere Steuersätze in einer Rechnung, durchlaufende Posten (etwa verauslagte Gerichtskosten), Voraus-, Anzahlungs- und Schlussrechnungen, Skonto, Gutschriften und Korrekturen.
 
 ## Benutzen
 
@@ -13,6 +13,7 @@ Die Seite ist eine einzige Datei, [`docs/index.html`](docs/index.html), ohne Ser
 1. „Meine Angaben“ aufklappen und einmal eintragen: Anschrift, Steuerangaben, Bankverbindung.
 2. Den Brief ausfüllen: Empfänger, Rechnungsnummer, Leistung und Betrag. „Beispiel einsetzen“ füllt das Formular zum Ausprobieren mit einer Musterrechnung.
 3. „E-Rechnung als PDF speichern“ wählen. Die PDF ist die Rechnung, die XML steckt darin; einzeln gibt es die XML danach über „XML speichern“.
+4. „Nächste Rechnung“ leert den Brief und schlägt die folgende Rechnungsnummer vor. Ist eine Nummer schon vergeben, fragt das Formular vor dem Speichern nach, statt stillschweigend eine zweite Rechnung unter derselben Nummer zu erzeugen.
 
 Welches Profil die XML bekommt, zeigt die Seite oben an: XRECHNUNG, wenn unter „Meine Angaben“ Telefon und E-Mail und beim Empfänger dessen E-Mail-Adresse eingetragen sind, sonst EN 16931.
 
@@ -34,10 +35,14 @@ Die App ist nicht signiert; Windows kann beim ersten Start warnen („Weitere In
 
 Die Rechnung entsteht vollständig auf dem eigenen Gerät; es wird nichts hochgeladen. Die Windows-App braucht keine Internetverbindung und ist nur von diesem Rechner aus erreichbar.
 
-Damit nicht jedes Mal alles neu einzutragen ist, merkt sich das Formular die eigenen Angaben, die letzte Rechnungsnummer und die letzten bis zu 40 Empfänger (mit Anschrift, E-Mail-Adresse und Referenz):
+Damit nicht jedes Mal alles neu einzutragen ist, merkt sich das Formular die eigenen Angaben, die vergebenen Rechnungsnummern (die letzten bis zu 500, jeweils mit Empfänger und Tag) und die letzten bis zu 40 Empfänger (mit Anschrift, E-Mail-Adresse und Referenz). Die Musterrechnung aus „Beispiel einsetzen“ wird nicht gemerkt.
 
-- **Im Browser** liegen sie im Speicher dieses einen Browsers (`localStorage`); ein anderer Browser oder Rechner kennt sie nicht. Zum Löschen die gespeicherten Daten der Seite im Browser löschen.
-- **In der Windows-App** liegen sie in der Datei `%AppData%\E-Rechnung-Formular\daten.json`. Zum Löschen diese Datei löschen.
+- **Im Browser** liegen sie im Speicher dieses einen Browsers (`localStorage`); ein anderer Browser oder Rechner kennt sie nicht. Der Browser kann sie verlieren: in privaten Fenstern, beim Löschen der Website-Daten und in manchen Browsern nach längerer Pause.
+- **In der Windows-App** liegen sie in der Datei `%AppData%\E-Rechnung-Formular\daten.json`. Lässt sich diese Datei einmal nicht lesen, hebt die App sie als `daten.json.defekt` auf, statt sie zu überschreiben.
+
+Unter „Meine Angaben“ sichert „Angaben sichern …“ alles Gemerkte als Datei; „Angaben laden …“ liest eine solche Datei – oder die `daten.json` der Windows-App – wieder ein, auch in einem anderen Browser oder auf einem anderen Rechner. Wer nur im Browser arbeitet, sollte gelegentlich sichern: Mit den gemerkten Rechnungsnummern geht sonst auch der Schutz vor doppelt vergebenen Nummern verloren. „Gemerktes löschen“ am Fuß der Seite entfernt nach einer Rückfrage alles Gemerkte.
+
+Ist das Formular in mehreren Fenstern desselben Browsers geöffnet, gleichen sich die Fenster ab: Eine in einem Fenster vergebene Rechnungsnummer kennt auch das andere. Die Windows-App läuft weiter, solange noch ein Fenster offen ist.
 
 Die Rechnungen selbst legt nur die Windows-App ab: im Ordner „Rechnungen“ neben der App, ersatzweise im Benutzerordner, zuletzt im temporären Ordner. Wo sie liegen, steht nach dem Speichern im Formular. Im Browser landet die PDF dort, wo der Browser heruntergeladene Dateien ablegt.
 
