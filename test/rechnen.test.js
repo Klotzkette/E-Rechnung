@@ -462,3 +462,9 @@ test("Sprache bestimmt mehrdeutige Dezimal- und Tausenderzeichen; Wechsel erhäl
     for (const roh of ["", "12,", "0.", "EUR ", "1.23."]) assert.equal(E.zahlWechseln(roh, sprache, neu), roh);
   }
 });
+
+test("Beträge: „300,-“ und „300 Euro“ werden als 300 gelesen", () => {
+  const {E} = lade();
+  for (const s of ["300,-", "300.-", "300,–", "300 Euro", "300 EUR", "300 €"]) assert.equal(E.dez(s, "Betrag"), 3000000n, s);
+  assert.throws(() => E.dez("abc", "Betrag"));
+});

@@ -127,11 +127,13 @@ footer pre{white-space:pre-wrap;font:11.5px/1.45 ui-monospace,Consolas,monospace
 footer summary{cursor:pointer;color:var(--akzent)}
 .druck{display:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (max-width:520px),(pointer:coarse){input,select,textarea{font-size:16px!important}}  /* unter 16 px zoomt Safari auf dem iPhone beim Antippen hinein */
 @media (max-width:520px){.raster,.zusatz{grid-template-columns:minmax(0,1fr)}.bogen{font-size:15px}.pos .z{flex-wrap:wrap}.pos .t{flex:1 0 calc(100% - 1.6em)}.pos .t+span{margin-left:auto}header.spalte>div::before{width:40px;height:40px;font-size:21px}h1{font-size:23px}}
 @media print{body>*{display:none!important}body>.druck{display:block!important;font:14pt/1.5 var(--werk);padding:2cm}}
 </style>
 </head>
 <body>
+<noscript><p style="margin:16px;padding:12px;border:2px solid #b00;background:#fff;color:#000;font:16px/1.4 sans-serif">Dieses Formular braucht JavaScript. Bitte aktivieren Sie es oder nutzen Sie einen aktuellen Browser. / This form needs JavaScript. Please enable it or use a current browser.</p></noscript>
 <header class="spalte">
   <div>
     <h1 data-en="E-invoice form">E-Rechnung-Formular</h1>
@@ -1340,7 +1342,7 @@ const sauber = s => String(s ?? "").normalize("NFC").replace(/[\u2011\u001e]/g, 
 // Bei nur einer Sorte Trennzeichen entscheidet für Gruppen zu drei Ziffern die Sprache:
 // Deutsch "1.250" = 1250, Englisch "1.250" = 1,25. Echte Zahlen (1.125) sind sprachunabhängig.
 const gruppierteZahl = /^-?[1-9]\d{0,2}([.,])\d{3}(?:\1\d{3})*$/;
-const zahlenkern = v => sauber(v).replace(/[\s€]|EUR/gi, "");
+const zahlenkern = v => sauber(v).replace(/[\s€]|EURO?/gi, "").replace(/(?<=\d)[.,][-–—]+$/, "");   // „300 Euro“, „300,-“
 function zahlWechseln(v, von, nach) {
   // Genaue Eingabe behalten. Nur hier hätte derselbe Text nach dem Sprachwechsel einen anderen Wert.
   if (typeof v !== "string" || von === nach || !gruppierteZahl.test(zahlenkern(v))) return v;
