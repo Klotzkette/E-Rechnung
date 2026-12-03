@@ -22,6 +22,7 @@
   color-scheme:light;
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--unterlage);color:var(--tinte);font:15px/1.5 var(--werk)}
 .spalte{max-width:780px;margin:0 auto;padding:0 16px}
@@ -54,9 +55,10 @@ details.angaben>summary span{font-weight:400;color:var(--blass);font-size:13px}
 .titel{text-align:center;font-weight:700}
 .b{font:inherit;color:inherit;background:transparent;border:0;border-bottom:1px dashed var(--linie);border-radius:0;padding:1px 2px;margin:0;min-width:0;width:100%}
 textarea.b{display:block;resize:vertical;min-height:4.4em;border:1px dashed var(--linie);padding:4px 6px;text-align:justify}
-.b::placeholder{color:#8d99a5;font-style:italic}
+.b::placeholder{color:var(--blass);opacity:1;font-style:italic}
 .b:focus,.raster input:focus,.raster select:focus{outline:2px solid var(--akzent);outline-offset:1px;background:#eef5f8;border-style:solid}
-.b.bad,.raster input.bad{border-color:var(--fehl);border-style:solid;background:#fbefef}
+.b[aria-invalid="true"],.raster input[aria-invalid="true"],.zusatz input[aria-invalid="true"]{border-color:var(--fehl);border-style:solid;background:#fbefef}
+.b[readonly]{border-bottom-color:transparent}
 .anschrift{max-width:25em;display:grid;gap:2px}
 .kurz{width:5.2em;flex:none}
 .mini{width:3.2em;flex:none;text-transform:uppercase}
@@ -96,7 +98,7 @@ footer p{margin:0;max-width:68ch}
 footer pre{white-space:pre-wrap;font:11.5px/1.45 ui-monospace,Consolas,monospace;background:var(--bogen);border:1px solid var(--linie);border-radius:8px;padding:12px;margin:8px 0 0}
 footer summary{cursor:pointer}
 .druck{display:none}
-@media (max-width:520px){.raster,.zusatz{grid-template-columns:minmax(0,1fr)}.bogen{font-size:15px}}
+@media (max-width:520px){.raster,.zusatz{grid-template-columns:minmax(0,1fr)}.bogen{font-size:15px}.pos .z{flex-wrap:wrap}.pos .t{flex:1 0 calc(100% - 1.6em)}.pos .t+span{margin-left:auto}}
 @media print{body>*{display:none!important}body>.druck{display:block!important;font:14pt/1.5 var(--werk);padding:2cm}}
 </style>
 </head>
@@ -143,7 +145,7 @@ footer summary{cursor:pointer}
     <datalist id="bekannt"></datalist>
     <input class="b" id="ez" placeholder="Zusatz, z. B. Abteilung (optional)" aria-label="Adresszusatz des Empfängers">
     <input class="b" id="es" placeholder="Straße und Hausnummer" aria-label="Straße und Hausnummer des Empfängers">
-    <div class="z"><input class="b kurz" id="ep" placeholder="PLZ" aria-label="Postleitzahl des Empfängers"><input class="b" id="eo" placeholder="Ort" aria-label="Ort des Empfängers"><input class="b mini" id="el" maxlength="2" value="DE" title="Land als Kürzel: DE, AT, CH …" aria-label="Land des Empfängers, Kürzel mit zwei Buchstaben"></div>
+    <div class="z"><input class="b kurz" id="ep" placeholder="PLZ" aria-label="Postleitzahl des Empfängers"><input class="b" id="eo" placeholder="Ort" aria-label="Ort des Empfängers"><input class="b mini" id="el" value="DE" title="Land als Kürzel: DE, AT, CH … (oder der Name, z. B. Schweiz)" aria-label="Land des Empfängers, Kürzel mit zwei Buchstaben"></div>
   </div>
   <div class="rechtsb"><span><span id="ortszeile">Ort</span>,</span><input class="b dat" id="da" type="date" aria-label="Rechnungsdatum"></div>
   <div class="luft"></div>
@@ -171,15 +173,15 @@ footer summary{cursor:pointer}
   <div class="luft"></div>
   <p>Bitte überweisen Sie den Betrag binnen <input class="b mini" id="zt" type="number" min="0" max="365" step="1" style="width:4em;text-align:center" aria-label="Zahlungsziel in Tagen"> Tagen<span id="zf"></span> auf das folgende Konto:</p>
   <div class="luft"></div>
-  <p class="fest" id="bank" tabindex="0" role="button" aria-label="Bankverbindung – in Meine Angaben ändern"></p>
+  <p class="fest" id="bank" tabindex="0" role="button" title="In „Meine Angaben“ ändern"></p>
   <div class="luft"></div>
-  <p class="fest" id="steuer" tabindex="0" role="button" aria-label="Steuernummern – in Meine Angaben ändern"></p>
+  <p class="fest" id="steuer" tabindex="0" role="button" title="In „Meine Angaben“ ändern"></p>
   <div class="luft"></div><div class="luft"></div>
   <p>Mit freundlichen Grüßen</p>
   <div class="luft"></div>
   <p id="unterzeile">elektronisch unterzeichnet</p>
   <div class="luft"></div>
-  <p class="fest" id="absender" tabindex="0" role="button" aria-label="Absender – in Meine Angaben ändern"></p>
+  <p class="fest" id="absender" tabindex="0" role="button" title="In „Meine Angaben“ ändern"></p>
 </section>
 
 <div class="zusatz">
@@ -1338,6 +1340,9 @@ function ibanGueltig(s) {
 }
 const ibanSchoen = s => ibanRoh(s).replace(/(.{4})(?=.)/g, "$1 ");
 const landOk = k => k.length === 2 && ISO.includes(" " + k + " ");
+// Ausgeschriebener Ländername („Schweiz“) wird zum Kürzel; alles andere bleibt stehen und wird von landOk geprüft
+const LAND_NAME = Object.fromEntries(Object.entries(LAENDER).map(([k, n]) => [n.toUpperCase(), k]));
+const landKuerzel = s => { const k = sauber(s).toUpperCase(); return LAND_NAME[k] || k; };
 // Leitweg-ID der Behörden: 2–12 Ziffern, wahlweise bis zu 30 Buchstaben/Ziffern, zwei Prüfziffern (gerechnet wie bei der IBAN) –
 // die Prüfziffer hält gewöhnliche Bestellnummern wie „2026-001-12“ heraus
 function istLeitweg(s) {
@@ -1355,7 +1360,7 @@ function aufbereiten(e, heute = new Date()) {
   const A = {};
   for (const f of ["name", "zusatz", "kontakt", "strasse", "plz", "ort", "land", "telefon", "email", "ustid", "steuernummer", "kontoinhaber",
     "bank", "iban", "bic", "ortszeile", "unterzeile"]) A[f] = sauber(a[f]);
-  A.land = (A.land || "DE").toUpperCase();
+  A.land = landKuerzel(A.land) || "DE";
   A.form = a.form === "wir" ? "wir" : "ich";
   if (a.unterzeile === undefined || a.unterzeile === null) A.unterzeile = STANDARD.unterzeile;
   for (const [f, name] of [["name", "Name oder Firma"], ["strasse", "Straße"], ["plz", "PLZ"], ["ort", "Ort"]])
@@ -1391,7 +1396,7 @@ function aufbereiten(e, heute = new Date()) {
   const k = e.empfaenger || {};
   const E = {};
   for (const f of ["name", "zusatz", "strasse", "plz", "ort", "land", "email", "referenz"]) E[f] = sauber(k[f]);
-  E.land = (E.land || "DE").toUpperCase();
+  E.land = landKuerzel(E.land) || "DE";
   for (const [f, name] of [["name", "Name des Empfängers"], ["strasse", "Straße des Empfängers"], ["plz", "PLZ des Empfängers"], ["ort", "Ort des Empfängers"]])
     if (!E[f]) fehler.push(name + " fehlt.");
   if (E.land === "DE" && E.plz && !/^\d{5}$/.test(E.plz)) fehler.push("PLZ des Empfängers: In Deutschland hat die PLZ fünf Ziffern. Sitzt der Empfänger im Ausland, bitte das Länderkürzel ändern (AT, CH …).");
@@ -2153,7 +2158,7 @@ function vorschau(e) {
     posNetto: r.pos.map(p => geld(p.netto)), tage: r.tage, faellig: lang(r.faellig)};
 }
 
-return {VERSION, STANDARD, WORTLAUT, erzeuge, vorschau, aufbereiten, xmlBauen, textbausteine, geld, dez, ibanGueltig, ibanSchoen};
+return {VERSION, STANDARD, WORTLAUT, erzeuge, vorschau, aufbereiten, xmlBauen, textbausteine, geld, dez, ibanGueltig, ibanSchoen, landKuerzel, istLeitweg};
 })();
 if (typeof module !== "undefined") module.exports = ERechnung;
 </script>
@@ -2205,7 +2210,13 @@ function zeile(p = {}) {
   q("betrag").value = p.betrag || "";
   q("h").value = p.stunden || "";
   q("e").value = p.satz || "";
-  q("x").addEventListener("click", () => { if (po.children.length > 1) { d.remove(); rechne(); } });
+  q("x").addEventListener("click", () => {
+    if (po.children.length < 2) return;
+    const nachbar = d.nextElementSibling || d.previousElementSibling;   // der Fokus bleibt bei den Positionen, statt verloren zu gehen
+    d.remove();
+    rechne();
+    (po.children.length > 1 ? nachbar.querySelector(".x") : $("pp")).focus();
+  });
   po.appendChild(d);
 }
 
@@ -2227,7 +2238,10 @@ function rechne() {
   [...po.children].forEach((d, i) => {
     const q = c => d.querySelector("." + c), zeit = q("h").value.trim() !== "";
     q("betrag").readOnly = zeit;
-    if (zeit) q("betrag").value = ERechnung.vorschau({positionen: [e.positionen[i]]}).posNetto[0] || "";
+    q("betrag").title = zeit ? "ergibt sich aus Stunden und Stundensatz" : "";
+    if (zeit) { q("betrag").value = ERechnung.vorschau({positionen: [e.positionen[i]]}).posNetto[0] || ""; q("betrag").removeAttribute("aria-invalid"); }
+    q("x").hidden = po.children.length < 2;                // die einzige Position lässt sich nicht entfernen
+    q("x").setAttribute("aria-label", `Position ${i + 1}${q("t").value.trim() ? " „" + q("t").value.trim() + "“" : ""} entfernen`);
   });
   $("zwz").hidden = e.positionen.length < 2;
   $("ns").textContent = "EUR " + v.netto;
@@ -2309,27 +2323,48 @@ async function speichere(name, bytes, mime) {
   return {ok: true};
 }
 
-function markiere(e) {
+// Rote Marke am Feld zu den Meldungen des Kerns, die sich nicht aus „Feld leer“ ergeben: Anfang des Fehlertexts → Feld.
+// Fehlt hier ein Eintrag, fehlt nur die Marke; die Meldung steht trotzdem in der Karte.
+const FEHLERFELD = [["Meine Angaben: Name", "a_name"], ["Meine Angaben: Straße", "a_strasse"], ["Meine Angaben: PLZ", "a_plz"], ["Meine Angaben: Die PLZ", "a_plz"],
+  ["Meine Angaben: Ort", "a_ort"], ["Meine Angaben: Steuernummer", "a_steuernummer"], ["Meine Angaben: Die Steuernummer", "a_steuernummer"],
+  ["Meine Angaben: Die Umsatzsteuer", "a_ustid"], ["Meine Angaben: IBAN", "a_iban"], ["Meine Angaben: Die IBAN", "a_iban"], ["Meine Angaben: Der BIC", "a_bic"],
+  ["Meine Angaben: Die E-Mail", "a_email"], ["Meine Angaben: Die Telefon", "a_telefon"], ["Meine Angaben: Zahlungsziel", "a_zahlungsziel"],
+  ["Rechnungsdatum", "da"], ["PLZ des Empfängers", "ep"], ["Land des Empfängers", "el"], ["Die E-Mail-Adresse des Empfängers", "em"],
+  ["Leistungsdatum:", "lv"], ["Ende des Leistungszeitraums", "lb"], ["Zahlungsziel", "zt"]];
+const entmarke = () => { for (const el of document.querySelectorAll("[aria-invalid]")) el.removeAttribute("aria-invalid"); };
+function markiere(e, fehler = []) {
   let erstes = null;
-  const pruef = (el, ok) => { el.classList.toggle("bad", !ok); if (!ok && !erstes) erstes = el; };
-  for (const id of ["en", "es", "ep", "eo", "da", "nr", "lv", "le"]) pruef($(id), $(id).value.trim() !== "");
+  const pruef = (el, ok) => { if (ok) el.removeAttribute("aria-invalid"); else el.setAttribute("aria-invalid", "true"); if (!ok && !erstes) erstes = el; };
+  const positiv = v => { try { return ERechnung.dez(v, "") > 0n; } catch { return false; } };
+  for (const id of ["en", "es", "ep", "eo", "da", "nr"]) pruef($(id), $(id).value.trim() !== "");
+  pruef($("lv"), $("lv").value !== "" || $("lb").value !== "");   // ein Tag genügt dem Kern, „vom“ oder „bis“
+  pruef($("le"), $("le").value.trim() !== "");
   [...po.children].forEach((d, i) => {
-    const zeit = e.positionen[i].stunden !== undefined, el = d.querySelector(zeit ? ".h" : ".betrag");
-    pruef(el, !!ERechnung.vorschau({positionen: [e.positionen[i]]}).posNetto[0]);
+    const p = e.positionen[i], netto = !!ERechnung.vorschau({positionen: [p]}).posNetto[0];
+    if (p.stunden === undefined) { pruef(d.querySelector(".betrag"), netto); return; }
+    // nach Zeit: rot wird, was fehlt oder keine Zahl über null ist – ergeben beide zusammen keinen Cent, dann beide
+    const std = positiv(p.stunden), satz = positiv(p.satz);
+    pruef(d.querySelector(".h"), std && (netto || !satz));
+    pruef(d.querySelector(".e"), satz && (netto || !std));
   });
+  for (const f of fehler) {
+    const t = FEHLERFELD.find(([anfang]) => f.startsWith(anfang));
+    if (t) pruef($(t[1]), false);
+  }
   return erstes;
 }
 
 async function erzeugen() {
   const e = lies();
-  let erstes = markiere(e);
   zeige(karte("", "Rechnung wird erzeugt …"));
   let a;
   try { a = await ERechnung.erzeuge(e, ladeMittel(), new Date()); }
   catch (x) { zeige(karte("fehl", "Die Rechnung konnte nicht erzeugt werden.", [String(x && x.message || x)])); return; }
+  entmarke();                                              // der Kern hat geantwortet: alte Marken weg, bei Fehlern setzt markiere() die neuen
   if (!a.ok) {
+    let erstes = markiere(e, a.fehler);
     for (const el of a.zeichen ? document.querySelectorAll("main input:not([type=date]):not([type=number]), main textarea") : [])
-      if (a.zeichen.some(c => el.value.normalize("NFC").includes(c))) { el.classList.add("bad"); erstes = erstes || el; }
+      if (a.zeichen.some(c => el.value.normalize("NFC").includes(c))) { el.setAttribute("aria-invalid", "true"); erstes = erstes || el; }
     if (a.fehler.some(f => f.startsWith("Meine Angaben")) || erstes?.id.startsWith("a_")) $("angaben").open = true;
     const fehlt = !a.zeichen && a.fehler.every(f => f.includes("fehlt"));   // „fehlt noch“ nur, wenn wirklich nur etwas fehlt
     zeige(karte("fehl", a.fehler.length === 1 ? (fehlt ? "Eine Angabe fehlt noch" : "Eine Angabe bitte noch berichtigen")
@@ -2362,19 +2397,22 @@ async function erzeugen() {
 }
 
 function naechste(n) {
-  let m = /^(\d+)\/(20\d\d)$/.exec(n || "");
-  if (m) return `${String(+m[1] + 1).padStart(m[1].length, "0")}/${new Date().getFullYear()}`;
+  const plus = z => String(BigInt(z) + 1n).padStart(z.length, "0");
+  // „17/2026“, „RE-17-2026“: die Nummer zählt, das Jahr läuft mit – außer vorn steht selbst ein Jahr („2026-2025“)
+  let m = /^(.*?)(\d+)(\s*[\/\-.\s]\s*)(20\d\d)(\D*)$/.exec(n || "");
+  if (m && !/^20\d\d$/.test(m[2])) return m[1] + plus(m[2]) + m[3] + new Date().getFullYear() + m[5];
   m = /^(.*?)(\d+)(\D*)$/.exec(n || "");
-  return m ? m[1] + String(BigInt(m[2]) + 1n).padStart(m[2].length, "0") + m[3] : "";
+  return m ? m[1] + plus(m[2]) + m[3] : "";
 }
+$("nr").placeholder = new Date().getFullYear() + "-001";   // das Muster im leeren Feld trägt das laufende Jahr
 function fuelleBekannt() {
   $("bekannt").replaceChildren(...merk.empfaenger.filter(k => k && k.name).map(k => { const o = document.createElement("option"); o.value = k.name; return o; }));
 }
 function leere() {
-  for (const id of ["en", "ez", "es", "ep", "eo", "em", "re", "le", "lv", "lb"]) { $(id).value = ""; $(id).classList.remove("bad"); }
+  for (const id of ["en", "ez", "es", "ep", "eo", "em", "re", "le", "lv", "lb"]) $(id).value = "";
+  entmarke();
   $("el").value = "DE";
   $("da").value = heuteISO();
-  $("da").classList.remove("bad");
   $("an").value = ERechnung.STANDARD.anrede;
   $("zt").value = $("a_zahlungsziel").value || ERechnung.STANDARD.zahlungsziel;
   $("nr").value = naechste(merk.letzte);
@@ -2398,7 +2436,7 @@ function beispiel() {
   $("el").value = "DE";
   $("em").value = "rechnung@beispiel-gmbh.example";
   $("re").value = "";
-  if (!$("nr").value.trim()) $("nr").value = "2026-001";
+  if (!$("nr").value.trim()) $("nr").value = new Date().getFullYear() + "-001";
   if (!$("da").value) $("da").value = h;
   $("lv").value = h;
   $("lb").value = "";
@@ -2406,7 +2444,7 @@ function beispiel() {
   po.replaceChildren();
   zeile({text: "Honorar", stunden: "2,5", satz: "120"});
   zeile({text: "Fahrtkosten", betrag: "38,40"});
-  for (const el of document.querySelectorAll(".bad")) el.classList.remove("bad");
+  entmarke();
   $("erg").replaceChildren();
   rechne();
 }
@@ -2439,7 +2477,7 @@ async function start(alt = {}) {
 
 document.addEventListener("input", ev => {
   const el = ev.target;
-  el.classList?.remove("bad");
+  el.removeAttribute?.("aria-invalid");
   if (el.id && el.id.startsWith("a_")) {
     beispielAbsender = false;
     merk.absender = lies().absender;
@@ -2448,10 +2486,17 @@ document.addEventListener("input", ev => {
   }
   rechne();
 });
+// Land: nach dem Verlassen steht das Kürzel da („Schweiz“ → „CH“); beim Hineingehen ist das vorbelegte „DE“ markiert, damit Tippen es ersetzt
+$("el").addEventListener("change", () => { $("el").value = ERechnung.landKuerzel($("el").value) || "DE"; rechne(); });
+$("el").addEventListener("focus", () => $("el").select());
+let refAuto = "";                                           // zuletzt selbst eingesetzte Leitweg-ID
 $("en").addEventListener("change", () => {
   const k = merk.empfaenger.find(x => x && x.name === $("en").value);
   if (!k) return;
-  for (const [id, f] of Object.entries(E_FELDER)) if (id !== "en") $(id).value = k[f] || (f === "land" ? "DE" : "");
+  for (const [id, f] of Object.entries(E_FELDER)) if (id !== "en" && id !== "re") { $(id).value = k[f] || (f === "land" ? "DE" : ""); $(id).removeAttribute("aria-invalid"); }
+  // Eine Bestellnummer gilt für eine Rechnung, nur eine Leitweg-ID gehört zum Empfänger; Eigenes im Feld bleibt stehen
+  const re = $("re"), kr = String(k.referenz || "").trim(), lw = ERechnung.istLeitweg(kr) ? kr : "";
+  if (!re.value.trim() || re.value === refAuto) re.value = refAuto = lw;
   rechne();
 });
 $("go").addEventListener("click", erzeugen);
