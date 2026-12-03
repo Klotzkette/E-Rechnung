@@ -8,7 +8,7 @@ Abgedeckt ist der Normalfall: eine Rechnung mit deutscher Umsatzsteuer zu einem 
 
 ### Im Browser
 
-Die Seite ist eine einzige Datei, [`docs/index.html`](docs/index.html), ohne Server und ohne fremde Bibliotheken: herunterladen und doppelklicken. Am einfachsten auf der GitHub-Seite des Projekts über „Code“ → „Download ZIP“ alles laden, entpacken und im Ordner `docs` die Datei `index.html` öffnen. Eine feste Adresse im Netz hat die Seite erst, wenn GitHub Pages für dieses Repository eingeschaltet ist (siehe [Einmalig einrichten](#einmalig-einrichten)).
+Die Seite ist eine einzige Datei, [`docs/index.html`](docs/index.html), ohne Server und ohne fremde Bibliotheken: herunterladen und doppelklicken. Am einfachsten auf der GitHub-Seite des Projekts über „Code“ → „Download ZIP“ alles laden, entpacken und im Ordner `docs` die Datei `index.html` öffnen. Im Netz steht die Seite unter https://klotzkette.github.io/E-Rechnung/.
 
 1. „Meine Angaben“ aufklappen und einmal eintragen: Anschrift, Steuerangaben, Bankverbindung.
 2. Den Brief ausfüllen: Empfänger, Rechnungsnummer, Leistung und Betrag. „Beispiel einsetzen“ füllt das Formular zum Ausprobieren mit einer Musterrechnung.
@@ -23,7 +23,7 @@ Der Druck der Seite über den Browser ergibt keine E-Rechnung; bei Bedarf die ge
 
 `E-Rechnung-Formular.exe` per Doppelklick starten: Das Formular öffnet sich im Standardbrowser und wird genauso ausgefüllt. Beim Speichern legt die App die PDF und die XML im Ordner „Rechnungen“ ab; „Ordner öffnen“ zeigt ihn. Die App beendet sich, wenn das Formular geschlossen wird.
 
-Die fertige `E-Rechnung-Formular.exe` hängt samt Prüfsumme `SHA256SUMS.txt` an jeder Veröffentlichung auf der GitHub-Seite dieses Projekts („Releases“). Solange es dort noch keine Veröffentlichung gibt, lässt sich die App nur selbst bauen (siehe [Windows-App selbst bauen](#windows-app-selbst-bauen)).
+Die fertige `E-Rechnung-Formular.exe` hängt samt Prüfsumme `SHA256SUMS.txt` an jeder Veröffentlichung auf der GitHub-Seite dieses Projekts („Releases“). Die jeweils neueste steht unter https://github.com/Klotzkette/E-Rechnung/releases/latest.
 
 Die App ist nicht signiert; Windows kann beim ersten Start warnen („Weitere Informationen“ → „Trotzdem ausführen“). Ob die heruntergeladene Datei die veröffentlichte ist, zeigt die Prüfsumme: `certutil -hashfile E-Rechnung-Formular.exe SHA256` muss die Zeichenfolge aus `SHA256SUMS.txt` ergeben.
 
