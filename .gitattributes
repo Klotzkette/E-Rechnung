@@ -1,0 +1,4 @@
+# Überall dieselben Zeilenenden: Mit Windows-Zeilenenden (CRLF) ausgecheckt wäre die eingebettete Seite eine andere,
+# und die gebaute App hätte eine andere Prüfsumme als die veröffentlichte.
+* text=auto eol=lf
+*.pdf binary

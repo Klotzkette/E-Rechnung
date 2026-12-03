@@ -6,6 +6,12 @@ build/
 *.exe
 *.syso
 /src/seite.html
+# „go build“ im Ordner src unter Linux/macOS: Programm ohne Endung
+/src/src
+
+# Von der App angelegt: echte Rechnungen und gemerkte Angaben
+Rechnungen/
+daten.json
 
 # Abhängigkeiten
 node_modules/
