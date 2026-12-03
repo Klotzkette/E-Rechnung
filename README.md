@@ -76,11 +76,12 @@ Zum Ausprobieren ohne Windows startet `go run ./src -out ~/Rechnungen` die App u
 Prüfen:
 
 ```
+node --test "test/*.test.js"
 go vet ./...
 go test ./...
 ```
 
-Dasselbe läuft bei jeder Änderung im Arbeitsablauf [`.github/workflows/pruefen.yml`](.github/workflows/pruefen.yml), der auch die App baut. Gleicher Stand, gleiche Go-Version (dort als `GO_VERSION` festgelegt) und gleicher Baubefehl ergeben dieselbe Datei; so lässt sich die Prüfsumme einer veröffentlichten App nachbauen.
+Die erste Zeile prüft die Seite selbst – Rechnen, XML, PDF-Aufbau, Dateinamen – und braucht nur Node ab Version 22, keine weiteren Pakete; die beiden anderen prüfen die Windows-App. Dasselbe läuft bei jeder Änderung im Arbeitsablauf [`.github/workflows/pruefen.yml`](.github/workflows/pruefen.yml), der auch die App baut. Gleicher Stand, gleiche Go-Version (dort als `GO_VERSION` festgelegt) und gleicher Baubefehl ergeben dieselbe Datei; so lässt sich die Prüfsumme einer veröffentlichten App nachbauen.
 
 ## Einmalig einrichten
 
