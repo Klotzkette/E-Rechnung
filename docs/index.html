@@ -85,6 +85,7 @@ button.still{font-weight:400;font-size:13px;padding:5px 9px}
 .zusatz label{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--blass)}
 .zusatz input{font:15px/1.3 var(--werk);color:var(--tinte);background:var(--bogen);border:1px solid var(--linie);border-radius:6px;padding:8px 10px;min-width:0}
 .leiste{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+.umzug{padding:0 16px}
 #erg{display:grid;gap:10px}
 .karte{background:var(--bogen);border:1px solid var(--linie);border-left:4px solid var(--akzent);border-radius:8px;padding:13px 16px;overflow-wrap:anywhere}
 .karte.gut{border-left-color:var(--gut)}
@@ -92,6 +93,7 @@ button.still{font-weight:400;font-size:13px;padding:5px 9px}
 .karte.warn{border-left-color:var(--warn)}
 .karte ul{margin:6px 0 0;padding-left:18px}
 .karte .leiste{margin:10px 0 0}
+.karte.schwebt{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:5;width:min(92vw,420px);box-shadow:0 10px 30px -12px rgba(17,23,30,.55)}
 .karte textarea{width:100%;height:9em;font:12px/1.4 ui-monospace,Consolas,monospace}
 footer.spalte{color:var(--blass);font-size:13px;padding-top:6px;padding-bottom:40px;display:grid;gap:8px}
 footer p{margin:0;max-width:68ch}
@@ -113,7 +115,7 @@ footer summary{cursor:pointer}
 
 <main class="spalte">
 <details class="angaben" id="angaben">
-  <summary>Meine Angaben <span id="angabenstand">einmal eintragen, bleibt gespeichert</span></summary>
+  <summary>Meine Angaben <span id="angabenstand">einmal eintragen</span></summary>
   <div class="raster">
     <label class="breit">Name oder Firma<input id="a_name" autocomplete="organization"></label>
     <label class="breit">Zusatz unter dem Namen, z. B. Berufsbezeichnung (optional)<input id="a_zusatz"></label>
@@ -137,6 +139,11 @@ footer summary{cursor:pointer}
     <label>Zahlungsziel in Tagen<input id="a_zahlungsziel" type="number" min="0" max="365" step="1"></label>
     <label>Zeile unter dem Gruß<input id="a_unterzeile"></label>
   </div>
+  <div class="leiste umzug">
+    <button type="button" class="still" id="sich" title="Meine Angaben, gemerkte Empfänger und vergebene Rechnungsnummern als Datei sichern">Angaben sichern …</button>
+    <button type="button" class="still" id="lad" title="Gesicherte Angaben oder die Datei daten.json der Windows-App einlesen">Angaben laden …</button>
+    <input type="file" id="datei" accept=".json,application/json" hidden>
+  </div>
 </details>
 
 <section class="bogen" id="bogen" aria-label="Rechnungsbrief">
@@ -151,7 +158,7 @@ footer summary{cursor:pointer}
   <div class="luft"></div>
   <p class="titel">Rechnung</p>
   <div class="luft"></div>
-  <div class="rechtsb"><span>Rechnungsnummer</span><input class="b nr" id="nr" placeholder="2026-001" aria-label="Rechnungsnummer"></div>
+  <div class="rechtsb"><span>Rechnungsnummer</span><input class="b nr" id="nr" aria-label="Rechnungsnummer"></div>
   <div class="rechtsb"><span>Leistung vom</span><input class="b dat" id="lv" type="date" aria-label="Leistung vom"><span>bis</span><input class="b dat" id="lb" type="date" aria-label="Leistung bis, falls Zeitraum"></div>
   <div class="luft"></div>
   <input class="b" id="an" aria-label="Anrede" style="max-width:25em">
@@ -197,8 +204,9 @@ footer summary{cursor:pointer}
 </main>
 
 <footer class="spalte">
-  <p>Die Rechnung entsteht vollständig auf diesem Gerät. Es wird nichts hochgeladen; <span id="merkt">Ihre Angaben merkt sich nur dieser Browser.</span></p>
-  <p>Erzeugt wird eine hybride E-Rechnung: PDF/A-3 mit eingebetteter XML nach EN 16931 (ZUGFeRD), mit E-Mail-Adressen beider Seiten und Ihrer Telefonnummer im Profil XRECHNUNG. Abgedeckt ist der Normalfall mit deutscher Umsatzsteuer. Steuerfreie Umsätze, Kleinunternehmer, Reverse Charge und andere Rechnungen ohne deutsche Umsatzsteuer (häufig bei Kunden im Ausland), Voraus- und Anzahlungsrechnungen, Gutschriften und Korrekturen gehören nicht dazu.</p>
+  <p>Die Rechnung entsteht vollständig auf diesem Gerät. Es wird nichts hochgeladen. <span id="merkt">Ihre Angaben, die zuletzt verwendeten Empfänger und die vergebenen Rechnungsnummern merkt sich nur dieser Browser – solange er die Daten dieser Seite behält. In privaten Fenstern, beim Löschen der Website-Daten und in manchen Browsern nach längerer Pause gehen sie verloren; unter „Meine Angaben“ lassen sie sich deshalb als Datei sichern.</span> <button type="button" class="still" id="vergiss">Gemerktes löschen</button></p>
+  <p id="dateihinweis" hidden>Diese Seite ist als Datei vom Rechner geöffnet: In Chrome und Edge kann dann jede andere so geöffnete HTML-Datei die gemerkten Angaben lesen. Öffnen Sie dort keine HTML-Dateien aus unbekannter Quelle oder nutzen Sie die Windows-App.</p>
+  <p>Erzeugt wird eine hybride E-Rechnung: PDF/A-3 mit eingebetteter XML nach EN 16931 (ZUGFeRD), mit E-Mail-Adressen beider Seiten und Ihrer Telefonnummer im Profil XRECHNUNG. Abgedeckt ist der Normalfall: eine Rechnung mit deutscher Umsatzsteuer zu einem einzigen Steuersatz, zahlbar ohne Abzug. Nicht dazu gehören steuerfreie Umsätze, Kleinunternehmer, Reverse Charge und andere Rechnungen ohne deutsche Umsatzsteuer (häufig bei Kunden im Ausland), mehrere Steuersätze in einer Rechnung, durchlaufende Posten (etwa verauslagte Gerichtskosten), Voraus-, Anzahlungs- und Schlussrechnungen, Skonto, Gutschriften und Korrekturen.</p>
   <p>Der Druck dieser Seite über den Browser ergibt keine E-Rechnung, weil dabei keine XML eingebettet wird. Drucken Sie bei Bedarf die gespeicherte PDF.</p>
   <details><summary>Schrift und Lizenz</summary><pre id="lizenz">Rechnung Serif (Regular, Bold) ist eine veränderte Fassung der Schrift Liberation Serif 2.1.5:
 auf lateinische Zeichen verkleinert, ohne Hinting, umbenannt.
@@ -299,6 +307,7 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM OTHER
 DEALINGS IN THE FONT SOFTWARE.</pre></details>
+  <p id="fassung"></p>
 </footer>
 <div class="druck">Diese Seite ist das Formular. Die Rechnung selbst entsteht mit „E-Rechnung als PDF speichern“ – bitte die gespeicherte PDF drucken.</div>
 
@@ -1223,7 +1232,7 @@ WFlaIAAAAAAAACSfAAAPhAAAtsNYWVogAAAAAAAAYpcAALeHAAAY2XBhcmEAAAAAAAMAAAACZmYAAPKn
    PDF/A-3b mit eingebetteter XML. Keine fremden Bibliotheken; läuft im Browser und in Node. */
 const ERechnung = (() => {
 "use strict";
-const VERSION = "1.0";
+const VERSION = "1.1";
 const MONATE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
 const LAENDER = {AT: "Österreich", CH: "Schweiz", FR: "Frankreich", NL: "Niederlande", BE: "Belgien", LU: "Luxemburg", IT: "Italien",
   ES: "Spanien", PL: "Polen", DK: "Dänemark", GB: "Vereinigtes Königreich", US: "USA", IE: "Irland", SE: "Schweden", CZ: "Tschechien",
@@ -2177,10 +2186,13 @@ const A_FELDER = ["name", "zusatz", "strasse", "plz", "ort", "steuernummer", "us
 const B_FELDER = {nr: "nummer", da: "datum", an: "anrede", le: "leistung", lv: "leistung_von", lb: "leistung_bis", zt: "zahlungsziel_tage"};
 const E_FELDER = {en: "name", ez: "zusatz", es: "strasse", ep: "plz", eo: "ort", el: "land", em: "email", re: "referenz"};
 const po = $("po");
-let merk = {absender: {}, letzte: "", empfaenger: [], nummern: []};   // was sich die Seite merkt; nummern: vergebene Rechnungsnummern {nr, an, am}
-let beispielAbsender = false;                               // Beispielangaben werden nicht gemerkt
+let merk = {absender: {}, letzte: "", empfaenger: [], nummern: []};   // was sich die Seite merkt; nummern: vergebene Rechnungsnummern {nr, an, am}; nach „Gemerktes löschen“ dazu geleert: Zeitpunkt
+let beispielAbsender = false, beispielBrief = false;        // Beispielangaben werden nicht gemerkt – weder der Absender noch Nummer und Empfänger des Beispielbriefs
+const BSP = {name: "Max Mustermann", zusatz: "Unternehmensberater", strasse: "Musterstraße 1", plz: "12345", ort: "Musterstadt", steuernummer: "12/345/67890",
+  iban: "DE89 3704 0044 0532 0130 00", telefon: "030 1234567", email: "max@mustermann.example"};
 let mittel = null;
 let bereit = false;                                         // vor dem Laden der gemerkten Angaben wird nichts gesichert
+const MERKT = $("merkt").textContent;                       // Fußtext für den Browser, solange das Merken klappt
 
 const lager = {
   geht: true,                                               // false: Speichern ist gescheitert – die Seite läuft weiter und sagt es
@@ -2279,10 +2291,12 @@ function rechne() {
   $("unterzeile").textContent = a.unterzeile.trim();
   $("unterzeile").hidden = $("unterzeile").nextElementSibling.hidden = !a.unterzeile.trim();
   const offen = v.fehler.filter(f => f.startsWith("Meine Angaben")).length;
-  $("angabenstand").textContent = (offen ? `noch ${offen} ${offen === 1 ? "Angabe" : "Angaben"} offen` : "vollständig") + (lager.geht ? "" : " · wird hier nicht gespeichert");
-  $("merkt").textContent = lager.geht ? (inApp ? "Ihre Angaben merkt sich nur die App auf diesem Rechner." : "Ihre Angaben merkt sich nur dieser Browser.")
+  $("angabenstand").textContent = beispielAbsender ? "Beispielangaben – werden nicht gemerkt"
+    : (offen ? `noch ${offen} ${offen === 1 ? "Angabe" : "Angaben"} offen` : "vollständig") + (lager.geht ? "" : " · wird hier nicht gespeichert");
+  $("merkt").textContent = lager.geht ? (inApp ? "Ihre Angaben, die zuletzt verwendeten Empfänger und die vergebenen Rechnungsnummern merkt sich die App in der Datei daten.json auf diesem Rechner (üblicherweise unter %AppData%\\E-Rechnung-Formular)." : MERKT)
     : inApp ? "Ihre Angaben ließen sich nicht in der Datei der App speichern und gelten nur, bis das Formular geschlossen wird."
-    : "Ihre Angaben lassen sich hier nicht speichern (Website-Daten gesperrt oder eingebettete Ansicht) und gelten nur, bis die Seite geschlossen wird.";
+    : "Ihre Angaben lassen sich hier nicht speichern (Website-Daten gesperrt oder eingebettete Ansicht) und gelten nur, bis die Seite geschlossen wird; unter „Meine Angaben“ lassen sie sich als Datei sichern.";
+  $("dateihinweis").hidden = !(lager.geht && location.protocol === "file:");   // lokale Dateien teilen sich in Chrome und Edge einen Speicher
   const xr = v.profil === "xrechnung", m = $("marke");
   m.className = "marke" + (xr ? " xr" : "");
   m.textContent = xr ? "Profil: XRECHNUNG" : "Profil: EN 16931";
@@ -2310,8 +2324,9 @@ function karte(art, titel, zeilen = [], knoepfe = []) {
 const zeige = (...karten) => { $("erg").replaceChildren(...karten); $("erg").scrollIntoView?.({behavior: "smooth", block: "nearest"}); };
 
 // Datei übergeben: Windows-App → Ordner; Claude → Speichern-Dialog der Umgebung; sonst Download des Browsers
-async function speichere(name, bytes, mime) {
-  if (inApp) {
+// imBrowser: auch in der App als Download – ihr Ordner nimmt nur Rechnungen (PDF, XML) an
+async function speichere(name, bytes, mime, imBrowser = false) {
+  if (inApp && !imBrowser) {
     try {
       const r = await (await fetch("/speichern?n=" + encodeURIComponent(name), {method: "POST", headers: {"X-Token": APP, "Content-Type": "application/octet-stream"}, body: bytes})).json();
       return r.ok ? {ok: true, wo: r.ordner} : {ok: false, text: r.fehler || "Speichern fehlgeschlagen."};
@@ -2412,12 +2427,15 @@ async function erzeugen(trotzdem) {
   }
   // Die Nummer gilt erst als vergeben, wenn die Rechnung die Seite verlassen hat (gespeichert oder kopiert) – sonst entstünde eine
   // Lücke im Nummernkreis, und die Warnung vor einer doppelten Nummer behauptete beim nächsten Versuch etwas Falsches
-  const vergib = () => lager.aendere(() => {
-    merk.letzte = a.nummer;
-    merk.nummern = [...merk.nummern.filter(x => x.nr !== a.nummer), {nr: a.nummer, an: a.empfaenger, am: heuteISO()}].slice(-500);
-  });
+  const musterBrief = beispielBrief, musterAbsender = beispielAbsender;   // die Beispielrechnung verbraucht keine Nummer und hinterlässt keinen Empfänger
+  const vergib = async () => {
+    if (!musterBrief) await lager.aendere(() => {
+      merk.letzte = a.nummer;
+      merk.nummern = [...merk.nummern.filter(x => x.nr !== a.nummer), {nr: a.nummer, an: a.empfaenger, am: heuteISO()}].slice(-500);
+    });
+  };
   await lager.aendere(() => {
-    merk.empfaenger = [e.empfaenger, ...merk.empfaenger.filter(k => (k.name || "").trim() !== e.empfaenger.name.trim())].slice(0, 40);
+    if (!musterBrief) merk.empfaenger = [e.empfaenger, ...merk.empfaenger.filter(k => (k.name || "").trim() !== e.empfaenger.name.trim())].slice(0, 40);
     if (!beispielAbsender) merk.absender = lies().absender;
   });
   fuelleBekannt();
@@ -2427,6 +2445,8 @@ async function erzeugen(trotzdem) {
   const zeilen = [`netto EUR ${a.summen.netto} · USt ${a.summen.satz} % EUR ${a.summen.steuer} · brutto EUR ${a.summen.brutto} · fällig am ${a.faellig}`];
   zeilen.push(pdf.ok ? (pdf.wo ? `Gespeichert in ${pdf.wo}: ${a.namen.pdf}` + (xml && xml.ok ? ` und ${a.namen.xml}` : "") : `PDF übergeben: ${a.namen.pdf}`) : pdf.text);
   zeilen.push(...a.hinweise);
+  if (musterAbsender) zeilen.push("Muster mit Beispielangaben des Absenders – keine echte Rechnung.");
+  if (musterBrief) zeilen.push("Beispielrechnung: Rechnungsnummer und Empfänger werden nicht gemerkt.");
   const knoepfe = [];
   if (inApp) knoepfe.push(["Ordner öffnen", () => fetch("/ordner", {method: "POST", headers: {"X-Token": APP}}).catch(() => {})]);
   else {
@@ -2463,19 +2483,27 @@ function leere() {
   $("an").value = ERechnung.STANDARD.anrede;
   $("zt").value = $("a_zahlungsziel").value || ERechnung.STANDARD.zahlungsziel;
   $("nr").value = freie();
+  $("nr").placeholder = "z. B. " + new Date().getFullYear() + "-001";
   po.replaceChildren();
   zeile();
+  beispielBrief = false;
 }
-function naechsteRechnung() { leere(); $("erg").replaceChildren(); rechne(); window.scrollTo?.(0, 0); $("en").focus(); lager.aendere(); }   // der Abgleich zieht den Nummernvorschlag nach
+// Beispielangaben weichen dem zuvor Gemerkten – sonst gerieten Muster-Steuernummer, -IBAN, -Telefon und -E-Mail in eine echte Rechnung
+function beispielAus(ausser) {
+  for (const [f, w] of Object.entries(BSP)) if ("a_" + f !== ausser && $("a_" + f).value === w) $("a_" + f).value = typeof merk.absender[f] === "string" ? merk.absender[f] : "";
+  beispielAbsender = false;
+}
+function naechsteRechnung() { if (beispielAbsender) beispielAus(); leere(); $("erg").replaceChildren(); rechne(); window.scrollTo?.(0, 0); $("en").focus(); lager.aendere(); }   // der Abgleich zieht den Nummernvorschlag nach
+function beispielEin() {                                    // nur solange kein eigener Name dasteht
+  if ($("a_name").value.trim()) return;
+  for (const [f, w] of Object.entries(BSP)) $("a_" + f).value = w;
+  beispielAbsender = true;
+}
 function beispiel() {
-  if (!$("a_name").value.trim()) {
-    const bsp = {name: "Max Mustermann", zusatz: "Unternehmensberater", strasse: "Musterstraße 1", plz: "12345", ort: "Musterstadt", steuernummer: "12/345/67890",
-      iban: "DE89 3704 0044 0532 0130 00", telefon: "030 1234567", email: "max@mustermann.example"};
-    for (const [f, w] of Object.entries(bsp)) $("a_" + f).value = w;
-    beispielAbsender = true;
-  }
+  beispielEin();
   const h = heuteISO();
   Object.assign($("en"), {value: "Beispiel GmbH"});
+  beispielBrief = true;
   $("ez").value = "Buchhaltung";
   $("es").value = "Hauptstraße 5";
   $("ep").value = "10115";
@@ -2504,27 +2532,119 @@ function zuAngaben(feld) {
 function zustand() {                                       // für das Weiterlaufen nach einer neuen Seitenfassung
   const f = {};
   for (const id of [...Object.keys(B_FELDER), ...Object.keys(E_FELDER), ...A_FELDER.map(x => "a_" + x)]) f[id] = $(id).value;
-  return {f, positionen: lies().positionen, beispielAbsender};
+  return {f, positionen: lies().positionen, beispielAbsender, beispielBrief};
 }
 const ding = v => !!v && typeof v === "object" && !Array.isArray(v);
-const ordne = d => ({absender: ding(d?.absender) ? d.absender : {}, letzte: typeof d?.letzte === "string" ? d.letzte : "",   // Gemerktes nur in der erwarteten Form übernehmen
-  empfaenger: (Array.isArray(d?.empfaenger) ? d.empfaenger : []).filter(k => ding(k) && typeof k.name === "string"),
-  nummern: (Array.isArray(d?.nummern) ? d.nummern : []).filter(x => ding(x) && typeof x.nr === "string")});
+// Gemerktes nur in der erwarteten Form übernehmen – beim Start, beim Abgleich und aus einer geladenen Datei: nichts als bekannte Textfelder
+function ordne(d) {
+  const text = (o, felder) => Object.fromEntries(felder.filter(f => typeof o[f] === "string").map(f => [f, o[f]]));
+  const m = {absender: ding(d?.absender) ? text(d.absender, A_FELDER) : {}, letzte: typeof d?.letzte === "string" ? d.letzte : "",
+    empfaenger: (Array.isArray(d?.empfaenger) ? d.empfaenger : []).filter(k => ding(k) && typeof k.name === "string" && k.name.trim()).slice(0, 40).map(k => text(k, Object.values(E_FELDER))),
+    nummern: (Array.isArray(d?.nummern) ? d.nummern : []).filter(x => ding(x) && typeof x.nr === "string").map(x => text(x, ["nr", "an", "am"]))};
+  if (typeof d?.geleert === "number") m.geleert = d.geleert;
+  return m;
+}
+// „Meine Angaben“ ganz durch a ersetzen. Ein fehlender oder unbekannter Auswahlwert lässt die Auswahl stehen – oder stellt sie (standard) auf den ersten Eintrag
+function zeigeAngaben(a, standard) {
+  for (const f of A_FELDER) {
+    const el = $("a_" + f), w = a[f] ?? "";
+    if (el.tagName !== "SELECT") el.value = w;
+    else if ([...el.options].some(o => o.value === w)) el.value = w;
+    else if (standard) el.selectedIndex = 0;
+  }
+  if (a.unterzeile === undefined) $("a_unterzeile").value = ERechnung.STANDARD.unterzeile;
+  if (!$("a_zahlungsziel").value) $("a_zahlungsziel").value = ERechnung.STANDARD.zahlungsziel;
+  $("zt").value = $("a_zahlungsziel").value;
+  beispielAbsender = false;
+}
 async function abgleich() {                                // Gemerktes neu lesen; was sich anderswo geändert hat, gilt auch hier
   const neu = await lager.lade();
   if (!ding(neu) || !Object.keys(neu).length) return;      // nichts gemerkt oder Speicher nicht erreichbar: eigenen Stand behalten
-  const alt = merk, vorschlag = freie();
-  merk = ordne(neu);
-  const da = new Set(merk.nummern.map(x => x.nr));           // vergebene Nummern gehen nie verloren: was hier noch fehlt, bleibt dabei
-  merk.nummern = [...alt.nummern.filter(x => !da.has(x.nr)), ...merk.nummern].slice(-500);
-  if (!beispielAbsender) for (const f of A_FELDER) {        // Beispielangaben bleiben, wie sie sind
-    const w = merk.absender[f];
-    if (typeof w === "string" && w !== alt.absender[f] && w !== $("a_" + f).value) { $("a_" + f).value = w; if (f === "zahlungsziel") $("zt").value = w; }
+  const alt = merk, vorschlag = freie(), stand = ordne(neu), weg = (stand.geleert || 0) - (alt.geleert || 0);
+  if (weg < 0) return;                                     // hier wurde „Gemerktes löschen“ gewählt, der Speicher hat es noch nicht: sein älterer Stand gilt nicht mehr
+  merk = stand;
+  if (weg > 0) { if (!beispielAbsender) zeigeAngaben(merk.absender, true); }   // anderswo gelöscht: auch hier bleibt nichts Altes stehen
+  else {
+    const da = new Set(merk.nummern.map(x => x.nr));         // vergebene Nummern gehen sonst nie verloren: was hier noch fehlt, bleibt dabei
+    merk.nummern = [...alt.nummern.filter(x => !da.has(x.nr)), ...merk.nummern].slice(-500);
+    if (!beispielAbsender) for (const f of A_FELDER) {      // Beispielangaben bleiben, wie sie sind
+      const w = merk.absender[f];
+      if (typeof w === "string" && w !== alt.absender[f] && w !== $("a_" + f).value) { $("a_" + f).value = w; if (f === "zahlungsziel") $("zt").value = w; }
+    }
   }
   const frei = freie();
   if (frei && $("nr").value === vorschlag) $("nr").value = frei;   // nur ein unberührter Vorschlag zieht nach
   fuelleBekannt();
   rechne();
+}
+function setze(alt, nurBrief) {
+  for (const [id, w] of Object.entries(alt.f)) if ($(id) && !(nurBrief && id.startsWith("a_"))) $(id).value = w;
+  if (Array.isArray(alt.positionen) && alt.positionen.length) { po.replaceChildren(); alt.positionen.forEach(zeile); }
+  beispielBrief = alt.beispielBrief === true;
+}
+// „Formular leeren“ und „Beispiel einsetzen“ ersetzen den Entwurf sofort: eine Karte bietet den Weg zurück an (und wieder vor).
+// „Meine Angaben“ fasst der Rückweg nicht an; nur die Beispielangaben kommen und gehen mit dem Brief.
+function mitRueckweg(titel, tun) {
+  const alt = zustand();
+  tun();
+  if (JSON.stringify(zustand()) === JSON.stringify(alt)) return;
+  const k = karte("", titel, [], [["Rückgängig", () => mitRueckweg("Der vorherige Stand ist wieder da.", () => {
+    if (beispielAbsender && !alt.beispielAbsender) beispielAus();
+    setze(alt, true);
+    if (alt.beispielAbsender) beispielEin();
+    for (const el of document.querySelectorAll(".bad")) el.classList.remove("bad");
+    $("erg").replaceChildren();
+    rechne();
+  })], ["Schließen", () => k.remove()]]);
+  k.classList.add("schwebt");
+  $("erg").replaceChildren(k);
+}
+// Umzug zwischen Browsern, Rechnern und der Windows-App: das Gemerkte als Datei – dieselbe Form wie daten.json der App
+const brauchbar = m => !!((m.absender.name || "").trim() || m.empfaenger.length || m.letzte || m.nummern.length);
+async function angabenSichern() {
+  await lager.aendere();                                   // auch was ein anderes Fenster inzwischen gemerkt hat
+  if (!brauchbar(merk)) { zeige(karte("warn", "Noch nichts zu sichern", ["Gesichert werden Ihre Angaben, die Empfänger und die vergebenen Rechnungsnummern. Davon ist noch nichts gemerkt."])); return; }
+  const r = await speichere("E-Rechnung-Angaben.json", new TextEncoder().encode(JSON.stringify(merk, null, 1)), "application/json", true);
+  zeige(r.ok ? karte("gut", "Angaben gesichert: E-Rechnung-Angaben.json", ["Die Datei enthält Ihre Angaben samt Bankverbindung, die gemerkten Empfänger und die vergebenen Rechnungsnummern – unverschlüsselt. Bitte entsprechend aufbewahren.",
+    "Mit „Angaben laden …“ lässt sie sich wieder einlesen, auch in einem anderen Browser oder in der Windows-App."]) : karte("warn", r.text));
+}
+async function angabenLaden(datei) {
+  let roh = null;
+  try { if (datei.size <= 1 << 20) roh = JSON.parse(await datei.text()); } catch { /* keine Datei des Formulars */ }
+  const neu = ordne(roh), name = (neu.absender.name || "").trim();
+  if (!brauchbar(neu)) { zeige(karte("fehl", "Diese Datei enthält keine Angaben des E-Rechnung-Formulars.")); return; }
+  await lager.aendere(() => {                              // erst abgleichen, dann einfügen: der angefangene Brief bleibt, wie er ist
+    const vorschlag = freie();
+    if (name) { zeigeAngaben(neu.absender); merk.absender = lies().absender; }   // die Datei ersetzt „Meine Angaben“ ganz, damit nichts Altes oder Beispielhaftes untergemischt bleibt
+    merk.empfaenger = [...neu.empfaenger, ...merk.empfaenger.filter(k => !neu.empfaenger.some(n => n.name.trim() === (k.name || "").trim()))].slice(0, 40);
+    const da = new Set(merk.nummern.map(x => x.nr));         // vergebene Nummern beider Seiten bleiben vergeben
+    merk.nummern = [...neu.nummern.filter(x => !da.has(x.nr)), ...merk.nummern].slice(-500);
+    if (neu.letzte) merk.letzte = neu.letzte;
+    const frei = freie();
+    if (frei && (!$("nr").value.trim() || $("nr").value === vorschlag)) $("nr").value = frei;   // eine von Hand gesetzte Nummer bleibt
+  });
+  fuelleBekannt();
+  rechne();
+  zeige(karte("gut", "Angaben geladen", [name ? `„Meine Angaben“ stammen jetzt aus der Datei: ${name}.` : "„Meine Angaben“ bleiben unverändert; die Datei enthält keine.",
+    `Empfänger aus der Datei: ${neu.empfaenger.length}.`,
+    neu.letzte ? `Letzte Rechnungsnummer laut Datei: ${neu.letzte}. Bitte die Rechnungsnummer oben prüfen, falls seither Rechnungen entstanden sind.` : "Die Datei nennt keine letzte Rechnungsnummer."]));
+}
+// Gemerktes löschen – mit Rückfrage, weil auch die vergebenen Rechnungsnummern verloren gehen. Die Zeitmarke sagt anderen offenen Fenstern,
+// dass ihr älterer Stand nicht mehr gilt; sonst schrieben sie ihn beim nächsten Speichern zurück
+function vergiss() {
+  const ort = inApp ? "in der Datei der App" : "im Speicher dieses Browsers";
+  zeige(karte("warn", "Gemerktes löschen?", [`Gelöscht werden „Meine Angaben“, die gemerkten Empfänger und die vergebenen Rechnungsnummern – hier im Formular und ${ort}.`,
+    "Die nächste Rechnungsnummer schlägt das Formular danach nicht mehr vor; Sie tragen sie selbst ein. Gespeicherte Rechnungen bleiben, wo sie sind."],
+    [["Ja, löschen", async () => {
+      await lager.aendere(() => {
+        merk = {absender: {}, letzte: "", empfaenger: [], nummern: [], geleert: Date.now()};
+        zeigeAngaben({}, true);
+      });
+      fuelleBekannt();
+      rechne();
+      zeige(lager.geht ? karte("gut", "Gemerktes gelöscht.") : karte("warn", "Nur hier im Formular gelöscht",
+        [`Was ${ort} schon gemerkt war, ließ sich nicht löschen. Es bleibt dort und erscheint beim nächsten Öffnen wieder.`]));
+    }], ["Abbrechen", () => $("erg").replaceChildren()]]));
 }
 async function start(alt = {}) {
   const roh = await lager.lade();
@@ -2535,8 +2655,7 @@ async function start(alt = {}) {
   if (!$("a_zahlungsziel").value) $("a_zahlungsziel").value = ERechnung.STANDARD.zahlungsziel;
   leere();
   if (alt && alt.f) {
-    for (const [id, w] of Object.entries(alt.f)) if ($(id)) $(id).value = w;
-    if (Array.isArray(alt.positionen) && alt.positionen.length) { po.replaceChildren(); alt.positionen.forEach(zeile); }
+    setze(alt);
     beispielAbsender = alt.beispielAbsender === true;
   }
   fuelleBekannt();
@@ -2549,9 +2668,10 @@ async function start(alt = {}) {
 document.addEventListener("input", ev => {
   const el = ev.target;
   el.removeAttribute?.("aria-invalid");
+  if (el.id === "en") beispielBrief = false;               // wer den Empfänger selbst einträgt, schreibt eine echte Rechnung
   if (el.id && el.id.startsWith("a_")) {
-    beispielAbsender = false;
-    lager.aendere(() => { merk.absender = lies().absender; });
+    if (beispielAbsender && el.id.slice(2) in BSP) beispielAus(el.id);   // erst ein überschriebenes Beispielfeld beendet das Beispiel
+    if (!beispielAbsender) lager.aendere(() => { merk.absender = lies().absender; });
     if (el.id === "a_zahlungsziel") $("zt").value = el.value;
   }
   rechne();
@@ -2569,10 +2689,15 @@ $("en").addEventListener("change", () => {
   if (!re.value.trim() || re.value === refAuto) re.value = refAuto = lw;
   rechne();
 });
+$("fassung").textContent = "E-Rechnung-Formular " + ERechnung.VERSION;   // dieselbe Angabe wie in den Metadaten der PDF
 $("go").addEventListener("click", () => speichern());
 $("pp").addEventListener("click", () => { zeile(); rechne(); });
-$("bsp").addEventListener("click", beispiel);
-$("leer").addEventListener("click", naechsteRechnung);
+$("bsp").addEventListener("click", () => mitRueckweg("Beispiel eingesetzt.", beispiel));
+$("leer").addEventListener("click", () => mitRueckweg("Formular geleert.", naechsteRechnung));
+$("sich").addEventListener("click", angabenSichern);
+$("vergiss").addEventListener("click", vergiss);
+$("lad").addEventListener("click", () => $("datei").click());
+$("datei").addEventListener("change", () => { const d = $("datei").files[0]; $("datei").value = ""; if (d) angabenLaden(d); });   // geleert, damit dieselbe Datei erneut wählbar ist
 for (const [id, feld] of [["bank", "a_iban"], ["steuer", "a_steuernummer"], ["absender", "a_name"]]) {
   $(id).addEventListener("click", () => zuAngaben(feld));
   $(id).addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); zuAngaben(feld); } });
