@@ -1793,6 +1793,7 @@ class TTF {
 // ------------------------------------------------------------------------------------------------ PDF/A-3b
 const SEITE_B = 595.28, SEITE_H = 841.89, LINKS = 70.8, RECHTS = 527.2, OBEN = 72.0, UNTEN = 780.0, ZH = 12.65, GR = 11;
 const X_POS = 124.8, X_SUM = 160.8, X_BETRAG = 344.6, X_WERT = 325.0, ABSATZ = 10.0, HAENG = 18.0, X_BANK = LINKS + 35.4;
+const FUSS = 36.0;                        // Grundlinie der Seitenzeile mehrseitiger Rechnungen, von unten
 
 function lat(s) { const a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; }
 function zusammen(teile) {
@@ -1860,7 +1861,7 @@ class Satz {
     if (akt || !zeilen.length) zeilen.push(akt);
     return zeilen;
   }
-  // Blocksatz: Umbruch an Leerzeichen und nach Bindestrichen; Ausgleich nur über die Wortzwischenräume
+  // Blocksatz: Umbruch an Leerzeichen und nach Bindestrichen; Ausgleich nur über die Wortzwischenräume, höchstens zwei Geviert je Lücke
   absatzZeilen(t, maxw) {
     const teile = [];
     for (const wort of t.split(/\s+/).filter(Boolean)) {
@@ -1898,7 +1899,8 @@ class Satz {
       this.platz(ZH);                                   // ein langer Absatz läuft auf der nächsten Seite weiter
       let nat = 0, luecken = 0;
       z.forEach((st, j) => { nat += this.breite(st.text); if (j > 0 && st.leer) { nat += this.breite(" "); luecken++; } });
-      const extra = i < zeilen.length - 1 && luecken > 0 ? (maxw - nat) / luecken : 0;
+      const frei = luecken > 0 ? (maxw - nat) / luecken : 0;
+      const extra = i < zeilen.length - 1 && frei <= 2 * GR ? frei : 0;      // sonst rissen Löcher auf: Zeile bleibt linksbündig
       let tj = "", lauf = [];
       z.forEach((st, j) => {
         if (j > 0 && st.leer) {
@@ -2020,6 +2022,13 @@ function xmpPaket(prof, titel, autor, betreff, werkzeug, zeit) {
 async function pdfBauen(r, t, xml, reg, fett, icc, jetzt) {
   const s = new Satz(reg, fett);
   s.brief(t);
+  // Mehrere Seiten: jede nennt Rechnung und Seitenzahl – so lassen sich ausgedruckte Blätter zuordnen, und ein fehlendes fällt auf.
+  // Steht vor schrift(), damit auch diese Zeichen in der eingebetteten Teilschrift landen.
+  if (s.seiten.length > 1) s.seiten.forEach((_, i) => {
+    const kurz = `Seite ${i + 1} von ${s.seiten.length}`, voll = `Rechnung ${r.nummer} – ${kurz}`;
+    const z = reg.breite(voll, 9) <= RECHTS - LINKS ? voll : kurz;       // überlange Nummer: nur die Seitenzahl
+    s.seiten[i] += `BT /F1 9 Tf ${z2(RECHTS - reg.breite(z, 9))} ${z2(FUSS)} Td <${hex4(reg.glyphen(z))}> Tj ET\n`;
+  });
   const objs = [];
   const neu = () => { objs.push(null); return objs.length; };
   const setze = (n, b) => { objs[n - 1] = typeof b === "string" ? lat(b) : b; };
