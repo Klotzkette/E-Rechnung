@@ -77,6 +77,7 @@ textarea.b{display:block;resize:vertical;min-height:4.4em;border:1px dashed var(
 .fest.fehlt{color:var(--fehl);font-style:italic}
 button{font:600 14px/1 var(--werk);color:var(--tinte);background:var(--bogen);border:1px solid var(--linie);border-radius:8px;padding:10px 14px;cursor:pointer}
 button:hover{border-color:var(--akzent)}
+button:disabled{opacity:.45;cursor:default;border-color:var(--linie)}
 button:focus-visible{outline:2px solid var(--akzent);outline-offset:2px}
 button.haupt{background:var(--akzent);border-color:var(--akzent);color:#fff;padding:13px 20px;font-size:15px}
 button.haupt:hover{background:#0a3a4e}
@@ -92,6 +93,7 @@ button.still{font-weight:400;font-size:13px;padding:5px 9px}
 .karte.fehl{border-left-color:var(--fehl)}
 .karte.warn{border-left-color:var(--warn)}
 .karte ul{margin:6px 0 0;padding-left:18px}
+.karte p{margin:8px 0 0}
 .karte .leiste{margin:10px 0 0}
 .karte.schwebt{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:5;width:min(92vw,420px);box-shadow:0 10px 30px -12px rgba(17,23,30,.55)}
 .karte textarea{width:100%;height:9em;font:12px/1.4 ui-monospace,Consolas,monospace}
@@ -2180,6 +2182,9 @@ const $ = id => document.getElementById(id);
 const APP = "@@APP_TOKEN@@";                         // die Windows-App setzt hier ihr Kennwort ein
 const inApp = !APP.startsWith("@@");
 const hatClaude = typeof window.claude?.use === "function";
+const gerahmt = window.top !== window;
+// Speichern-Dialog der Claude-Umgebung: einmal fragen, Antwort behalten. null: diese Ansicht bietet ihn nicht an (auch außerhalb von Claude)
+const dlBereit = hatClaude ? Promise.resolve().then(() => window.claude.use("downloads")).catch(() => null) : Promise.resolve(null);
 const SCHLUESSEL = "e-rechnung-formular";
 const A_FELDER = ["name", "zusatz", "strasse", "plz", "ort", "steuernummer", "ustid", "ustsatz", "form", "iban", "bic", "bank", "kontoinhaber",
   "telefon", "email", "zahlungsziel", "unterzeile"];
@@ -2191,6 +2196,7 @@ let beispielAbsender = false, beispielBrief = false;        // Beispielangaben w
 const BSP = {name: "Max Mustermann", zusatz: "Unternehmensberater", strasse: "Musterstraße 1", plz: "12345", ort: "Musterstadt", steuernummer: "12/345/67890",
   iban: "DE89 3704 0044 0532 0130 00", telefon: "030 1234567", email: "max@mustermann.example"};
 let mittel = null;
+let fertig = null;                                          // Erfolgskarte samt Formularstand, aus dem sie entstand
 let bereit = false;                                         // vor dem Laden der gemerkten Angaben wird nichts gesichert
 const MERKT = $("merkt").textContent;                       // Fußtext für den Browser, solange das Merken klappt
 
@@ -2198,7 +2204,7 @@ const lager = {
   geht: true,                                               // false: Speichern ist gescheitert – die Seite läuft weiter und sagt es
   kette: Promise.resolve(),
   async lade() {                                            // null: Speicher nicht erreichbar oder (App) Datei nicht lesbar
-    if (inApp) { try { const a = await fetch("/daten?t=" + APP); return a.ok ? await a.json() || {} : null; } catch { return null; } }
+    if (inApp) { try { const a = await fetch("/daten", {headers: {"X-Token": APP}}); return a.ok ? await a.json() || {} : null; } catch { return null; } }
     let roh;
     try { roh = localStorage.getItem(SCHLUESSEL); } catch { this.geht = false; return null; }
     try { return JSON.parse(roh || "{}") || {}; } catch { return {}; }   // ein kaputter Wert heißt nicht, dass der Speicher gesperrt ist
@@ -2301,6 +2307,13 @@ function rechne() {
   m.className = "marke" + (xr ? " xr" : "");
   m.textContent = xr ? "Profil: XRECHNUNG" : "Profil: EN 16931";
   m.title = xr ? "ZUGFeRD im Profil XRECHNUNG" : (v.hinweise.find(h => h.startsWith("Für das Profil")) || "ZUGFeRD im Profil EN 16931");
+  if (fertig && fertig.karte.isConnected) {                 // die Karte gilt nur für den Stand, aus dem sie entstand
+    const alt = JSON.stringify(e) !== fertig.stand;
+    fertig.karte.className = "karte " + (alt ? "warn" : fertig.art);
+    fertig.hinweis.hidden = !alt;
+    for (const b of fertig.karte.querySelectorAll("button.fassung")) b.disabled = alt;   // sie gäben noch die alte Fassung aus
+    for (const t of fertig.karte.querySelectorAll("textarea")) t.hidden = alt;           // ebenso eine eingeblendete XML
+  }
 }
 
 function karte(art, titel, zeilen = [], knoepfe = []) {
@@ -2316,7 +2329,15 @@ function karte(art, titel, zeilen = [], knoepfe = []) {
   if (knoepfe.length) {
     const l = document.createElement("div");
     l.className = "leiste";
-    for (const [text, fn] of knoepfe) { const b = document.createElement("button"); b.type = "button"; b.textContent = text; b.addEventListener("click", fn); l.appendChild(b); }
+    for (const [text, fn, kl] of knoepfe) {
+      const b = document.createElement("button");
+      let zu = false;                                      // kein zweiter Lauf desselben Knopfs, solange der erste läuft (etwa bei offener Rückfrage zum Speichern)
+      b.type = "button";
+      b.textContent = text;
+      if (kl) b.className = kl;
+      b.addEventListener("click", async ev => { if (zu) return; zu = true; try { await fn(ev); } finally { zu = false; } });
+      l.appendChild(b);
+    }
     k.appendChild(l);
   }
   return k;
@@ -2326,22 +2347,30 @@ const zeige = (...karten) => { $("erg").replaceChildren(...karten); $("erg").scr
 // Datei übergeben: Windows-App → Ordner; Claude → Speichern-Dialog der Umgebung; sonst Download des Browsers
 // imBrowser: auch in der App als Download – ihr Ordner nimmt nur Rechnungen (PDF, XML) an
 async function speichere(name, bytes, mime, imBrowser = false) {
+  let ersatz = false;                                      // App weg: die fertige Datei über den Download des Browsers aushändigen
   if (inApp && !imBrowser) {
     try {
       const r = await (await fetch("/speichern?n=" + encodeURIComponent(name), {method: "POST", headers: {"X-Token": APP, "Content-Type": "application/octet-stream"}, body: bytes})).json();
-      return r.ok ? {ok: true, wo: r.ordner} : {ok: false, text: r.fehler || "Speichern fehlgeschlagen."};
-    } catch { return {ok: false, text: "Die App antwortet nicht mehr. Bitte dieses Fenster schließen und die App neu starten."}; }
+      return r.ok ? {ok: true, wo: r.ordner, fluechtig: !!r.fluechtig} : {ok: false, text: r.fehler || "Speichern fehlgeschlagen."};
+    } catch { ersatz = true; }
   }
-  if (hatClaude) {
-    const dl = await window.claude.use("downloads").catch(() => null);
-    if (!dl) return {ok: false, text: "In dieser Ansicht lässt sich keine Datei speichern. Öffnen Sie die Seite in einem Browser am Rechner."};
+  const dl = await dlBereit;
+  if (dl) {
+    laeuft = false;                                        // die Rückfrage der Umgebung kann lange offen bleiben – der Hauptknopf soll solange nicht tot sein
     try { await dl.save({filename: name, data: new Blob([bytes], {type: mime})}); return {ok: true}; }
     catch (x) {
-      const code = x && x.code;
-      return {ok: false, text: code === "declined" ? "Speichern abgebrochen." : code === "host_unavailable" || code === "unavailable"
-        ? "Hier lässt sich keine Datei speichern. Öffnen Sie die Seite in einem Browser am Rechner." : "Speichern nicht möglich (" + (code || "unbekannt") + ")."};
+      const code = x && x.code;                            // hier wird nur die PDF gespeichert; was keinen eigenen Text hat, gilt wie „geht hier nicht“
+      const text = new Map([
+        ["declined", "Speichern abgebrochen – die PDF-Datei wurde nicht gespeichert."],
+        ["rate_limited", "Es ist noch eine Rückfrage zum Speichern offen, oder es waren zu viele kurz nacheinander. Bitte einen Moment warten und dann noch einmal speichern."],
+        ["extension_not_enabled", "PDF-Dateien lassen sich in dieser Ansicht zurzeit nicht speichern."],
+        ["rejected_extension", "PDF-Dateien lassen sich in dieser Ansicht zurzeit nicht speichern."]]).get(code);
+      if (!text) console.warn("downloads.save:", code, x && x.message);   // für die Fehlersuche – dem Anwender hilft der Code nicht
+      return {ok: false, text: text || "Hier lässt sich keine Datei speichern. Öffnen Sie die Seite in einem Browser am Rechner."};
     }
   }
+  // In Claude gerahmt und ohne Dialog geht nichts; sonst (auch auf der Claude-Seite ohne Rahmen) bleibt der Download des Browsers
+  if (hatClaude && gerahmt) return {ok: false, text: "In dieser Ansicht lässt sich keine Datei speichern. Öffnen Sie die Seite in einem Browser am Rechner."};
   const url = URL.createObjectURL(new Blob([bytes], {type: mime})), l = document.createElement("a");
   l.href = url;
   l.download = name;
@@ -2349,7 +2378,7 @@ async function speichere(name, bytes, mime, imBrowser = false) {
   l.click();
   l.remove();
   setTimeout(() => URL.revokeObjectURL(url), 60000);
-  return {ok: true};
+  return {ok: true, ersatz, unsicher: hatClaude || gerahmt};   // unsicher: eine eingebettete Ansicht kann den Download verwerfen, ohne dass die Seite es merkt
 }
 
 // Rote Marke am Feld zu den Meldungen des Kerns, die sich nicht aus „Feld leer“ ergeben: Anfang des Fehlertexts → Feld.
@@ -2390,7 +2419,7 @@ function freie() {                                         // nächste Nummer, d
   return n;
 }
 
-async function erzeugen(trotzdem) {
+async function erzeugen(bestaetigt) {
   zeige(karte("", "Rechnung wird erzeugt …"));
   const nrVorher = $("nr").value;
   await lager.aendere();
@@ -2414,15 +2443,28 @@ async function erzeugen(trotzdem) {
     if (erstes) erstes.focus({preventScroll: true});
     return;
   }
-  const schon = trotzdem === true ? null : vergeben(a.nummer);
+  // Eine Bestätigung („noch einmal speichern“, „Ersetzen“) gilt nur für genau diese Nummer und diese Dateien – nicht mehr, wenn danach etwas geändert wurde
+  const kenn = [a.nummer, a.namen.pdf, a.namen.xml].join("\n"), fragen = bestaetigt !== kenn;
+  const schon = fragen ? vergeben(a.nummer) : null;
+  let da = [];                                             // App: was von dieser Rechnung schon im Ordner liegt – nichts wird still ersetzt
+  if (inApp && fragen) try {
+    da = (await (await fetch("/vorhanden?" + [a.namen.pdf, a.namen.xml].map(n => "n=" + encodeURIComponent(n)).join("&"), {headers: {"X-Token": APP}})).json()).vorhanden || [];
+  } catch {}                                               // scheitert die Frage, wird wie bisher gespeichert
   if (schon) {                                             // nichts speichern, erst fragen: eine Nummer darf es nur einmal geben
     const frei = freie(), wann = /^\d{4}-\d\d-\d\d$/.test(schon.am) ? " am " + schon.am.split("-").reverse().join(".") : "";
-    const k = [[`Dieselbe Rechnung noch einmal als ${a.nummer} speichern`, () => speichern(true)]];
+    const k = [[`Dieselbe Rechnung noch einmal als ${a.nummer} speichern`, () => speichern(kenn)]];
     if (frei) k.unshift([`Als neue Rechnung ${frei} speichern`, () => { $("nr").value = frei; speichern(); }]);
     zeige(karte("warn", `Die Rechnungsnummer ${a.nummer} ist schon vergeben`,
       [`Unter dieser Nummer wurde${wann} eine Rechnung an ${typeof schon.an === "string" && schon.an || "einen Empfänger"} gespeichert. Jede Rechnung braucht eine eigene Nummer.`,
-       "Noch einmal unter derselben Nummer speichern ist nur richtig, wenn Sie dieselbe, noch nicht versandte Rechnung berichtigen."], k));
+       "Noch einmal unter derselben Nummer speichern ist nur richtig, wenn Sie dieselbe, noch nicht versandte Rechnung berichtigen.",
+       ...(da.length ? ["Dabei wird im Ordner ersetzt: " + da.join(" und ")] : [])], k));
     $("nr").focus({preventScroll: true});
+    return;
+  }
+  if (da.length) {
+    zeige(karte("warn", `Zur Rechnung ${a.nummer} liegt schon etwas im Ordner`,
+      [...da.map(n => "Vorhanden: " + n), "Ersetzen passt, solange die bisherige Fassung noch nicht verschickt ist. Sonst bitte eine neue Rechnungsnummer vergeben."],
+      [["Ersetzen", () => speichern(kenn)], ["Abbrechen", () => $("erg").replaceChildren()]]));
     return;
   }
   // Die Nummer gilt erst als vergeben, wenn die Rechnung die Seite verlassen hat (gespeichert oder kopiert) – sonst entstünde eine
@@ -2440,28 +2482,53 @@ async function erzeugen(trotzdem) {
   });
   fuelleBekannt();
   const pdf = await speichere(a.namen.pdf, a.pdf, "application/pdf");
-  const xml = inApp ? await speichere(a.namen.xml, a.xml, "application/xml") : null;
+  const xml = inApp && !pdf.ersatz ? await speichere(a.namen.xml, a.xml, "application/xml") : null;   // App weg: die XML steckt auch in der PDF – kein zweiter Download von selbst
+  const appWeg = !!(pdf.ersatz || xml && xml.ersatz);
   if (pdf.ok || xml && xml.ok) await vergib();
-  const zeilen = [`netto EUR ${a.summen.netto} · USt ${a.summen.satz} % EUR ${a.summen.steuer} · brutto EUR ${a.summen.brutto} · fällig am ${a.faellig}`];
-  zeilen.push(pdf.ok ? (pdf.wo ? `Gespeichert in ${pdf.wo}: ${a.namen.pdf}` + (xml && xml.ok ? ` und ${a.namen.xml}` : "") : `PDF übergeben: ${a.namen.pdf}`) : pdf.text);
+  // Zweite Zeile der Karte: wo die PDF geblieben ist – „PDF noch einmal speichern“ schreibt genau diese Zeile neu
+  const wohin = (p, x) => !p.ok ? p.text : p.wo ? `Gespeichert in ${p.wo}: ${a.namen.pdf}` + (x && x.wo ? ` und ${a.namen.xml}` : "")
+    : `PDF übergeben: ${a.namen.pdf}` + (p.unsicher ? " – erscheint kein Download, lässt diese Ansicht keinen zu." : "");
+  const zeilen = [`netto EUR ${a.summen.netto} · USt ${a.summen.satz} % EUR ${a.summen.steuer} · brutto EUR ${a.summen.brutto} · fällig am ${a.faellig}`, wohin(pdf, xml)];
+  if (pdf.fluechtig) zeilen.push("Achtung: Das ist ein vorläufiger Ordner, den Windows von selbst leert. Bitte die Dateien jetzt an einen festen Ort verschieben und die App künftig aus einem festen Ordner starten.");
+  if (appWeg) zeilen.push("Die App läuft nicht mehr – die Datei liegt deshalb im Download-Ordner des Browsers. Die Rechnungsnummer konnte sich die App nicht mehr merken. " +
+    "Für die nächste Rechnung dieses Fenster schließen und die App neu starten.");
   zeilen.push(...a.hinweise);
   if (musterAbsender) zeilen.push("Muster mit Beispielangaben des Absenders – keine echte Rechnung.");
   if (musterBrief) zeilen.push("Beispielrechnung: Rechnungsnummer und Empfänger werden nicht gemerkt.");
   const knoepfe = [];
-  if (inApp) knoepfe.push(["Ordner öffnen", () => fetch("/ordner", {method: "POST", headers: {"X-Token": APP}}).catch(() => {})]);
+  if (inApp && !appWeg) knoepfe.push(["Ordner öffnen", () => fetch("/ordner", {method: "POST", headers: {"X-Token": APP}}).catch(() => {})]);
   else {
-    knoepfe.push(["PDF noch einmal speichern", async () => { const r = await speichere(a.namen.pdf, a.pdf, "application/pdf"); if (r.ok) vergib(); else zeige(karte("warn", r.text)); }]);
-    if (hatClaude) knoepfe.push(["XML kopieren", async ev => {
+    knoepfe.push(["PDF noch einmal speichern", async () => {   // ein Fehlschlag ersetzt die Karte nicht: Knöpfe bleiben, nur Farbe und zweite Zeile wechseln
+      const r = await speichere(a.namen.pdf, a.pdf, "application/pdf");
+      if (r.ok) vergib();
+      f.art = r.ok && !appWeg ? "gut" : "warn";
+      k.querySelectorAll("li")[1].textContent = wohin(r);
+      rechne();                                            // setzt die Farbe – und lässt die Karte gesperrt, wenn das Formular inzwischen geändert wurde
+    }, "fassung"]);
+    if (hatClaude && gerahmt) knoepfe.push(["XML kopieren", async ev => {
       vergib();
       try { await navigator.clipboard.writeText(a.xmlText); ev.target.textContent = "XML kopiert"; }
       catch { const t = document.createElement("textarea"); t.readOnly = true; t.value = a.xmlText; ev.target.closest(".karte").appendChild(t); t.select(); }
-    }]);
-    else knoepfe.push(["XML speichern", () => speichere(a.namen.xml, a.xml, "application/xml")]);
+    }, "fassung"]);
+    else knoepfe.push(["XML speichern", () => speichere(a.namen.xml, a.xml, "application/xml"), "fassung"]);
   }
   knoepfe.push(["Nächste Rechnung", naechsteRechnung]);
-  zeige(karte(pdf.ok ? "gut" : "warn", `Rechnung ${a.nummer} erzeugt – ${a.profilText}`, zeilen, knoepfe));
+  const art = pdf.ok && !appWeg && !pdf.fluechtig ? "gut" : "warn", k = karte(art, `Rechnung ${a.nummer} erzeugt – ${a.profilText}`, zeilen, knoepfe), hinweis = document.createElement("p");
+  hinweis.textContent = "Das Formular wurde seitdem geändert. Diese Karte gehört noch zur alten Fassung – für die geänderte Rechnung bitte neu speichern.";
+  hinweis.hidden = true;
+  k.insertBefore(hinweis, k.querySelector(".leiste"));
+  const f = fertig = {karte: k, hinweis, art, stand: JSON.stringify(e)};
+  zeige(k);
+  rechne();
 }
-const speichern = trotzdem => erzeugen(trotzdem).catch(x => zeige(karte("fehl", "Die Rechnung konnte nicht gespeichert werden.", [String(x && x.message || x)])));
+let laeuft = false;                                         // ein Lauf zur Zeit
+async function speichern(bestaetigt, ev) {
+  if (laeuft || (ev && ev.detail > 1)) return;              // der zweite Klick eines Doppelklicks zählt nicht
+  laeuft = true;
+  try { await erzeugen(bestaetigt); }
+  catch (x) { zeige(karte("fehl", "Die Rechnung konnte nicht gespeichert werden.", [String(x && x.message || x)])); }
+  finally { laeuft = false; }
+}
 
 function naechste(n) {
   const plus = z => String(BigInt(z) + 1n).padStart(z.length, "0");
@@ -2690,7 +2757,8 @@ $("en").addEventListener("change", () => {
   rechne();
 });
 $("fassung").textContent = "E-Rechnung-Formular " + ERechnung.VERSION;   // dieselbe Angabe wie in den Metadaten der PDF
-$("go").addEventListener("click", () => speichern());
+$("go").addEventListener("click", ev => speichern(undefined, ev));
+$("go").addEventListener("keydown", ev => { if (ev.repeat) ev.preventDefault(); });   // eine gehaltene Eingabetaste löst nur einmal aus
 $("pp").addEventListener("click", () => { zeile(); rechne(); });
 $("bsp").addEventListener("click", () => mitRueckweg("Beispiel eingesetzt.", beispiel));
 $("leer").addEventListener("click", () => mitRueckweg("Formular geleert.", naechsteRechnung));
@@ -2705,10 +2773,12 @@ for (const [id, feld] of [["bank", "a_iban"], ["steuer", "a_steuernummer"], ["ab
 window.addEventListener("storage", ev => { if (ev.key === SCHLUESSEL || ev.key === null) lager.aendere(); });
 window.addEventListener("focus", () => lager.aendere());
 document.addEventListener("visibilitychange", () => { if (!document.hidden) lager.aendere(); });
-if (hatClaude) window.claude.use("downloads").catch(() => {});
 if (inApp) {
-  setInterval(() => { fetch("/ping?t=" + APP, {method: "POST"}).catch(() => {}); }, 5000);
-  window.addEventListener("pagehide", () => { navigator.sendBeacon("/tschuess?t=" + APP); });
+  const fenster = "f=" + Date.now().toString(36) + Math.random().toString(36).slice(2);   // Kennung dieses Fensters: schließt ein anderes, läuft die App weiter
+  const ping = () => { fetch("/ping?" + fenster, {method: "POST", headers: {"X-Token": APP}}).catch(() => {}); };
+  ping();                                                  // sofort: beim Neuladen trifft der Abschied der alten Seite erst nach dem Abruf der neuen ein
+  setInterval(ping, 2000);                                 // muss kürzer sein als die Abschiedsfrist der App (4 s, src/main.go)
+  window.addEventListener("pagehide", () => { navigator.sendBeacon("/tschuess?t=" + APP + "&" + fenster); });   // einzige Stelle mit dem Kennwort in der Adresse: sendBeacon kann keine Kopfzeile setzen
 }
 const hot = window.claude?.hot;
 hot?.snapshot?.(zustand);
