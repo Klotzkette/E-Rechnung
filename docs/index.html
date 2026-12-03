@@ -1749,7 +1749,8 @@ class TTF {
     }
     lv.setUint32(4 * this.numGlyphs, len);
     const glyf = zusammen(stuecke);
-    const head = this.d.slice(this.tab.head[0], this.tab.head[0] + this.tab.head[1]), hv = new DataView(head.buffer);
+    // echte Kopie, auch bei einem Node-Buffer: dessen slice() gäbe nur eine Sicht, und die Änderungen träfen die übergebene Schrift
+    const head = new Uint8Array(this.d.subarray(this.tab.head[0], this.tab.head[0] + this.tab.head[1])), hv = new DataView(head.buffer);
     hv.setUint32(8, 0);
     hv.setUint16(50, 1);
     const tabs = {glyf, loca, head};
@@ -1836,7 +1837,23 @@ class Satz {
   umbrechen(t, maxw, fett = false) {
     const zeilen = [];
     let akt = "";
-    for (const wort of t.split(" ")) {
+    for (let wort of t.split(" ")) {
+      if (this.breite(wort, fett) > maxw) {              // Wort breiter als die Spalte (Link, Aktenzeichen): teilen, sonst liefe es über Betrag und Blattrand
+        if (akt) { zeilen.push(akt); akt = ""; }
+        let st = "", w = 0;
+        for (const ch of wort) {                         // Breiten zeichenweise aufsummieren – bleibt auch bei sehr langen Wörtern schnell
+          const b = this.breite(ch, fett);
+          if (st && w + b > maxw) {
+            const m = /^(.{12,}[-\/_.?&=])(.+)$/u.exec(st);   // lieber nach einem Trennzeichen als mitten im Wort
+            zeilen.push(m ? m[1] : st);
+            st = m ? m[2] : "";
+            w = this.breite(st, fett);
+          }
+          st += ch;
+          w += b;
+        }
+        wort = st;
+      }
       const probe = (akt + " " + wort).trim();
       if (akt && this.breite(probe, fett) > maxw) { zeilen.push(akt); akt = wort; } else akt = probe;
     }
@@ -1878,6 +1895,7 @@ class Satz {
   }
   blocksatz(zeilen, maxw) {
     zeilen.forEach((z, i) => {
+      this.platz(ZH);                                   // ein langer Absatz läuft auf der nächsten Seite weiter
       let nat = 0, luecken = 0;
       z.forEach((st, j) => { nat += this.breite(st.text); if (j > 0 && st.leer) { nat += this.breite(" "); luecken++; } });
       const extra = i < zeilen.length - 1 && luecken > 0 ? (maxw - nat) / luecken : 0;
@@ -1899,17 +1917,18 @@ class Satz {
   brief(t) {
     this.neueSeite();
     for (const z of t.anschrift) for (const teil of this.umbrechen(z, 300)) { this.links(LINKS, teil); this.vor(); }
-    this.rechts(RECHTS, t.ortdatum);
-    this.vor(2);
+    // Auch die sonst einzeiligen Angaben umbrechen: Überlanges liefe über den Rand oder verlöre links den Zeilenanfang.
+    // Der Abstand nach der letzten Zeile bleibt ein Schritt – vor(2) und zweimal vor() runden in der letzten Stelle verschieden.
+    const zeilen = (teile, setze, danach) => teile.forEach((z, i) => { setze(z); this.vor(i < teile.length - 1 ? 1 : danach); });
+    zeilen(this.umbrechen(t.ortdatum, RECHTS - LINKS), z => this.rechts(RECHTS, z), 2);
     this.links((LINKS + RECHTS - this.breite(t.titel, true)) / 2, t.titel, true);
     this.vor(2);
-    for (const z of t.kopf) { this.rechts(RECHTS, z); this.vor(); }
+    for (const k of t.kopf) zeilen(this.umbrechen(k, RECHTS - LINKS), z => this.rechts(RECHTS, z), 1);
     this.vor();
-    this.links(LINKS, t.anrede);
-    this.vor(2);
+    zeilen(this.umbrechen(t.anrede, RECHTS - LINKS), z => this.links(LINKS, z), 2);
     this.y += ABSATZ;
     const abs = this.absatzZeilen(t.einleitung, RECHTS - LINKS);
-    this.platz(ZH * (abs.length + 4));
+    this.platz(ZH * (abs.length > 8 ? 3 : abs.length + 4));   // kurzer Absatz bleibt bei der ersten Position, ein langer wird geteilt
     this.blocksatz(abs, RECHTS - LINKS);
     this.y += ABSATZ;
     // Betragsblock: „EUR“ in einer Flucht, Zahlen rechtsbündig; Spalte wie in der Vorlage, bei Bedarf weiter rechts
@@ -1924,9 +1943,10 @@ class Satz {
     xb = Math.min(xb, RECHTS);
     const xEur = xb - wb;
     t.positionen.forEach((p, i) => {
-      this.platz(ZH * (umbr[i].length + 1));
+      this.platz(ZH * (Math.min(umbr[i].length, 4) + 1));   // bis vier Zeilen bleiben beisammen, längere Positionen werden geteilt
       this.links(X_POS, "●");
       umbr[i].forEach((z, j) => {
+        this.platz(ZH);
         this.links(X_POS + HAENG, z);
         if (j === umbr[i].length - 1) { this.links(xEur, "EUR"); this.rechts(xb, p[1]); }
         this.vor();
@@ -1947,24 +1967,28 @@ class Satz {
     this.schreib(`0.75 w ${z2(x0)} ${z2(SEITE_H - (this.y + 10.6))} m ${z2(xb)} ${z2(SEITE_H - (this.y + 10.6))} l S\n`);
     this.vor(2);
     const zz = this.absatzZeilen(t.zahlung, RECHTS - LINKS);   // mit dem Fälligkeitstag meist zwei Zeilen – gesetzt wie die Einleitung
-    this.platz(ZH * (zz.length + t.bank.length + 2));
+    const bank = t.bank.flatMap(b => b[1] ? this.umbrechen(b[1], RECHTS - X_BANK).map((z, j) => [j ? "" : b[0], z])
+      : this.umbrechen(b[0], RECHTS - LINKS).map(z => [z, ""]));      // Wert in seiner Spalte, Kontoinhaber über die ganze Breite
+    this.platz(ZH * (zz.length + bank.length + 2));
     this.blocksatz(zz, RECHTS - LINKS);
     this.vor();
-    for (const b of t.bank) { this.links(LINKS, b[0]); this.links(X_BANK, b[1]); this.vor(); }
+    for (const b of bank) { this.links(LINKS, b[0]); this.links(X_BANK, b[1]); this.vor(); }
     this.vor();
-    this.platz(ZH * 3);
-    for (const s of t.steuer) {
+    const steuer = t.steuer.map(s => { const xw = Math.max(X_WERT, LINKS + this.breite(s.label) + 8); return {...s, xw, zeilen: this.umbrechen(s.wert, RECHTS - xw, s.fett)}; });
+    this.platz(ZH * Math.max(3, steuer.reduce((n, s) => n + s.zeilen.length, 0) + 1));
+    for (const s of steuer) {
       this.links(LINKS, s.label);
-      this.links(Math.max(X_WERT, LINKS + this.breite(s.label) + 8), s.wert, s.fett);
-      this.vor();
+      for (const teil of s.zeilen) { this.links(s.xw, teil, s.fett); this.vor(); }
     }
     this.vor(2);
     // Gruß, Unterzeile statt Unterschrift, Absender – zusammenhalten
-    this.platz(ZH * (5 + t.absender.length));
+    const unterz = t.unterzeile ? this.umbrechen(t.unterzeile, RECHTS - LINKS) : [];
+    const absender = t.absender.flatMap(z => this.umbrechen(z, RECHTS - LINKS));
+    this.platz(ZH * (4 + Math.max(1, unterz.length) + absender.length));
     this.links(LINKS, t.gruss);
     this.vor(2);
-    if (t.unterzeile) { this.links(LINKS, t.unterzeile); this.vor(2); }
-    for (const z of t.absender) for (const teil of this.umbrechen(z, RECHTS - LINKS)) { this.links(LINKS, teil); this.vor(); }
+    zeilen(unterz, z => this.links(LINKS, z), 2);
+    for (const teil of absender) { this.links(LINKS, teil); this.vor(); }
   }
 }
 
