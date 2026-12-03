@@ -1,5 +1,7 @@
 # E-Rechnung
 
+**Dieses Formular ist ein Experiment.** Bitte verwenden Sie es ausschließlich lokal auf Ihrem eigenen Rechner. Prüfen Sie jede erstellte Rechnung vor dem Versand.
+
 Ein E-Rechnungsformular für Windows und den Browser. Deutsch und Englisch lassen sich oben jederzeit wechseln. Eingetragene Namen, Adressen und Leistungstexte bleiben beim Wechsel erhalten.
 
 Abgedeckt ist der Normalfall: eine Rechnung mit deutscher Umsatzsteuer zu einem einzigen Steuersatz (19 % oder 7 %), zahlbar ohne Abzug. Nicht dazu gehören steuerfreie Umsätze, Kleinunternehmer, Reverse Charge und andere Rechnungen ohne deutsche Umsatzsteuer (häufig bei Kunden im Ausland), mehrere Steuersätze in einer Rechnung, durchlaufende Posten (etwa verauslagte Gerichtskosten), Voraus-, Anzahlungs- und Schlussrechnungen, Skonto, Gutschriften und Korrekturen.
@@ -10,11 +12,11 @@ Abgedeckt ist der Normalfall: eine Rechnung mit deutscher Umsatzsteuer zu einem 
 
 **Vom Desktop starten**
 
-1. Mit der rechten Maustaste auf [Formular als HTML-Datei](https://klotzkette.github.io/E-Rechnung/index.html) klicken und „Link speichern unter …“ wählen.
+1. Mit der rechten Maustaste auf [HTML-Datei herunterladen](https://raw.githubusercontent.com/Klotzkette/E-Rechnung/refs/heads/main/docs/index.html) klicken und „Link speichern unter …“ wählen.
 2. Als Speicherort **Desktop** wählen, den Dateinamen `index.html` beibehalten und auf „Speichern“ klicken.
 3. Auf dem Desktop die Datei `index.html` doppelt anklicken. Das Formular öffnet sich im Standardbrowser und funktioniert auch ohne Internetverbindung.
 
-[Formular online öffnen](https://klotzkette.github.io/E-Rechnung/)
+**Rechnung ausfüllen**
 
 1. Oben das Rechnungsformat wählen. In der Voreinstellung entsteht ein **ZUGFeRD-PDF mit eingebetteter XRechnung**, wenn alle XRechnungsangaben vorliegen. Fehlen Zusatzangaben, wechselt das Formular automatisch zum ZUGFeRD-Profil **EN 16931**. Das aktive Profil steht bereits vor dem Speichern im Formular. **Nur ZUGFeRD** verwendet immer EN 16931. **Nur XRechnung** verlangt die vollständigen Angaben und liefert eine eigenständige XML-Datei.
 2. Unter „Meine Angaben“ Absender, Steuer- und Bankdaten eintragen. Wer diese Angaben für weitere Rechnungen übernehmen möchte, kann das Speichern dort aktivieren.
@@ -29,10 +31,6 @@ Abgedeckt ist der Normalfall: eine Rechnung mit deutscher Umsatzsteuer zu einem 
 Die fertige `E-Rechnung-Formular.exe` hängt samt Prüfsumme `SHA256SUMS.txt` an jeder Veröffentlichung auf der GitHub-Seite dieses Projekts („Releases“). Die jeweils neueste steht unter https://github.com/Klotzkette/E-Rechnung/releases/latest.
 
 Die App ist nicht signiert; Windows kann beim ersten Start warnen („Weitere Informationen“ → „Trotzdem ausführen“). Ob die heruntergeladene Datei die veröffentlichte ist, zeigt die Prüfsumme: `certutil -hashfile E-Rechnung-Formular.exe SHA256` muss die Zeichenfolge aus `SHA256SUMS.txt` ergeben.
-
-### In Claude veröffentlichen
-
-`docs/index.html` läuft auch als veröffentlichte Seite (Artefakt) in Claude. Beim Veröffentlichen muss die Fähigkeit `downloads` erklärt werden (`capabilities: {downloads: true}`). Je nach Freigabe bietet die Umgebung einen Download oder die Funktion „XML kopieren“ an. Im PDF-Format enthält der Download die eingebettete XML. Die gemerkten Angaben liegen im Browser-Speicher der jeweiligen Artefakt-Adresse.
 
 ## Was wo gespeichert wird
 
@@ -87,14 +85,6 @@ go test ./...
 ```
 
 Die erste Zeile prüft die Seite selbst – Rechnen, XML, PDF-Aufbau, Dateinamen – und braucht nur Node ab Version 22, keine weiteren Pakete; die beiden anderen prüfen die Windows-App. Dasselbe läuft bei jeder Änderung im Arbeitsablauf [`.github/workflows/pruefen.yml`](.github/workflows/pruefen.yml), der auch die App baut. Gleicher Stand, gleiche Go-Version (dort als `GO_VERSION` festgelegt) und gleicher Baubefehl ergeben dieselbe Datei; so lässt sich die Prüfsumme einer veröffentlichten App nachbauen.
-
-## Einmalig einrichten
-
-Das kann nur der Eigentümer des Repositorys auf GitHub:
-
-1. **Seite im Netz:** Settings → Pages → „Deploy from a branch“ → Branch `main`, Ordner `/docs`. Danach ist die Seite unter der Adresse erreichbar, die GitHub dort anzeigt.
-2. **Fertige Windows-App:** die erste Veröffentlichung auslösen (siehe [Veröffentlichen](#veröffentlichen)).
-3. **Beschreibung:** auf der Startseite des Repositorys unter „About“ eine Beschreibung und die Adresse der Seite eintragen.
 
 ## Veröffentlichen
 

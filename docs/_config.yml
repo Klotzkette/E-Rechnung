@@ -1,0 +1,3 @@
+# Die HTML-Datei wird zum lokalen Download angeboten.
+exclude:
+  - index.html
