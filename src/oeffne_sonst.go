@@ -20,6 +20,4 @@ func oeffne(ziel string) {
 	exec.Command(prog, ziel).Start()
 }
 
-func oeffneErsatz(ziel string) { oeffne(ziel) }
-
 func fehlermeldung(text string) { fmt.Fprintln(os.Stderr, text) }
