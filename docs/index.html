@@ -1244,19 +1244,25 @@ const STANDARD = {anrede: "Sehr geehrte Damen und Herren,", gruss: "Mit freundli
   ustsatz: "19", zahlungsziel: 30};
 
 // ------------------------------------------------------------------------------------------------ Text, Zahlen, Daten
-const sauber = s => String(s ?? "").normalize("NFC").replace(/[\u200b-\u200d\u2060\ufeff\u00ad]/g, "")
-  .replace(/[\s\u00a0\u2000-\u200a\u202f\u205f\u3000]+/g, " ").trim();
+// Kopiertes aufräumen: Steuerzeichen (in XML 1.0 unzulässig), weiche Trennstriche, Zeichen der Breite null, für die Schreibrichtung und
+// Variantenwähler fallen weg; der geschützte Bindestrich (U+2011, aus Word auch U+001E) und Ligaturen aus kopierten PDF (U+FB00–FB06,
+// etwa „fi“ in einem Zeichen) werden gewöhnliche Zeichen; jede Art Leerraum wird ein Leerzeichen.
+const sauber = s => String(s ?? "").normalize("NFC").replace(/[\u2011\u001e]/g, "-").replace(/[\ufb00-\ufb06]/g, c => c.normalize("NFKC"))
+  .replace(/[\u0000-\u0008\u000e-\u001f\u007f-\u0084\u0086-\u009f\u00ad\u061c\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufe00-\ufe0f\ufeff\ufff9-\ufffb\ufffe\uffff]/g, "")
+  .replace(/[\s\u0085\u00a0\u2000-\u200a\u202f\u205f\u3000]+/g, " ").trim();
 
-// Dezimalzahl als BigInt in Zehntausendsteln: 1250.5, "1250,50", "1.250,50", "1,250.50", "EUR 300"
+// Dezimalzahl als BigInt in Zehntausendsteln: 1250.5, "1250,50", "1.250,50", "1,250.50", "EUR 300".
+// Punkt + genau drei Ziffern ist in Texten ein Tausenderpunkt ("1.250" = 1250, "2.500" = 2500), sonst Dezimalpunkt ("1.5", "0.125");
+// echte Zahlen (1.125) bleiben, wie sie sind.
 function dez(v, feld) {
-  let s = String(v ?? "").replace(/[\s\u00a0€]|EUR/gi, "");
+  let s = sauber(v).replace(/[\s€]|EUR/gi, "");
   if (s === "") throw new Error(feld + " fehlt");
   const k = s.lastIndexOf(","), p = s.lastIndexOf(".");
   if (k >= 0 && p >= 0) s = k > p ? s.replace(/\./g, "").replace(",", ".") : s.replace(/,/g, "");
   else if (k >= 0) s = s.replace(",", ".");
-  else if ((s.match(/\./g) || []).length > 1) s = s.replace(/\./g, "");
+  else if (typeof v !== "number" && /^-?[1-9]\d{0,2}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, "");
   const m = /^(-?)(\d{0,12})(?:\.(\d*))?$/.exec(s);
-  if (!m) throw new Error(`${feld}: „${v}“ ist keine Zahl`);
+  if (!m || !/\d/.test(s)) throw new Error(`${feld}: „${v}“ ist keine Zahl`);
   const x = BigInt(m[2] || "0") * 10000n + (BigInt(((m[3] || "") + "00000").slice(0, 5)) + 5n) / 10n;
   return m[1] ? -x : x;
 }
@@ -1278,10 +1284,11 @@ const zahlDE = x => ((x / 10000n).toString() + "." + (x % 10000n).toString().pad
 function datum(v, feld) {                // → Date (UTC, Mitternacht) oder null
   const s = sauber(v);
   if (!s) return null;
-  let j, mo, t, m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s);
+  let j, mo, t, m = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:T[\d:.,+Z-]*)?$/.exec(s);
   if (m) [j, mo, t] = [+m[1], +m[2], +m[3]];
   else if ((m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(s))) [t, mo, j] = [+m[1], +m[2], +m[3]];
   else throw new Error(`${feld}: „${s}“ ist kein Datum`);
+  if (j < 2000 || j > 2099) throw new Error(`${feld}: Das Jahr ${j} kann nicht stimmen`);   // vertippt (202, 2206) – in der XML wäre das Datum sonst ungültig
   const d = new Date(Date.UTC(j, mo - 1, t));
   if (d.getUTCFullYear() !== j || d.getUTCMonth() !== mo - 1 || d.getUTCDate() !== t) throw new Error(`${feld}: „${s}“ ist kein Datum`);
   return d;
@@ -1307,15 +1314,17 @@ function leistungszeile(von, bis) {
   if (von.getUTCFullYear() === bis.getUTCFullYear()) return `Leistungszeitraum: ${von.getUTCDate()}. ${MONATE[von.getUTCMonth()]} bis ${lang(bis)}`;
   return `Leistungszeitraum: ${lang(von)} bis ${lang(bis)}`;
 }
-const MAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+const MT = '[^@\\s.,;:<>()\\[\\]"]+';       // ein Teil zwischen Punkten, ohne Leer- und Fremdzeichen (Komma, Klammern, „mailto:“ …)
+const MAIL = new RegExp(`^${MT}(?:\\.${MT})*@${MT}(?:\\.${MT})+$`);
+const ibanRoh = s => sauber(s).replace(/^IBAN\s*:?\s*/i, "").replace(/\s+/g, "").toUpperCase();   // „IBAN: DE89 3704 …“ wird DE893704…
 function ibanGueltig(s) {
-  const t = s.replace(/\s+/g, "").toUpperCase();
+  const t = ibanRoh(s);
   if (!/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(t) || (t.startsWith("DE") && t.length !== 22)) return false;
   let rest = 0;
   for (const ch of t.slice(4) + t.slice(0, 4)) for (const z of (ch >= "A" ? String(ch.charCodeAt(0) - 55) : ch)) rest = (rest * 10 + +z) % 97;
   return rest === 1;
 }
-const ibanSchoen = s => s.replace(/\s+/g, "").toUpperCase().replace(/(.{4})(?=.)/g, "$1 ");
+const ibanSchoen = s => ibanRoh(s).replace(/(.{4})(?=.)/g, "$1 ");
 const landOk = k => k.length === 2 && ISO.includes(" " + k + " ");
 
 // ------------------------------------------------------------------------------------------------ Eingabe prüfen, rechnen
@@ -1323,6 +1332,7 @@ const landOk = k => k.length === 2 && ISO.includes(" " + k + " ");
 function aufbereiten(e, heute = new Date()) {
   const fehler = [], hinweise = [];
   const versuch = (f, ersatz = null) => { try { return f(); } catch (x) { fehler.push(x.message + "."); return ersatz; } };
+  e = e || {};
   const a = e.absender || {};
   const A = {};
   for (const f of ["name", "zusatz", "kontakt", "strasse", "plz", "ort", "land", "telefon", "email", "ustid", "steuernummer", "kontoinhaber",
@@ -1332,9 +1342,13 @@ function aufbereiten(e, heute = new Date()) {
   if (a.unterzeile === undefined || a.unterzeile === null) A.unterzeile = STANDARD.unterzeile;
   for (const [f, name] of [["name", "Name oder Firma"], ["strasse", "Straße"], ["plz", "PLZ"], ["ort", "Ort"]])
     if (!A[f]) fehler.push(`Meine Angaben: ${name} fehlt.`);
+  if (A.land === "DE" && A.plz && !/^\d{5}$/.test(A.plz)) fehler.push("Meine Angaben: Die PLZ hat nicht die richtige Form (fünf Ziffern).");
   if (!landOk(A.land)) fehler.push(`Meine Angaben: „${A.land}“ ist kein gültiges Länderkürzel (DE, AT, CH …).`);
   A.ustid = A.ustid.replace(/\s+/g, "").toUpperCase();
   if (!A.ustid && !A.steuernummer) fehler.push("Meine Angaben: Steuernummer oder Umsatzsteuer-Identifikationsnummer fehlt (§ 14 Abs. 4 S. 1 Nr. 2 UStG).");
+  // deutsche Steuernummern haben je nach Schreibweise 10 bis 13 Ziffern; die Wirtschafts-Identifikationsnummer (DE123456789-00001) bleibt möglich
+  if (A.land === "DE" && A.steuernummer && !/^(\D*\d){10,13}\D*$/.test(A.steuernummer) && !/^DE\d{9}-\d{5}$/i.test(A.steuernummer))
+    fehler.push("Meine Angaben: Die Steuernummer hat nicht die richtige Form (10 bis 13 Ziffern, z. B. 12/345/67890; eine USt-IdNr. gehört in das Feld daneben).");
   if (A.ustid && !(/^[A-Z]{2}[0-9A-Z+*]{2,12}$/.test(A.ustid) && (landOk(A.ustid.slice(0, 2)) || A.ustid.startsWith("EL"))
     && (!A.ustid.startsWith("DE") || /^DE\d{9}$/.test(A.ustid))))
     fehler.push(`Meine Angaben: Die Umsatzsteuer-Identifikationsnummer „${A.ustid}“ hat nicht die richtige Form (z. B. DE123456789).`);
@@ -1342,7 +1356,7 @@ function aufbereiten(e, heute = new Date()) {
   else if (!ibanGueltig(A.iban)) fehler.push("Meine Angaben: Die IBAN stimmt nicht (Prüfziffer oder Länge).");
   A.bic = A.bic.replace(/\s+/g, "").toUpperCase();
   if (A.bic && !/^[A-Z]{6}[A-Z0-9]{2}([A-Z0-9]{3})?$/.test(A.bic)) fehler.push("Meine Angaben: Der BIC hat nicht die richtige Form (8 oder 11 Zeichen).");
-  if (A.email && !MAIL.test(A.email)) fehler.push("Meine Angaben: Die E-Mail-Adresse ist unvollständig.");
+  if (A.email && !MAIL.test(A.email)) fehler.push(`Meine Angaben: Die E-Mail-Adresse „${A.email}“ hat nicht die richtige Form (z. B. name@beispiel.de).`);
   if (A.telefon && (A.telefon.match(/\d/g) || []).length < 3) fehler.push("Meine Angaben: Die Telefonnummer ist unvollständig.");
   A.kontakt = A.kontakt || A.name;
   A.kontoinhaber = A.kontoinhaber || A.name;
@@ -1350,7 +1364,11 @@ function aufbereiten(e, heute = new Date()) {
 
   const r = {A, nummer: sauber(e.nummer)};
   if (!r.nummer) fehler.push("Rechnungsnummer fehlt.");
-  r.datum = versuch(() => datum(e.datum, "Rechnungsdatum")) || new Date(Date.UTC(heute.getFullYear(), heute.getMonth(), heute.getDate()));
+  r.datum = versuch(() => datum(e.datum, "Rechnungsdatum"));
+  if (!r.datum) {                          // Ersatzwert nur, damit Vorschau und Fälligkeit weiterrechnen können
+    if (!sauber(e.datum)) fehler.push("Rechnungsdatum fehlt.");
+    r.datum = new Date(Date.UTC(heute.getFullYear(), heute.getMonth(), heute.getDate()));
+  }
 
   const k = e.empfaenger || {};
   const E = {};
@@ -1358,8 +1376,9 @@ function aufbereiten(e, heute = new Date()) {
   E.land = (E.land || "DE").toUpperCase();
   for (const [f, name] of [["name", "Name des Empfängers"], ["strasse", "Straße des Empfängers"], ["plz", "PLZ des Empfängers"], ["ort", "Ort des Empfängers"]])
     if (!E[f]) fehler.push(name + " fehlt.");
+  if (E.land === "DE" && E.plz && !/^\d{5}$/.test(E.plz)) fehler.push("PLZ des Empfängers: In Deutschland hat die PLZ fünf Ziffern. Sitzt der Empfänger im Ausland, bitte das Länderkürzel ändern (AT, CH …).");
   if (!landOk(E.land)) fehler.push(`Land des Empfängers: „${E.land}“ ist kein gültiges Länderkürzel (ISO 3166, zwei Buchstaben: DE, AT, CH, GB …).`);
-  if (E.email && !MAIL.test(E.email)) fehler.push("E-Mail-Adresse des Empfängers ist unvollständig: " + E.email);
+  if (E.email && !MAIL.test(E.email)) fehler.push(`Die E-Mail-Adresse des Empfängers „${E.email}“ hat nicht die richtige Form (z. B. name@beispiel.de).`);
   r.E = E;
   r.anrede = sauber(e.anrede) || STANDARD.anrede;
   if (/[\p{L}\p{N}]$/u.test(r.anrede)) r.anrede += ",";
@@ -1392,12 +1411,15 @@ function aufbereiten(e, heute = new Date()) {
   r.pos = [];
   const roh = Array.isArray(e.positionen) ? e.positionen : [];
   roh.forEach((p, i) => {
+    p = p || {};
     const text = sauber(p.text).replace(/[: ]+$/, "") || "Honorar";
     if (sauber(p.stunden) !== "") {
       let std, satz;
       try { std = dez(p.stunden, ""); satz = dez(p.satz, ""); } catch { std = 0n; }
       if (!(std > 0n) || !(satz > 0n)) { fehler.push(`Position ${i + 1}: Stunden und Stundensatz müssen Zahlen größer als null sein.`); return; }
-      r.pos.push({text, stunden: std, satz, nachZeit: true, netto: rund(std * satz, 1000000n),
+      const netto = rund(std * satz, 1000000n);
+      if (netto <= 0n) { fehler.push(`Position ${i + 1}: Stunden mal Stundensatz ergeben weniger als einen Cent.`); return; }
+      r.pos.push({text, stunden: std, satz, nachZeit: true, netto,
         zeile: `${text} (${zahlDE(std)} ${std === 10000n ? "Stunde" : "Stunden"} zu je EUR ${geld(rund(satz, 100n))})`});
       return;
     }
@@ -1412,11 +1434,12 @@ function aufbereiten(e, heute = new Date()) {
   r.steuer = rund(r.netto * r.satz, 1000000n);
   r.brutto = r.netto + r.steuer;
 
-  r.tage = Number.isFinite(+a.zahlungsziel) && sauber(a.zahlungsziel) !== "" ? Math.max(0, Math.round(+a.zahlungsziel)) : STANDARD.zahlungsziel;
-  if (e.zahlungsziel_tage !== undefined && e.zahlungsziel_tage !== null && sauber(e.zahlungsziel_tage) !== "") {
-    const t = versuch(() => dez(e.zahlungsziel_tage, "Zahlungsziel"));
-    if (t === null || t < 0n || t > 36500000n) { if (t !== null) fehler.push("Zahlungsziel bitte als Zahl von Tagen angeben."); }
-    else r.tage = Number(rund(t, 10000n));
+  r.tage = STANDARD.zahlungsziel;             // Feld im Brief, sonst „Meine Angaben“, sonst Standard – beide gleich geprüft
+  const ztBrief = sauber(e.zahlungsziel_tage) !== "", ztRoh = ztBrief ? e.zahlungsziel_tage : a.zahlungsziel;
+  if (sauber(ztRoh) !== "") {
+    const ztFeld = ztBrief ? "Zahlungsziel" : "Meine Angaben: Zahlungsziel", t = versuch(() => dez(ztRoh, ztFeld));
+    if (t !== null && (t < 0n || t > 36500000n)) fehler.push(ztFeld + " bitte als Zahl von 0 bis 3650 Tagen angeben.");
+    else if (t !== null) r.tage = Number(rund(t, 10000n));
   }
   [r.fristBrief, r.fristXML] = fristText(r.tage);
   r.faellig = new Date(r.datum.getTime() + r.tage * 86400000);
@@ -1466,7 +1489,9 @@ function alleTexte(t) {
 }
 
 // ------------------------------------------------------------------------------------------------ XML (CII)
-const xmlEsc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+// Letzte Sicherung: was XML 1.0 nicht zulässt (Steuerzeichen, einzelne Surrogate, U+FFFE/FFFF), fällt weg – sonst wäre die Datei unlesbar
+const xmlEsc = s => String(s).replace(/[^\t\n\r\u0020-\ud7ff\ue000-\ufffd\u{10000}-\u{10ffff}]/gu, "")
+  .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 class Knoten {
   constructor(tag, text = "") { this.tag = tag; this.text = text; this.attr = []; this.kinder = []; }
   el(tag, text = "") { const n = new Knoten(tag, text); this.kinder.push(n); return n; }
@@ -1551,7 +1576,7 @@ function xmlBauen(r) {
   const pm = st.el("ram:SpecifiedTradeSettlementPaymentMeans");
   pm.el("ram:TypeCode", "58");
   const acc = pm.el("ram:PayeePartyCreditorFinancialAccount");
-  acc.el("ram:IBANID", A.iban.replace(/\s+/g, "").toUpperCase());
+  acc.el("ram:IBANID", ibanRoh(A.iban));
   acc.el("ram:AccountName", A.kontoinhaber);
   if (A.bic) pm.el("ram:PayeeSpecifiedCreditorFinancialInstitution").el("ram:BICID", A.bic);
   const t = st.el("ram:ApplicableTradeTax");
@@ -2033,17 +2058,24 @@ function dateinamen(r) {
   return {pdf: sicher(`${nnn} - E-Rechnung ${r.profil.art} ${kunde} ${monat} - ${nnn}.pdf`), xml: `${nnn} - ${r.profil.kurz} - ${nnn}.xml`};
 }
 
-/* erzeuge(eingabe, {normal, fett, icc}, jetzt) → {ok:false, fehler, hinweise} oder
+/* erzeuge(eingabe, {normal, fett, icc}, jetzt) → {ok:false, fehler, hinweise[, zeichen: nicht druckbare Zeichen]} oder
    {ok:true, pdf:Uint8Array, xml:Uint8Array, xmlText, profil, profilText, namen:{pdf, xml}, summen, seiten, hinweise} */
 async function erzeuge(e, mittel, jetzt = new Date()) {
   const {r, fehler, hinweise} = aufbereiten(e, jetzt);
   if (fehler.length) return {ok: false, fehler, hinweise};
   const t = textbausteine(r);
   const reg = new TTF(mittel.normal, "RechnungSerif"), fett = new TTF(mittel.fett, "RechnungSerif-Bold");
-  const fremd = new Set();
-  for (const s of alleTexte(t)) for (const ch of s) { const cp = ch.codePointAt(0); if (!reg.kann(cp) || !fett.kann(cp)) fremd.add(ch); }
-  if (fremd.size) return {ok: false, hinweise, fehler: ["Diese Zeichen kann die Rechnungsschrift nicht drucken: " +
-    [...fremd].map(c => `„${c}“ (U+${c.codePointAt(0).toString(16).toUpperCase().padStart(4, "0")})`).join(", ") + ". Bitte ersetzen."]};
+  const fremd = new Map();                                 // Text → [Fundstelle, Zeichen, die die Schrift nicht hat]
+  for (const s of alleTexte(t)) Array.from(s).forEach((ch, i, z) => {
+    const cp = ch.codePointAt(0);
+    if (reg.kann(cp) && fett.kann(cp)) return;
+    if (!fremd.has(s)) fremd.set(s, [(i > 20 ? "…" : "") + z.slice(Math.max(0, i - 20), i + 21).join("") + (i + 21 < z.length ? "…" : ""), new Set()]);
+    fremd.get(s)[1].add(ch);
+  });
+  // Unsichtbares (Steuerzeichen, Akzente ohne Buchstaben) nur als Nummer nennen: in Anführungszeichen stünde nichts
+  if (fremd.size) return {ok: false, hinweise, zeichen: [...new Set([...fremd.values()].flatMap(f => [...f[1]]))],
+    fehler: [...fremd.values()].map(([wo, z]) => "In „" + wo + "“ steht etwas, das die Rechnungsschrift nicht drucken kann: " + [...z].map(c =>
+      (/[\p{C}\p{M}]/u.test(c) ? "" : "„" + c + "“ ") + "(U+" + c.codePointAt(0).toString(16).toUpperCase().padStart(4, "0") + ")").join(", ") + ". Bitte ersetzen.")};
   const xmlText = xmlBauen(r), xml = new TextEncoder().encode(xmlText);
   const {pdf, seiten} = await pdfBauen(r, t, xml, reg, fett, mittel.icc, jetzt);
   return {ok: true, pdf, xml, xmlText, profil: r.profil.name, profilText: r.profil.text, namen: dateinamen(r), seiten, hinweise,
@@ -2214,7 +2246,7 @@ async function speichere(name, bytes, mime) {
 function markiere(e) {
   let erstes = null;
   const pruef = (el, ok) => { el.classList.toggle("bad", !ok); if (!ok && !erstes) erstes = el; };
-  for (const id of ["en", "es", "ep", "eo", "nr", "lv", "le"]) pruef($(id), $(id).value.trim() !== "");
+  for (const id of ["en", "es", "ep", "eo", "da", "nr", "lv", "le"]) pruef($(id), $(id).value.trim() !== "");
   [...po.children].forEach((d, i) => {
     const zeit = e.positionen[i].stunden !== undefined, el = d.querySelector(zeit ? ".h" : ".betrag");
     pruef(el, !!ERechnung.vorschau({positionen: [e.positionen[i]]}).posNetto[0]);
@@ -2223,14 +2255,19 @@ function markiere(e) {
 }
 
 async function erzeugen() {
-  const e = lies(), erstes = markiere(e);
+  const e = lies();
+  let erstes = markiere(e);
   zeige(karte("", "Rechnung wird erzeugt …"));
   let a;
   try { a = await ERechnung.erzeuge(e, ladeMittel(), new Date()); }
   catch (x) { zeige(karte("fehl", "Die Rechnung konnte nicht erzeugt werden.", [String(x && x.message || x)])); return; }
   if (!a.ok) {
-    if (a.fehler.some(f => f.startsWith("Meine Angaben"))) $("angaben").open = true;
-    zeige(karte("fehl", a.fehler.length === 1 ? "Eine Angabe fehlt noch" : `${a.fehler.length} Angaben fehlen noch`, a.fehler));
+    for (const el of a.zeichen ? document.querySelectorAll("main input:not([type=date]):not([type=number]), main textarea") : [])
+      if (a.zeichen.some(c => el.value.normalize("NFC").includes(c))) { el.classList.add("bad"); erstes = erstes || el; }
+    if (a.fehler.some(f => f.startsWith("Meine Angaben")) || erstes?.id.startsWith("a_")) $("angaben").open = true;
+    const fehlt = !a.zeichen && a.fehler.every(f => f.includes("fehlt"));   // „fehlt noch“ nur, wenn wirklich nur etwas fehlt
+    zeige(karte("fehl", a.fehler.length === 1 ? (fehlt ? "Eine Angabe fehlt noch" : "Eine Angabe bitte noch berichtigen")
+      : `${a.fehler.length} Angaben ${fehlt ? "fehlen noch" : "bitte noch ergänzen oder berichtigen"}`, a.fehler));
     if (erstes) erstes.focus({preventScroll: true});
     return;
   }
@@ -2271,6 +2308,7 @@ function leere() {
   for (const id of ["en", "ez", "es", "ep", "eo", "em", "re", "le", "lv", "lb"]) { $(id).value = ""; $(id).classList.remove("bad"); }
   $("el").value = "DE";
   $("da").value = heuteISO();
+  $("da").classList.remove("bad");
   $("an").value = ERechnung.STANDARD.anrede;
   $("zt").value = $("a_zahlungsziel").value || ERechnung.STANDARD.zahlungsziel;
   $("nr").value = naechste(merk.letzte);
@@ -2295,6 +2333,7 @@ function beispiel() {
   $("em").value = "rechnung@beispiel-gmbh.example";
   $("re").value = "";
   if (!$("nr").value.trim()) $("nr").value = "2026-001";
+  if (!$("da").value) $("da").value = h;
   $("lv").value = h;
   $("lb").value = "";
   $("le").value = "meine Beratung zur Einführung der E-Rechnung am " + new Date(h).toLocaleDateString("de-DE", {day: "numeric", month: "long", year: "numeric", timeZone: "UTC"});
