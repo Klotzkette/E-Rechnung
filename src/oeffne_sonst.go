@@ -3,10 +3,13 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"runtime"
+	"strings"
 )
 
 func oeffne(ziel string) {
@@ -21,3 +24,28 @@ func oeffne(ziel string) {
 }
 
 func fehlermeldung(text string) { fmt.Fprintln(os.Stderr, text) }
+
+func desktopPfad() string {
+	if h, err := os.UserHomeDir(); err == nil {
+		return filepath.Join(h, "Desktop")
+	}
+	return ""
+}
+
+func ordnerWaehlen(start string, englisch bool) (string, error) {
+	var c *exec.Cmd
+	if runtime.GOOS == "darwin" {
+		c = exec.Command("osascript", "-e", "POSIX path of (choose folder)")
+	} else {
+		c = exec.Command("zenity", "--file-selection", "--directory", "--filename="+start+string(filepath.Separator))
+	}
+	aus, err := c.Output()
+	if err != nil {
+		var ende *exec.ExitError
+		if errors.As(err, &ende) && ((runtime.GOOS == "darwin" && strings.Contains(string(ende.Stderr), "(-128)")) || (runtime.GOOS != "darwin" && ende.ExitCode() == 1)) {
+			return "", nil
+		}
+		return "", err
+	}
+	return strings.TrimSuffix(string(aus), "\n"), nil
+}

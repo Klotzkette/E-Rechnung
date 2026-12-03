@@ -63,7 +63,8 @@ func grund(err error) string {
 // schreibe legt die Datei erst vollständig unter einem Zwischennamen ab und tauscht sie dann gegen die bisherige aus.
 // Misslingt das Schreiben (Platte voll, Absturz), bleibt die bisherige Datei unversehrt.
 func schreibe(pfad string, roh []byte, modus os.FileMode) error {
-	neu := pfad + ".neu"
+	// Mehrere laufende App-Instanzen können dieselbe Datei aktualisieren.
+	neu := fmt.Sprintf("%s.%d.neu", pfad, os.Getpid())
 	f, err := os.OpenFile(neu, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, modus)
 	if err != nil {
 		return err
@@ -89,66 +90,30 @@ func schreibe(pfad string, roh []byte, modus os.FileMode) error {
 	return err
 }
 
-// unterhalb meldet, ob pfad im Ordner basis liegt (Kurznamen und Verknüpfungen aufgelöst; unter Windows ohne Groß-/Kleinschreibung).
-func unterhalb(pfad, basis string) bool {
-	echt := func(p string) string {
-		if a, err := filepath.Abs(p); err == nil {
-			p = a
-		}
-		if e, err := filepath.EvalSymlinks(p); err == nil {
-			p = e
-		}
-		return p
+// Der Desktop wird vom Betriebssystem aufgelöst (auch bei OneDrive oder Umleitung).
+// Erst beim ersten Speichern entsteht der Unterordner.
+func standardOrdner() (string, bool) {
+	if desk := desktopPfad(); desk != "" {
+		return filepath.Join(desk, "Rechnungen"), false
 	}
-	rel, err := filepath.Rel(echt(basis), echt(pfad))
-	return err == nil && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator))
+	if heim, err := os.UserHomeDir(); err == nil {
+		return filepath.Join(heim, "Rechnungen"), false
+	}
+	return filepath.Join(os.TempDir(), "Rechnungen"), true
 }
 
-// Ordner für die Rechnungen: neben der App, sonst im Benutzerordner, zuletzt im temporären Ordner.
-// Liegt die App selbst im temporären Ordner (etwa direkt aus einer ZIP-Datei gestartet), geht der Benutzerordner vor.
-// Zweiter Wert: Die Wahl fiel auf einen flüchtigen Ordner – den temporären räumt das System von selbst auf.
-func ausgabeOrdner(wunsch string) (string, bool) {
-	appOrdner, heim := "", ""
-	if exe, err := os.Executable(); err == nil {
-		appOrdner = filepath.Dir(exe)
-	}
-	if h, err := os.UserHomeDir(); err == nil {
-		heim = h
-	}
-	return waehleOrdner(wunsch, appOrdner, heim, os.TempDir())
-}
-
-func waehleOrdner(wunsch, appOrdner, heim, temp string) (string, bool) {
-	var kandidaten, fluechtige []string
+func ausgabeOrdner(wunsch, datenPfad, standard string, fluechtig bool) (string, bool) {
 	if wunsch != "" {
-		kandidaten = append(kandidaten, wunsch)
-	}
-	if appOrdner != "" {
-		if unterhalb(appOrdner, temp) {
-			fluechtige = append(fluechtige, filepath.Join(appOrdner, "Rechnungen"))
-		} else {
-			kandidaten = append(kandidaten, filepath.Join(appOrdner, "Rechnungen"))
+		if abs, err := filepath.Abs(wunsch); err == nil {
+			return abs, false
 		}
+		return wunsch, false
 	}
-	if heim != "" {
-		kandidaten = append(kandidaten, filepath.Join(heim, "Rechnungen"))
+	roh, err := os.ReadFile(datenPfad + ".ordner")
+	if err == nil && filepath.IsAbs(string(roh)) {
+		return string(roh), false
 	}
-	kandidaten = append(append(kandidaten, fluechtige...), filepath.Join(temp, "Rechnungen"))
-	for _, k := range kandidaten {
-		if os.MkdirAll(k, 0o755) != nil {
-			continue
-		}
-		probe := filepath.Join(k, ".schreibprobe")
-		if os.WriteFile(probe, []byte("x"), 0o644) == nil {
-			os.Remove(probe)
-			fluechtig := k != wunsch && unterhalb(k, temp)
-			if abs, err := filepath.Abs(k); err == nil {
-				return abs, fluechtig
-			}
-			return k, fluechtig
-		}
-	}
-	return ".", false
+	return standard, fluechtig
 }
 
 // Datei für die gemerkten Angaben: im Benutzerprofil (Windows: %AppData%\E-Rechnung-Formular), ersatzweise im Ausgabeordner.
@@ -162,6 +127,7 @@ func datenOrt(wunsch, ordner string) string {
 			return filepath.Join(dir, "daten.json")
 		}
 	}
+	_ = os.MkdirAll(ordner, 0o755)
 	return filepath.Join(ordner, "daten.json")
 }
 
@@ -226,10 +192,12 @@ type app struct {
 	mu                       sync.Mutex // ein Dateizugriff nach dem anderen
 	wacht                    *waechter
 	besucht                  atomic.Bool
+	ordnerDialog             func(string, bool) (string, error)
+	dialogMu                 sync.Mutex
 }
 
 func neueApp(ordner, datenPfad, token string, port int) *app {
-	return &app{ordner: ordner, datenPfad: datenPfad, token: token, port: port, wacht: neuerWaechter()}
+	return &app{ordner: ordner, datenPfad: datenPfad, token: token, port: port, wacht: neuerWaechter(), ordnerDialog: ordnerWaehlen}
 }
 
 // erlaubt lässt nur die eigene Seite zu: richtige Adresse (kein fremder Hostname) und das Kennwort dieser Sitzung.
@@ -279,7 +247,10 @@ func (a *app) handler() http.Handler {
 		w.Header().Set("Content-Security-Policy", "frame-ancestors 'none'") // keine fremde Seite darf das Formular in einen Rahmen einbetten
 		w.Header().Set("Referrer-Policy", "no-referrer")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
-		io.WriteString(w, strings.Replace(seite.HTML, "@@APP_TOKEN@@", a.token, 1))
+		anfang, ende, _ := strings.Cut(seite.HTML, "@@APP_TOKEN@@")
+		io.WriteString(w, anfang)
+		io.WriteString(w, a.token)
+		io.WriteString(w, ende)
 	})
 	mux.HandleFunc("/daten", func(w http.ResponseWriter, r *http.Request) {
 		if !a.erlaubt(w, r) {
@@ -338,6 +309,10 @@ func (a *app) handler() http.Handler {
 		}
 		a.mu.Lock()
 		defer a.mu.Unlock()
+		if ziel := r.URL.Query().Get("ziel"); ziel != "" && ziel != a.ordner {
+			antwort(w, map[string]any{"ok": false, "fehler": "Der Speicherordner wurde geändert. Bitte erneut speichern.", "code": "directory-changed"})
+			return
+		}
 		if err := os.MkdirAll(a.ordner, 0o755); err != nil { // Ordner inzwischen gelöscht oder umbenannt: wie beim Start neu anlegen
 			antwort(w, map[string]any{"ok": false, "fehler": "Der Ordner " + a.ordner + " ist nicht mehr erreichbar (" + grund(err) + ")."})
 			return
@@ -352,6 +327,8 @@ func (a *app) handler() http.Handler {
 		if !a.erlaubt(w, r) {
 			return
 		}
+		a.mu.Lock()
+		defer a.mu.Unlock()
 		da := []string{}
 		for _, n := range r.URL.Query()["n"] {
 			if name := dateiname(n); name != "" {
@@ -360,11 +337,15 @@ func (a *app) handler() http.Handler {
 				}
 			}
 		}
-		antwort(w, map[string]any{"ok": true, "vorhanden": da})
+		antwort(w, map[string]any{"ok": true, "vorhanden": da, "ordner": a.ordner})
 	})
+	mux.HandleFunc("/zielordner", a.zielordner)
 	mux.HandleFunc("/ordner", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method == http.MethodPost && a.erlaubt(w, r) {
-			oeffne(a.ordner)
+			a.mu.Lock()
+			ordner := a.ordner
+			a.mu.Unlock()
+			oeffne(ordner)
 			antwort(w, map[string]any{"ok": true})
 		}
 	})
@@ -383,12 +364,58 @@ func (a *app) handler() http.Handler {
 	return mux
 }
 
+// Der Browser darf nur einen nativen Dialog öffnen. Beliebige Pfade aus HTTP-Anfragen
+// werden nie als neuer Speicherort übernommen.
+func (a *app) zielordner(w http.ResponseWriter, r *http.Request) {
+	if !a.erlaubt(w, r) {
+		return
+	}
+	switch r.Method {
+	case http.MethodGet:
+		a.mu.Lock()
+		defer a.mu.Unlock()
+		antwort(w, map[string]any{"ok": true, "ordner": a.ordner})
+	case http.MethodPost:
+		a.dialogMu.Lock()
+		defer a.dialogMu.Unlock()
+		a.mu.Lock()
+		start := a.ordner
+		a.mu.Unlock()
+		ordner, err := a.ordnerDialog(start, r.URL.Query().Get("lang") == "en")
+		if err != nil {
+			antwort(w, map[string]any{"ok": false, "fehler": err.Error()})
+			return
+		}
+		if ordner == "" {
+			antwort(w, map[string]any{"ok": true, "ordner": start, "abgebrochen": true})
+			return
+		}
+		info, err := os.Stat(ordner)
+		if !filepath.IsAbs(ordner) || err != nil || !info.IsDir() {
+			antwort(w, map[string]any{"ok": false, "fehler": "Der gewählte Ordner ist nicht erreichbar.", "code": "directory-unavailable"})
+			return
+		}
+
+		a.mu.Lock()
+		defer a.mu.Unlock()
+		if err := schreibe(a.datenPfad+".ordner", []byte(ordner), 0o600); err != nil {
+			antwort(w, map[string]any{"ok": false, "fehler": err.Error()})
+			return
+		}
+		a.ordner, a.fluechtig = ordner, false
+		antwort(w, map[string]any{"ok": true, "ordner": ordner})
+	default:
+		http.Error(w, "nur GET oder POST", http.StatusMethodNotAllowed)
+	}
+}
+
 func main() {
 	wunschOrdner := flag.String("out", "", "Ordner für die Rechnungen")
 	wunschDaten := flag.String("daten", "", "Datei für die gemerkten Angaben")
 	flag.Parse()
-	ordner, fluechtig := ausgabeOrdner(*wunschOrdner)
-	datenPfad := datenOrt(*wunschDaten, ordner)
+	standard, fluechtig := standardOrdner()
+	datenPfad := datenOrt(*wunschDaten, standard)
+	ordner, fluechtig := ausgabeOrdner(*wunschOrdner, datenPfad, standard, fluechtig)
 
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
@@ -415,7 +442,6 @@ func main() {
 	fmt.Println("Rechnungen:", ordner)
 	fmt.Println("Angaben:", datenPfad)
 	go func() { // Formular im Standardbrowser zeigen – genau einmal: ein zweiter Aufruf ergäbe bei langsamem Browserstart zwei Tabs; meldet sich keiner, Hinweis mit der Adresse
-		time.Sleep(200 * time.Millisecond)
 		oeffne(adresse)
 		for i := 0; i < 30; i++ {
 			time.Sleep(time.Second)

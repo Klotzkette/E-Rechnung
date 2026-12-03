@@ -4,9 +4,8 @@
 // Gesichert wird der Aufbau, an dem Lesbarkeit und Anerkennung hängen: Kopf und Ende der Datei, eine
 // Querverweistabelle, die auf echte Objekte zeigt, genau ein Anhang mit dem vorgeschriebenen Namen und
 // bytegleich der XML, die Metadaten (PDF/A-3 B, Profil, Dateiname), das Ausgabefarbprofil, eingebettete
-// Schriften (mit Umriss für jedes gesetzte Zeichen). Dazu der Satz: Seitenzahl, Seitenzeile mehrseitiger
-// Rechnungen, und dass auch sehr lange Texte und Wörter ohne Leerzeichen auf dem Blatt bleiben, ohne dass der
-// Satz hängt. Dazu der Inhalt des Briefs: die Tage (Rechnung, Leistung, Fälligkeit), die Beträge und die
+// Schriften (mit Umriss für jedes gesetzte Zeichen), genau eine A4-Seite, vollständigen Text bei 11 pt
+// und die Zurückweisung zu umfangreicher Eingaben. Dazu der Inhalt des Briefs: die Tage, die Beträge und die
 // Kennungen, die eine Rechnung nennen muss. Und: In jeder Zeitzone entsteht dieselbe Rechnung.
 //
 // Gelesen wird die PDF mit einem eigenen kleinen Leser (nur node:zlib). Geprüft werden Aufbau, Lage und
@@ -143,7 +142,7 @@ const VIELE = Array.from({length: 45}, (_, i) => ({text: `Position ${i + 1} mit 
 const FAELLE = {
   kurz: eingabe(),
   en16931: eingabe({absender: {telefon: ""}}),
-  lang: eingabe({nummer: "2026-002", positionen: VIELE}),
+  lang: eingabe({nummer: "2026-002", positionen: VIELE.slice(0, 4)}),
 };
 const erzeugt = {};
 async function rechnung(name) {                                                    // jede Beispielrechnung nur einmal erzeugen
@@ -448,27 +447,11 @@ test("Brief: nennt Steuersatz, USt-IdNr., Referenz, das Land eines Empfängers i
   assert.match((await brief({})).text, /(?<![\d,.])19\s*%/, "Regelfall: Steuersatz 19 %");
 });
 
-test("Seiten: eine sehr lange Rechnung läuft über mehrere Seiten, nichts geht verloren", async () => {
-  const {a, p} = await rechnung("lang"), seiten = seitenObjekte(p);
-  assert.ok(a.seiten > 1, "mehr als eine Seite");
-  assert.equal(seiten.length, a.seiten);
-  assert.equal(finde(p, /\/Type\s*\/Page\b(?!s)/).length, a.seiten);
-  assert.match(verweis(p, katalog(p).dict, "Pages").dict, new RegExp(`/Count ${a.seiten}\\b`));
-  assert.equal(new Set(seiten.map(s => verweis(p, s.dict, "Contents").nr)).size, a.seiten, "jede Seite hat ihren eigenen Inhalt");
-  const texte = pruefeLage(p, "lang"), text = ganzerText(texte);
-  for (let i = 0; i < VIELE.length; i++) assert.ok(text.includes(`${100 + i},99`), `Betrag der Position ${i + 1} steht im Brief`);
-  assert.ok(text.includes(a.summen.brutto), "Gesamtbetrag steht im Brief");
-});
-
-test("Seiten: mehrseitig trägt jede Seite unten eine Zeile mit Rechnungsnummer und Seitenzahl", async () => {
-  const {a, p} = await rechnung("lang"), texte = seitenTexte(p);
-  texte.forEach((zeilen, i) => {
-    const unterste = zeilen.reduce((u, z) => z.y < u.y ? z : u);
-    assert.ok(unterste.text.includes(a.nummer), `Seite ${i + 1}: unterste Zeile „${unterste.text}“ nennt die Rechnungsnummer ${a.nummer} nicht`);
-    assert.match(unterste.text.replace(a.nummer, ""), new RegExp(`\\b${i + 1}\\b\\D+\\b${a.seiten}\\b`), `Seite ${i + 1}: „Seite ${i + 1} von ${a.seiten}“ erwartet`);
-    assert.equal(zeilen.filter(z => Math.abs(z.y - unterste.y) < 0.5).length, 1, "die Seitenzeile steht für sich, unter dem Brief");
-    assert.ok(zeilen.every(z => z === unterste || z.y > unterste.y + 12), "Abstand zwischen Brief und Seitenzeile");
-  });
+test("Seiten: Alle Briefzeilen stehen bei 11 Punkt rechts und links innerhalb einer A4-Seite", async () => {
+  const {p} = await rechnung("lang"), texte = pruefeLage(p, "lang");
+  assert.equal(texte.length, 1);
+  assert.ok(texte[0].every(zeile => zeile.gr === 11));
+  for (const pos of FAELLE.lang.positionen) assert.ok(ganzerText(texte).includes(pos.betrag));
 });
 
 test("PDF: Zeichen, die die Schrift nicht drucken kann, werden gemeldet statt verschluckt", async () => {
@@ -479,34 +462,57 @@ test("PDF: Zeichen, die die Schrift nicht drucken kann, werden gemeldet statt ve
 });
 
 // ---------------------------------------------------------------------------------------------- lange Texte
-// Wörter ohne Leerzeichen sind hier höchstens 2.000 Zeichen lang. „Q“ kommt im übrigen Brief nicht vor – so lässt
-// sich zählen, ob das ganze Wort im Brief steht, gleich wie es umbrochen wurde.
-const wort = n => "Q".repeat(n);
-const verweisWort = n => ("https://www.beispiel.example/akte/" + "QQQQQQQQQ/".repeat(Math.ceil(n / 10))).slice(0, n);
-const qs = s => s.split("Q").length - 1;
-const LANG = {
-  "Wort von 2.000 Zeichen in der Leistungsbeschreibung": [eingabe({leistung: wort(2000)}), 2000],
-  "Wort von 2.000 Zeichen in einer Position": [eingabe({positionen: [{text: wort(2000), betrag: "100"}, {text: "Fahrtkosten", betrag: "38,40"}]}), 2000],
-  "Verweis von 300 Zeichen in einer Position (Trennstellen nach „/“)": [eingabe({positionen: [{text: verweisWort(300), betrag: "100"}]}), qs(verweisWort(300))],
-  "Wort von 300 Zeichen in Name und Straße des Empfängers": [eingabe({empfaenger: {name: wort(300), strasse: wort(120)}}), 420],
-  "sehr lange Leistungsbeschreibung (über eine Seite)": [eingabe({leistung: "die Q-Beratung im Rahmen der Restrukturierung einschließlich Unternehmensbewertung und Dokumentation ".repeat(80).trim()}), 80],
-  "sehr lange Bezeichnung einer Position (über eine Seite)": [eingabe({positionen: [{text: "eine sehr lange Q-Bezeichnung der Position ".repeat(150).trim(), betrag: "100"}]}), 150],
-  "lange Rechnungsnummer, Referenz, Anrede und Ortszeile": [eingabe({nummer: "RE-" + wort(117), anrede: "Sehr geehrte Frau Professorin Dr. Q, ".repeat(8).trim(),
-    empfaenger: {referenz: "Bestellung " + wort(150)}, absender: {ortszeile: "Musterstadt an der Q ".repeat(12).trim()}}), 117 + 8 + 150 + 12],
-  "lange Angaben des Absenders (Name, Bank, Kontoinhaber, Steuernummer, Unterzeile)": [eingabe({absender: {name: "Q und Partner Gesellschaft für Beratung ".repeat(6).trim(),
-    bank: "Q-Bank ".repeat(40).trim(), kontoinhaber: "Kanzlei Q ".repeat(30).trim(), steuernummer: "12/345/67890 " + "Q".repeat(200), land: "AT", plz: "1010",
-    unterzeile: "elektronisch unterzeichnet von Q ".repeat(10).trim()}}), null],
-  "lange Nummer auf mehreren Seiten": [eingabe({nummer: "RE-" + wort(117), positionen: VIELE}), null],
-};
-for (const [name, [e, erwartet]] of Object.entries(LANG)) test(`Lange Texte: ${name} – eine PDF entsteht in der Zeit, alles bleibt auf dem Blatt`, async () => {
-  const a = await erzeugeMitZeitgrenze(e, 10000);
-  assert.equal(a.ok, true, JSON.stringify(a.fehler));
-  const p = pdfLies(a.pdf), texte = pruefeLage(p, name);
-  assert.equal(texte.length, a.seiten);
-  // gezählt wird nur, wo die Rechnungsnummer selbst kein „Q“ enthält oder die Rechnung einseitig bleibt (keine Seitenzeile)
-  if (erwartet !== null) assert.equal(anzahlZeichen(texte, "Q"), erwartet, "der lange Text steht vollständig im Brief, kein Zeichen fehlt oder steht doppelt");
-  for (const pos of e.positionen) if (pos.betrag) assert.ok(ganzerText(texte).includes(E.geld(E.dez(pos.betrag, "") / 100n)), `der Betrag ${pos.betrag} bleibt sichtbar`);
-  assert.ok(ganzerText(texte).includes(a.summen.brutto), "der Gesamtbetrag bleibt sichtbar");
+function groesstePassende(bis, erzeugeEingabe) {
+  let min = 1, max = bis;
+  assert.ok(E.passtAufSeite(erzeugeEingabe(min), mittel, JETZT));
+  assert.equal(E.passtAufSeite(erzeugeEingabe(max), mittel, JETZT), false);
+  while (min + 1 < max) {
+    const n = Math.floor((min + max) / 2);
+    if (E.passtAufSeite(erzeugeEingabe(n), mittel, JETZT)) min = n;
+    else max = n;
+  }
+  return min;
+}
+
+for (const [feld, baue] of Object.entries({
+  Leistung: s => ({leistung: s}),
+  Position: s => ({positionen: [{text: s, betrag: "25,00"}]}),
+  Empfaenger: s => ({empfaenger: {name: s, referenz: "REF"}}),
+  Bank: s => ({absender: {bank: s}}),
+})) test(`Seitengrenze für ${feld}: letztes Zeichen bleibt erhalten, nächstes Zeichen stoppt den Export`, async () => {
+  const ein = n => eingabe({empfaenger: {referenz: "REF"}, ...baue("Q".repeat(n))});
+  const n = groesstePassende(12000, ein);
+  const a = await E.erzeuge(ein(n), mittel, JETZT);
+  assert.ok(a.ok, JSON.stringify(a.fehler));
+  const seiten = pruefeLage(pdfLies(a.pdf), feld);
+  assert.equal(seiten.length, 1);
+  assert.equal(anzahlZeichen(seiten, "Q"), n);
+  for (const format of ["zugferd", "hybrid", "xml"]) {
+    const zuLang = ein(n + 1);
+    zuLang.absender.kontakt = "Buchhaltung";
+    const aus = await E.erzeuge({...zuLang, format}, mittel, JETZT);
+    assert.deepEqual(aus.fehler, [E.seitenmeldung("de")]);
+    assert.ok(!aus.pdf && !aus.xml);
+  }
+});
+
+test("Seitengrenze misst Wortbreite und berücksichtigt auch unfertige Positionen", async () => {
+  const zahl = zeichen => groesstePassende(12000, n => eingabe({leistung: zeichen.repeat(n)}));
+  assert.ok(zahl("i") > zahl("W") * 2);
+  const ein = n => eingabe({positionen: VIELE.slice(0, n)});
+  const n = groesstePassende(VIELE.length, ein);
+  assert.equal((await E.erzeuge(ein(n), mittel, JETZT)).seiten, 1);
+  const zuViele = ein(n + 1);
+  assert.equal((await E.erzeuge(zuViele, mittel, JETZT)).ok, false);
+  zuViele.positionen = zuViele.positionen.map(p => ({...p, betrag: ""}));
+  assert.equal(E.passtAufSeite(zuViele, mittel, JETZT), false);
+});
+
+test("Sehr lange Einfügungen ohne Leerzeichen werden zeitnah und vollständig abgelehnt", async () => {
+  const a = await erzeugeMitZeitgrenze(eingabe({leistung: "Q".repeat(200000)}), 5000);
+  assert.equal(a.ok, false);
+  assert.deepEqual(a.fehler, [E.seitenmeldung("de")]);
+  assert.ok(!a.pdf && !a.xml);
 });
 
 // ---------------------------------------------------------------------------------------------- Zeitzonen
@@ -580,4 +586,43 @@ test("Zeitzone: In Kiritimati (UTC+14), Los Angeles (UTC−8), Berlin und Kalkut
     });
   });
   if (!geprueft) t.skip("keine der Zeitzonen ließ sich auf diesem Rechner einstellen");
+});
+
+test("Englischer Brief und Vorschau verwenden dieselben Beträge; XML-Datumsangaben, Währung und Profil bleiben maschinenlesbar", async () => {
+  const e = eingabe({sprache: "en", leistung: "legal advice", absender: {unterzeile: null, form: "wir"},
+    empfaenger: {land: "US", ort: "Chicago"}, positionen: [{stunden: "2.5", satz: "120.0125"}, {text: "Travel costs", betrag: "1.200,50"}]});
+  const v = E.vorschau(e), a = await E.erzeuge(e, mittel, JETZT);
+  assert.equal(a.ok, true, JSON.stringify(a.fehlerText));
+  assert.equal(a.summen.brutto, v.brutto);
+  assert.equal(v.brutto, "1,785.63");
+  assert.equal(v.faellig, "1 January 2027");
+  const p = pdfLies(a.pdf), text = ganzerText(pruefeLage(p, "Englischer Brief")).replace(/\s+/g, " ");
+  assert.match(katalog(p).dict, /\/Lang \(en-GB\)/);
+  for (const fragment of ["Invoice number 2026-001", "Date of service: 2 December 2026", "United States",
+    "Dear Sir or Madam,", "As agreed, we are billing you for legal advice", "Fee (2.5 hours at EUR 120.0125)",
+    "VAT at 19%", "Amount due:", v.brutto, v.faellig, "Our tax number:", "Yours faithfully,", "electronically signed"]) {
+    assert.ok(text.includes(fragment), fragment);
+  }
+  assert.match(a.xmlText, /<ram:DuePayableAmount>1785\.63<\/ram:DuePayableAmount>/);
+  assert.match(a.xmlText, /<ram:InvoiceCurrencyCode>EUR<\/ram:InvoiceCurrencyCode>/);
+  assert.match(a.xmlText, /<udt:DateTimeString format="102">20270101<\/udt:DateTimeString>/);
+  assert.equal(a.profil, "xrechnung");
+  assert.equal(a.hinweisText.length, a.hinweise.length);
+  assert.match(a.hinweisText[0], /recipient is abroad \(United States\)/);
+});
+
+test("Englische Fehlermeldungen behalten Eingabetexte bei und lassen die Feldmarkierung zu", async () => {
+  const e = eingabe({sprache: "en", datum: "2026-02-31", positionen: [{betrag: "abc"}],
+    empfaenger: {email: "not-an-email"}, absender: {iban: ""}});
+  const a = await E.erzeuge(e, mittel, JETZT);
+  assert.equal(a.ok, false);
+  assert.equal(a.fehlerText.length, a.fehler.length);
+  for (const [de, en] of [["Meine Angaben: IBAN fehlt.", "My details: The IBAN is missing."],
+    ["Rechnungsdatum:", "Invoice date: “2026-02-31” is not a valid date."],
+    ["Betrag in Position", "Amount in line 1: “abc” is not a number."],
+    ["Die E-Mail-Adresse des Empfängers", "“not-an-email” is not a valid recipient email address"]]) {
+    const i = a.fehler.findIndex(f => f.startsWith(de));
+    assert.ok(i >= 0);
+    assert.ok(a.fehlerText[i].startsWith(en), a.fehlerText[i]);
+  }
 });

@@ -444,3 +444,21 @@ test("null: null in Absender, Empfänger, Positionen und einzelnen Feldern wirft
     assert.equal((await E.erzeuge(e, mittel, JETZT)).ok, false);
   }
 });
+
+test("Sprache bestimmt mehrdeutige Dezimal- und Tausenderzeichen; Wechsel erhält alle Ziffern", () => {
+  for (const [sprache, roh, geld] of [["en", "1,250", "1,250.00"], ["en", "1.250", "1.25"], ["de", "1.250", "1.250,00"], ["de", "1,250", "1,25"]]) {
+    const v = E.vorschau(eingabe({sprache, positionen: [{betrag: roh}]}));
+    assert.deepEqual(v.fehler, []);
+    assert.equal(v.netto, geld);
+  }
+  for (const sprache of ["de", "en"]) {
+    const neu = sprache === "de" ? "en" : "de";
+    for (const roh of ["1,250", "1.250", "0.125", " EUR -12,050 ", "12.12345", "1,234.50", "1.234,50", "1,000,000", "1.000.000"]) {
+      const umgestellt = E.zahlWechseln(roh, sprache, neu);
+      const wert = (v, s) => { try { return E.dez(v, "", "", s); } catch { return null; } };
+      assert.equal(wert(roh, sprache), wert(umgestellt, neu), roh);
+      assert.equal(E.zahlWechseln(umgestellt, neu, sprache), roh);
+    }
+    for (const roh of ["", "12,", "0.", "EUR ", "1.23."]) assert.equal(E.zahlWechseln(roh, sprache, neu), roh);
+  }
+});

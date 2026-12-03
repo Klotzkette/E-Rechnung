@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -245,24 +246,32 @@ func TestVorhanden(t *testing.T) {
 	a, h := prüfApp(t)
 	frage := func(namen ...string) string {
 		q := url.Values{"n": namen}
-		return strings.TrimSpace(ruf(h, "GET", "/vorhanden?"+q.Encode(), prüfHost, prüfToken, nil).Body.String())
+		m := alsJSON(t, ruf(h, "GET", "/vorhanden?"+q.Encode(), prüfHost, prüfToken, nil))
+		if m["ordner"] != a.ordner || m["ok"] != true {
+			t.Fatalf("Ausgabeordner fehlt: %v", m)
+		}
+		dateien, err := json.Marshal(m["vorhanden"])
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(dateien)
 	}
-	if ist := frage("a.pdf", "a.xml"); ist != `{"ok":true,"vorhanden":[]}` {
+	if ist := frage("a.pdf", "a.xml"); ist != `[]` {
 		t.Errorf("leerer Ordner: %s", ist)
 	}
 	os.WriteFile(filepath.Join(a.ordner, "a.pdf"), []byte("x"), 0o644)
 	os.WriteFile(filepath.Join(a.ordner, "notiz.txt"), []byte("x"), 0o644)
 	os.WriteFile(a.datenPfad, []byte("{}"), 0o600)
-	if ist := frage("a.pdf", "a.xml"); ist != `{"ok":true,"vorhanden":["a.pdf"]}` {
+	if ist := frage("a.pdf", "a.xml"); ist != `["a.pdf"]` {
 		t.Errorf("a.pdf vorhanden, a.xml nicht: %s", ist)
 	}
-	if ist := frage("notiz.txt", "../daten.json", "", ".."); ist != `{"ok":true,"vorhanden":[]}` {
+	if ist := frage("notiz.txt", "../daten.json", "", ".."); ist != `[]` {
 		t.Errorf("fremde Endungen und Pfade: %s", ist)
 	}
-	if ist := frage("../../a.pdf"); ist != `{"ok":true,"vorhanden":["a.pdf"]}` { // derselbe Name, unter dem /speichern ablegen würde
+	if ist := frage("../../a.pdf"); ist != `["a.pdf"]` { // derselbe Name, unter dem /speichern ablegen würde
 		t.Errorf("Name wie beim Speichern bereinigt: %s", ist)
 	}
-	if ist := frage(); ist != `{"ok":true,"vorhanden":[]}` {
+	if ist := frage(); ist != `[]` {
 		t.Errorf("ohne Namen: %s", ist)
 	}
 }
@@ -280,14 +289,15 @@ func TestSchreibe(t *testing.T) {
 		t.Errorf("nicht ersetzt: %q", ist)
 	}
 	// Das Schreiben scheitert schon an der Zwischendatei: Die bisherige Datei bleibt unversehrt.
-	os.Mkdir(pfad+".neu", 0o755)
+	neu := fmt.Sprintf("%s.%d.neu", pfad, os.Getpid())
+	os.Mkdir(neu, 0o755)
 	if err := schreibe(pfad, []byte("drei"), 0o600); err == nil {
 		t.Error("Fehler beim Schreiben nicht gemeldet")
 	}
 	if ist, _ := os.ReadFile(pfad); string(ist) != "zwei" {
 		t.Errorf("bisherige Datei nach misslungenem Schreiben: %q", ist)
 	}
-	os.Remove(pfad + ".neu")
+	os.Remove(neu)
 	// Das Austauschen scheitert (Ziel ist ein Verzeichnis): Fehler, keine Zwischendatei bleibt liegen.
 	ziel := filepath.Join(dir, "verzeichnis")
 	os.Mkdir(ziel, 0o755)
@@ -492,63 +502,68 @@ func TestLebenszeichenDerSeite(t *testing.T) {
 }
 
 func TestOrdnerwahl(t *testing.T) {
-	blockiere := func(dir string) string { // an der Stelle von „Rechnungen“ liegt eine Datei
-		os.MkdirAll(dir, 0o755)
-		os.WriteFile(filepath.Join(dir, "Rechnungen"), []byte("keine Mappe"), 0o644)
-		return dir
-	}
-	neu := func(teile ...string) string {
-		dir := filepath.Join(teile...)
-		os.MkdirAll(dir, 0o755)
-		return dir
-	}
-	w := t.TempDir()
-	if e, err := filepath.EvalSymlinks(w); err == nil {
-		w = e
-	}
-	for _, f := range []struct {
-		name, wunsch, app, heim, temp, soll string
-		fluechtig                           bool
-	}{
-		{"App in festem Ordner", "", neu(w, "n1", "fest"), neu(w, "n1", "heim"), neu(w, "n1", "tmp"), filepath.Join(w, "n1", "fest", "Rechnungen"), false},
-		{"App im temporären Ordner (aus ZIP gestartet)", "", neu(w, "n2", "tmp", "Temp1_E-Rechnung.zip"), neu(w, "n2", "heim"), neu(w, "n2", "tmp"), filepath.Join(w, "n2", "heim", "Rechnungen"), false},
-		{"App im temporären Ordner, Benutzerordner gesperrt", "", neu(w, "n3", "tmp", "zip"), blockiere(filepath.Join(w, "n3", "heim")), neu(w, "n3", "tmp"), filepath.Join(w, "n3", "tmp", "zip", "Rechnungen"), true},
-		{"nur der temporäre Ordner beschreibbar", "", blockiere(filepath.Join(w, "n4", "fest")), blockiere(filepath.Join(w, "n4", "heim")), neu(w, "n4", "tmp"), filepath.Join(w, "n4", "tmp", "Rechnungen"), true},
-		{"ausdrücklicher Wunsch im temporären Ordner", filepath.Join(w, "n5", "tmp", "wunsch"), neu(w, "n5", "fest"), neu(w, "n5", "heim"), neu(w, "n5", "tmp"), filepath.Join(w, "n5", "tmp", "wunsch"), false},
-		{"Namensvetter des temporären Ordners", "", neu(w, "n7", "tmp2", "app"), neu(w, "n7", "heim"), neu(w, "n7", "tmp"), filepath.Join(w, "n7", "tmp2", "app", "Rechnungen"), false},
-		{"Wunsch nicht beschreibbar, Rückfall in den temporären Ordner", filepath.Join(blockiere(filepath.Join(w, "n8", "wunsch")), "Rechnungen"), blockiere(filepath.Join(w, "n8", "fest")), "", neu(w, "n8", "tmp"), filepath.Join(w, "n8", "tmp", "Rechnungen"), true},
-	} {
-		ordner, fluechtig := waehleOrdner(f.wunsch, f.app, f.heim, f.temp)
-		if ordner != f.soll || fluechtig != f.fluechtig {
-			t.Errorf("%s: %q (flüchtig %v), erwartet %q (flüchtig %v)", f.name, ordner, fluechtig, f.soll, f.fluechtig)
-		}
-		if liegt, _ := filepath.Glob(filepath.Join(ordner, "*")); len(liegt) != 0 {
-			t.Errorf("%s: Schreibprobe blieb liegen: %v", f.name, liegt)
-		}
-	}
-	// App-Pfad über eine Verknüpfung in den temporären Ordner: wird trotzdem als temporär erkannt.
-	echt, verweis := neu(w, "n6", "echt", "tmp", "zip"), filepath.Join(w, "n6", "verweis")
-	if err := os.Symlink(echt, verweis); err == nil {
-		if ordner, fluechtig := waehleOrdner("", verweis, neu(w, "n6", "heim"), filepath.Join(w, "n6", "echt", "tmp")); ordner != filepath.Join(w, "n6", "heim", "Rechnungen") || fluechtig {
-			t.Errorf("App über Verknüpfung im temporären Ordner: %q (flüchtig %v)", ordner, fluechtig)
-		}
+	a, h := prüfApp(t)
+	alter := a.ordner
+	neu := t.TempDir()
+	path := "/zielordner?lang=en"
+	m := alsJSON(t, ruf(h, "GET", path, prüfHost, prüfToken, nil))
+	if m["ok"] != true || m["ordner"] != alter {
+		t.Fatal(m)
 	}
 
-	for _, f := range []struct {
-		pfad, basis string
-		soll        bool
-	}{
-		{filepath.Join(w, "n1", "tmp"), filepath.Join(w, "n1", "tmp"), true},
-		{filepath.Join(w, "n2", "tmp", "Temp1_E-Rechnung.zip"), filepath.Join(w, "n2", "tmp"), true},
-		{filepath.Join(w, "n7", "tmp2", "app"), filepath.Join(w, "n7", "tmp"), false},
-		{filepath.Join(w, "n1"), filepath.Join(w, "n1", "tmp"), false},
-		{filepath.Join(w, "n1", "heim"), filepath.Join(w, "n1", "tmp"), false},
-	} {
-		if ist := unterhalb(f.pfad, f.basis); ist != f.soll {
-			t.Errorf("unterhalb(%q, %q) = %v", f.pfad, f.basis, ist)
+	auswahl := neu
+	aufrufe := 0
+	a.ordnerDialog = func(start string, englisch bool) (string, error) {
+		aufrufe++
+		if !englisch || start != a.ordner {
+			t.Errorf("Dialog startet mit %q, englisch %t", start, englisch)
 		}
+		return auswahl, nil
 	}
-	if ist := datenOrt(filepath.Join(w, "d.json"), filepath.Join(w, "n1")); ist != filepath.Join(w, "d.json") {
-		t.Errorf("datenOrt = %q", ist)
+	if w := ruf(h, "POST", path, prüfHost, "", nil); w.Code != 403 || aufrufe != 0 {
+		t.Fatal("Ordnerwahl ohne Kennwort zugelassen")
+	}
+	if m := alsJSON(t, ruf(h, "POST", path, prüfHost, prüfToken, nil)); m["ok"] != true || m["ordner"] != neu {
+		t.Fatal(m)
+	}
+	if pfad, fluechtig := ausgabeOrdner("", a.datenPfad, alter, true); pfad != neu || fluechtig {
+		t.Fatal("Ordnerwahl nicht dauerhaft gespeichert", pfad)
+	}
+	if pfad, _ := ausgabeOrdner(alter, a.datenPfad, "", false); pfad != alter {
+		t.Fatal("-out hat keinen Vorrang", pfad)
+	}
+	auswahl = ""
+	if m := alsJSON(t, ruf(h, "POST", path, prüfHost, prüfToken, nil)); m["abgebrochen"] != true || m["ordner"] != neu {
+		t.Fatal(m)
+	}
+	speichere := func(ordner string) map[string]any {
+		return alsJSON(t, ruf(h, "POST", "/speichern?n=a.pdf&ziel="+url.QueryEscape(ordner), prüfHost, prüfToken, []byte("x")))
+	}
+	if m := speichere(alter); m["ok"] != false {
+		t.Fatal("Nach Wechsel in anderem Fenster trotz veralteter Kollisionsprüfung gespeichert", m)
+	}
+	if m := speichere(neu); m["ok"] != true {
+		t.Fatal(m)
+	}
+	if _, err := os.Stat(filepath.Join(neu, "a.pdf")); err != nil {
+		t.Fatal(err)
+	}
+	auswahl = filepath.Join(neu, "fehlt")
+	if m := alsJSON(t, ruf(h, "POST", path, prüfHost, prüfToken, nil)); m["ok"] != false || a.ordner != neu {
+		t.Fatal("Ungültige Ordnerwahl überschreibt gültigen Pfad", m)
+	}
+}
+
+func TestStandardOrdner(t *testing.T) {
+	desk := desktopPfad()
+	if desk == "" {
+		t.Skip("kein Benutzerdesktop in dieser Sitzung")
+	}
+	standard, fluechtig := standardOrdner()
+	if standard != filepath.Join(desk, "Rechnungen") || fluechtig {
+		t.Fatal(standard, fluechtig)
+	}
+	if pfad, _ := ausgabeOrdner("", filepath.Join(t.TempDir(), "daten.json"), standard, false); pfad != standard {
+		t.Fatal("Erster Start wählt nicht Desktop/Rechnungen", pfad)
 	}
 }

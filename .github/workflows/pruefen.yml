@@ -60,7 +60,7 @@ jobs:
           GOARCH: amd64
           CGO_ENABLED: "0"
         run: |
-          go build -buildvcs=false -trimpath -ldflags "-s -w -H windowsgui" -o dist/E-Rechnung-Formular.exe ./src
+          go build -tags nethttpomithttp2 -gcflags=all=-l -buildvcs=false -trimpath -ldflags "-s -w -H windowsgui" -o dist/E-Rechnung-Formular.exe ./src
           sha256sum dist/E-Rechnung-Formular.exe
 
   freigabe:
@@ -83,7 +83,7 @@ jobs:
           GOOS: windows
           GOARCH: amd64
           CGO_ENABLED: "0"
-        run: go build -buildvcs=false -trimpath -ldflags "-s -w -H windowsgui" -o dist/E-Rechnung-Formular.exe ./src
+        run: go build -tags nethttpomithttp2 -gcflags=all=-l -buildvcs=false -trimpath -ldflags "-s -w -H windowsgui" -o dist/E-Rechnung-Formular.exe ./src
       - name: Veröffentlichen
         working-directory: dist
         env:

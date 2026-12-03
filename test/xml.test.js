@@ -122,7 +122,7 @@ const FAELLE = {
     zahlungsziel_tage: "14", positionen: [{text: "Honorar", betrag: "1.250,00"}]}),
   sieben: eingabe({absender: {ustsatz: "7", form: "wir", ustid: "DE123456789"}, empfaenger: {land: "AT", plz: "1010", ort: "Wien"},
     zahlungsziel_tage: "0", positionen: [{text: "Bücher", betrag: "0,05"}, {text: "Versand", betrag: "3,33"}, {text: "Beratung", stunden: "0,25", satz: "333,33"}]}),
-  viele: eingabe({nummer: "2026-002", positionen: Array.from({length: 60}, (_, i) => i % 3 ? {text: `Leistung ${i + 1}`, betrag: `${100 + i},${String(i * 7 % 100).padStart(2, "0")}`}
+  viele: eingabe({nummer: "2026-002", positionen: Array.from({length: 8}, (_, i) => i % 3 ? {text: `Leistung ${i + 1}`, betrag: `${100 + i},${String(i * 7 % 100).padStart(2, "0")}`}
     : {text: `Beratung ${i + 1}`, stunden: `${1 + i % 5},25`, satz: "133,3333"})}),
   sonder: eingabe({empfaenger: {name: SONDER, strasse: `Am "Hafen" 5 & 7`, referenz: `PO <4711> & 'A'`}, leistung: `die Planung „Dach & Fach“ <Entwurf 'B'>`,
     positionen: [{text: SONDER, betrag: "100"}]}),
@@ -477,4 +477,29 @@ test("Steuerzeichen: Ein halbes Zeichenpaar oder U+FFFE wird gemeldet oder entfe
     if (a.ok) xmlLies(a.xmlText);                                                  // wirft bei unzulässigen Zeichen
     else assert.ok(a.fehler.length >= 1, name);
   }
+});
+
+test("Formatwahl: Bei beiden XRechnungsvarianten sind Kontakt und Käuferreferenz erforderlich", async () => {
+  for (const format of ["hybrid", "xml"]) {
+    const ohneKontakt = await E.erzeuge(eingabe({format, empfaenger: {email: "", referenz: ""}}), mittel, JETZT);
+    assert.equal(ohneKontakt.ok, false);
+    assert.ok(ohneKontakt.fehler.some(f => f.includes("Käuferreferenz")));
+    assert.ok(ohneKontakt.fehler.some(f => f.includes("Kontaktperson")));
+    assert.ok(ohneKontakt.fehler.some(f => f.includes("E-Mail-Adresse des Empfängers")));
+  }
+});
+
+test("Formatwahl: Die gewählte Ausgabe bestimmt Nutzdatei und Profil unabhängig von den Kontaktdaten", async () => {
+  const beispiel = eingabe({absender: {kontakt: "Buchhaltung"}, empfaenger: {referenz: "KUNDE-314"}});
+  for (const format of ["hybrid", "xml", "zugferd"]) {
+    const a = await E.erzeuge({...beispiel, format}, mittel, JETZT);
+    assert.equal(a.ok, true, a.fehler?.join("\n"));
+    assert.equal(a.nurXML, format === "xml");
+    assert.equal(a.pdf instanceof Uint8Array, format !== "xml");
+    assert.equal(profilKennung(xmlLies(a.xmlText)), format === "zugferd" ? URN_EN : URN_XR);
+    assert.equal(kind(vertrag(xmlLies(a.xmlText)), "ram:BuyerReference").text, "KUNDE-314");
+  }
+  const einfach = await E.erzeuge(eingabe({format: "zugferd", absender: {telefon: "", email: ""}, empfaenger: {email: "", referenz: ""}}), mittel, JETZT);
+  assert.equal(einfach.ok, true);
+  assert.equal(einfach.profil, "en16931");
 });
