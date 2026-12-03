@@ -59,10 +59,11 @@ test("Seite: die Skripte holen nichts aus dem Netz – nur die eigene Windows-Ap
   }
 });
 
-test("Seite: genau die drei base64-Blöcke (zwei Schriften, Farbprofil) sind da und lassen sich lesen", () => {
+test("Seite: die drei base64-Blöcke (zwei Schriften, Farbprofil) sind da, je einmal, und lassen sich lesen", () => {
   const bloecke = [...html.matchAll(/<script type="application\/octet-stream" id="([^"]*)">([\s\S]*?)<\/script>/g)];
-  assert.deepEqual(bloecke.map(m => m[1]).sort(), [...BLOECKE].sort(), "genau diese drei Blöcke");
-  assert.equal(html.split('type="application/octet-stream"').length - 1, 3, "kein vierter Block in anderer Schreibweise");
+  for (const id of BLOECKE) assert.equal(bloecke.filter(m => m[1] === id).length, 1, `Block „${id}“ genau einmal`);
+  // weitere Blöcke wären kein Fehler – aber jeder muss in der Schreibweise dastehen, die Kern und Tests lesen
+  assert.equal(html.split('type="application/octet-stream"').length - 1, bloecke.length, "ein Block in anderer Schreibweise würde nicht gefunden");
   const bytes = {};
   for (const [, id, inhalt] of bloecke) {
     const b64 = inhalt.replace(/\s+/g, "");

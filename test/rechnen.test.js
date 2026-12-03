@@ -2,10 +2,12 @@
 //
 // Gesichert wird, was auf einer Rechnung nicht falsch sein darf: wie Beträge gelesen werden (deutsche und
 // englische Schreibweise, Tausenderpunkt), kaufmännische Rundung, Summen und Umsatzsteuer, Datum und
-// Fälligkeit sowie die Prüfungen von IBAN, E-Mail, Steuernummer, PLZ, Land und Pflichtfeldern.
+// Fälligkeit sowie die Prüfungen von IBAN, BIC, Telefon, E-Mail, Steuernummer, PLZ, Land und Pflichtfeldern;
+// dazu die Hinweise (Empfänger im Ausland, Leistung nach Rechnungsdatum, Leitweg-ID ohne XRECHNUNG).
 //
 // Fehlermeldungen werden nur daran geprüft, DASS sie kommen und welches Feld sie meinen (ein tragendes
-// Wort) – nicht am Wortlaut. Alle Aufrufe bekommen ein festes „heute“; kein Test hängt am Tagesdatum.
+// Wort) – nicht am Wortlaut; Hinweise nur daran, dass einer dazukommt. Alle Aufrufe bekommen ein festes
+// „heute“; kein Test hängt am Tagesdatum.
 "use strict";
 const test = require("node:test"), assert = require("node:assert/strict");
 const {lade, eingabe, JETZT} = require("./kern.js");
@@ -164,7 +166,7 @@ test("Summen: Vorschau und erzeugte Rechnung nennen dieselben Beträge", async (
   const v = E.vorschau(eingabe()), a = await E.erzeuge(eingabe(), mittel, JETZT);
   assert.equal(a.ok, true, JSON.stringify(a.fehler));
   assert.deepEqual([v.netto, v.steuer, v.brutto, v.satz], ["338,40", "64,30", "402,70", "19"]);
-  assert.deepEqual(a.summen, {netto: v.netto, steuer: v.steuer, brutto: v.brutto, satz: v.satz});
+  for (const f of ["netto", "steuer", "brutto", "satz"]) assert.equal(a.summen[f], v[f], f);   // feldweise: weitere Angaben im Ergebnis stören nicht
   assert.deepEqual(v.posNetto, ["300,00", "38,40"]);
 });
 
@@ -243,7 +245,7 @@ test("Zahlungsziel: Unbrauchbares aus „Meine Angaben“ wird gemeldet statt al
 test("Fälligkeit: Die Vorschau nennt Zahlungsziel und Fälligkeitstag", () => {
   const v = E.vorschau(eingabe({zahlungsziel_tage: "14"}));
   assert.equal(v.tage, 14);
-  assert.match(String(v.faellig), /16\..*2026/);
+  assert.match(String(v.faellig), /(?<!\d)16\.\s*(?:Dezember|12\.)\s*2026/, "16.12.2026, in Worten oder Ziffern");
 });
 
 // ---------------------------------------------------------------------------------------------- IBAN
@@ -252,6 +254,8 @@ test("IBAN: Prüfziffer und Länge", () => {
     "GB82 WEST 1234 5698 7654 32", "CH93 0076 2011 6238 5295 7"]) assert.equal(E.ibanGueltig(gut), true, gut);
   for (const schlecht of ["DE89 3704 0044 0532 0130 01", "DE89 3704 0044 0532 0130", "DE89 3704 0044 0532 0130 000", "DE00 0000 0000 0000 0000 00",
     "XX00", "", "Sparkasse", "DE89 3704 0044 0532 013O 00"]) assert.equal(E.ibanGueltig(schlecht), false, schlecht);
+  // eine Stelle zu wenig, die Prüfziffer dazu aber passend gerechnet: nur die Länge verrät den Fehler (deutsche IBAN: 22 Stellen)
+  assert.equal(E.ibanGueltig("DE51 3704 0044 0532 0130 0"), false, "deutsche IBAN mit 21 Stellen");
   meldet({absender: {iban: "DE89 3704 0044 0532 0130 01"}}, /IBAN/);
   meldet({absender: {iban: ""}}, /IBAN/);
 });
@@ -266,6 +270,18 @@ test("IBAN: Kopierreste stören nicht („IBAN: DE89 …“, unsichtbare Zeichen
   assert.equal(E.ibanGueltig("\u202aDE89 3704 0044 0532 0130 00\u202c"), true, "Richtungszeichen aus dem Online-Banking");
   ohneFehler({absender: {iban: "IBAN: DE89\u00a03704\u00a00044\u00a00532\u00a00130\u00a000"}});
   assert.equal(E.ibanSchoen("IBAN: DE89 3704 0044 0532 0130 00"), "DE89 3704 0044 0532 0130 00");
+});
+
+test("BIC: 8 oder 11 Zeichen; Kleinschreibung und Leerzeichen stören nicht, anderes wird gemeldet", () => {
+  for (const bic of ["COBADEFFXXX", "COBADEFF", "cobadeffxxx", "COBA DE FF", ""]) ohneFehler({absender: {bic}}, bic);
+  for (const bic of ["COBA", "COBADEFF1", "COBADEFFXXXX", "1234567890X", "Sparkasse"]) meldet({absender: {bic}}, /BIC/, bic);
+});
+
+// ---------------------------------------------------------------------------------------------- Telefon
+test("Telefon: übliche Schreibweisen werden angenommen, ein Platzhalter ohne Ziffern wird gemeldet", () => {
+  for (const telefon of ["030 1234567", "+49 30 1234567", "030/12345-67", "(0 30) 12 34 56"]) ohneFehler({absender: {telefon}}, telefon);
+  // sonst stünde „x“ als Telefonnummer des Ansprechpartners in einer XRECHNUNG
+  for (const telefon of ["x", "--", "k. A.", "1"]) meldet({absender: {telefon}}, /Telefon/, telefon);
 });
 
 // ---------------------------------------------------------------------------------------------- E-Mail
@@ -298,14 +314,14 @@ test("Steuernummer: „x“, zu wenige oder zu viele Ziffern und eine USt-IdNr. 
 });
 
 test("Steuernummer oder USt-IdNr.: eine von beiden muss da sein", () => {
-  meldet({absender: {steuernummer: "", ustid: ""}}, /Steuernummer|Umsatzsteuer-Identifikationsnummer/);
+  meldet({absender: {steuernummer: "", ustid: ""}}, /Steuernummer|Umsatzsteuer-Identifikationsnummer|USt-?Id/i);
   ohneFehler({absender: {steuernummer: "", ustid: "DE123456789"}});
   ohneFehler({absender: {steuernummer: "12/345/67890", ustid: "DE123456789"}});
 });
 
 test("USt-IdNr.: Form wird geprüft, Leerzeichen und Kleinschreibung stören nicht", () => {
-  for (const ustid of ["DE123456789", "de 123 456 789", "ATU12345678", "NL123456789B01"]) ohneFehler({absender: {ustid}}, ustid);
-  for (const ustid of ["DE12345", "DE1234567890", "123456789", "XX123456789"]) meldet({absender: {ustid}}, /Umsatzsteuer-Identifikationsnummer/, ustid);
+  for (const ustid of ["DE123456789", "de 123 456 789", "ATU12345678", "NL123456789B01", "EL123456789"]) ohneFehler({absender: {ustid}}, ustid);   // EL: Griechenland
+  for (const ustid of ["DE12345", "DE1234567890", "123456789", "XX123456789"]) meldet({absender: {ustid}}, /Umsatzsteuer-Identifikationsnummer|USt-?Id/i, ustid);
 });
 
 // ---------------------------------------------------------------------------------------------- PLZ, Land
@@ -327,8 +343,8 @@ test("PLZ: In Deutschland fünf Ziffern – „1234“ fällt auf, beim Empfäng
 test("Land: Kürzel nach ISO 3166 oder ein Ländername aus der Liste; leer heißt Deutschland, Kleinschreibung stört nicht", () => {
   for (const land of ["DE", "de", "", "Deutschland", "AT", "ch", "GB", "US"]) ohneFehler({empfaenger: {land, plz: /^(de|deutschland)?$/i.test(land) ? "10115" : "1010"}}, land);
   for (const land of ["XX", "Deutsches Reich", "D", "UK", "A"]) {
-    meldet({empfaenger: {land}}, /Land|Länderkürzel/, land);
-    meldet({absender: {land}}, /Länderkürzel/, land);
+    meldet({empfaenger: {land}}, /Land|Länder/, land);
+    meldet({absender: {land}}, /Land|Länder/, land);
   }
   assert.equal(auf({empfaenger: {land: "at", plz: "1010"}}).r.E.land, "AT");
   // ausgeschriebene Ländernamen werden zum Kürzel
@@ -365,6 +381,36 @@ test("Pflichtfelder: Mit einem einzigen Fehler entsteht keine Rechnung", async (
   assert.equal(a.ok, false);
   assert.equal(a.fehler.length, 1);
   assert.equal(a.pdf, undefined);
+});
+
+// ---------------------------------------------------------------------------------------------- Hinweise
+// Hinweise verhindern die Rechnung nicht, sie bitten um Prüfung. Gesichert wird nur, DASS in diesen Fällen einer
+// dazukommt – am Vergleich mit derselben Rechnung ohne den Anlass, nicht am Wortlaut und nicht an einer festen Zahl.
+const hinweise = mehr => { const {fehler: f, hinweise: h} = auf(mehr); assert.deepEqual(f, [], JSON.stringify(mehr)); return h.length; };
+
+test("Hinweis: sitzt der Empfänger im Ausland, kommt ein Hinweis dazu (das Formular weist immer deutsche Umsatzsteuer aus)", () => {
+  const inland = hinweise({});
+  for (const [land, plz] of [["AT", "1010"], ["CH", "8000"], ["US", "10001"]]) assert.ok(hinweise({empfaenger: {land, plz}}) > inland, land);
+  assert.equal(hinweise({empfaenger: {land: "de"}}), inland, "„de“ klein geschrieben ist kein Ausland");
+  assert.equal(hinweise({empfaenger: {land: ""}}), inland, "ohne Angabe gilt Deutschland");
+});
+
+test("Hinweis: liegt das Leistungsdatum nach dem Rechnungsdatum, kommt ein Hinweis dazu (Vorausrechnung)", () => {
+  const amTag = hinweise({leistung_von: "2026-12-02"});
+  assert.ok(hinweise({leistung_von: "2026-12-03"}) > amTag, "Leistung am Tag nach der Rechnung");
+  assert.ok(hinweise({leistung_von: "2027-01-01", leistung_bis: "2027-01-31"}) > amTag, "Zeitraum, der erst später beginnt");
+  assert.equal(hinweise({leistung_von: "2026-11-01", leistung_bis: "2026-11-30"}), amTag, "abgeschlossener Zeitraum: kein Hinweis");
+  assert.equal(hinweise({leistung_von: "2026-12-01", leistung_bis: "2026-12-31"}), amTag, "laufender Monat: kein Hinweis");
+});
+
+test("Hinweis: Leitweg-ID einer Behörde, aber für XRECHNUNG fehlen Angaben – ein Hinweis kommt dazu; gewöhnliche Bestellnummern lösen ihn nicht aus", () => {
+  const unvollstaendig = referenz => hinweise({empfaenger: {referenz, email: ""}});
+  const gewoehnlich = unvollstaendig("PO 4711");
+  for (const leitweg of ["04011000-1234512345-06", "991-33333TEST-33"]) assert.ok(unvollstaendig(leitweg) > gewoehnlich, leitweg);
+  // die Prüfziffer der Leitweg-ID hält Bestellnummern gleicher Form heraus
+  for (const referenz of ["2026-001-12", "04011000-1234512345-07", "04011000-12345-06", ""]) assert.equal(unvollstaendig(referenz), gewoehnlich, JSON.stringify(referenz));
+  // sind alle Angaben da, gibt es nichts zu ergänzen
+  assert.equal(hinweise({empfaenger: {referenz: "04011000-1234512345-06"}}), hinweise({}));
 });
 
 // ---------------------------------------------------------------------------------------------- null-Eingaben

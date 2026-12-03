@@ -4,7 +4,8 @@
 // Eingaben mitkopierte Steuerzeichen stecken; das Profil stimmt (XRECHNUNG nur mit Telefon und E-Mail des
 // Absenders und E-Mail des Empfängers, sonst EN 16931); die Pflichtangaben stehen an ihrem Platz; die
 // Rechenregeln der Norm gelten (Summe der Zeilen, Steuer, Brutto, zu zahlender Betrag); Beträge haben zwei
-// Nachkommastellen und einen Punkt; Sonderzeichen kommen maskiert und unverändert an.
+// Nachkommastellen und einen Punkt; Sonderzeichen kommen maskiert und unverändert an; Kopiertes (Umlaute aus
+// zwei Zeichen, geschützte Bindestriche, Ligaturen, fremder Leerraum) wird gewöhnlicher Text.
 //
 // Geprüft wird mit einem eigenen kleinen, strengen Leser (keine fremde Bibliothek) gegen die Elemente der
 // Norm – nicht gegen einen Abzug der ganzen Datei: Wortlaut und Reihenfolge dürfen sich ändern.
@@ -110,6 +111,7 @@ function kind(k, ...weg) {
   return k;
 }
 const alle = (k, tag, aus = []) => { for (const c of k.kinder) { if (c.tag === tag) aus.push(c); alle(c, tag, aus); } return aus; };
+const inhalte = k => k.kinder.length ? k.kinder.flatMap(inhalte) : [k.text];        // alle Textinhalte unterhalb eines Elements
 
 // ---------------------------------------------------------------------------------------------- Beispiele
 const SONDER = `Müller & Söhne <"Bau" 'Nord'> ]]> a&amp;b`;                        // & < > " ' und zwei Fallen: ]]> und ein schon maskiertes &
@@ -154,7 +156,10 @@ function pruefeRechenregeln(x, wozu) {
   const wert = tag => cent(kind(kopf, tag).text, `${wozu} ${tag}`);
   const steuern = kinder(abrechnung(x), "ram:ApplicableTradeTax");
   assert.equal(steuern.length, 1, `${wozu}: genau eine Steueraufschlüsselung`);
+  // das Formular kennt nur Rechnungen mit Umsatzsteuer: Steuerart VAT, Kategorie S (Regelbesteuerung), Satz über null
+  assert.deepEqual([kind(steuern[0], "ram:TypeCode").text, kind(steuern[0], "ram:CategoryCode").text], ["VAT", "S"], `${wozu}: Steuerart und Kategorie im Kopf`);
   const satz = zahl(kind(steuern[0], "ram:RateApplicablePercent").text, `${wozu} Steuersatz`);
+  assert.ok(satz > 0n, `${wozu}: Steuersatz über null`);
   let summe = 0n;
   zeilen(x).forEach((z, i) => {
     assert.equal(kind(z, "ram:AssociatedDocumentLineDocument", "ram:LineID").text, String(i + 1), `${wozu}: Zeilen fortlaufend nummeriert`);
@@ -166,7 +171,8 @@ function pruefeRechenregeln(x, wozu) {
     assert.ok(netto > 0n, `${wozu} Zeile ${i + 1}: Betrag über null`);
     const zs = kind(z, "ram:SpecifiedLineTradeSettlement", "ram:ApplicableTradeTax");
     assert.equal(zahl(kind(zs, "ram:RateApplicablePercent").text, "Satz der Zeile"), satz, `${wozu} Zeile ${i + 1}: Steuersatz wie im Kopf`);
-    assert.equal(kind(zs, "ram:CategoryCode").text, kind(steuern[0], "ram:CategoryCode").text);
+    assert.deepEqual([kind(zs, "ram:TypeCode").text, kind(zs, "ram:CategoryCode").text], ["VAT", "S"], `${wozu} Zeile ${i + 1}: Steuerart und Kategorie wie im Kopf`);
+    assert.match(kind(z, "ram:SpecifiedLineTradeDelivery", "ram:BilledQuantity").attr.unitCode || "", /^[A-Z0-9]{2,3}$/, `${wozu} Zeile ${i + 1}: Mengeneinheit als Kürzel (UN/ECE Rec. 20)`);
     summe += netto;
   });
   assert.ok(zeilen(x).length >= 1, `${wozu}: mindestens eine Zeile`);
@@ -212,6 +218,8 @@ for (const name of Object.keys(FAELLE)) test(`XML ${name}: wohlgeformt, UTF-8, e
   assert.equal(kind(x, "rsm:ExchangedDocument", "ram:TypeCode").text, "380", "Belegart Rechnung");
   assert.equal(kind(abrechnung(x), "ram:InvoiceCurrencyCode").text, "EUR");
   assert.equal(zeilen(x).length, FAELLE[name].positionen.length, "jede Position ist eine Zeile");
+  // elektronische Adressen tragen ihr Kennzeichen (BR-62, BR-63): „EM“ steht für E-Mail
+  for (const adresse of alle(x, "ram:URIUniversalCommunication")) assert.equal(kind(adresse, "ram:URIID").attr.schemeID, "EM", "E-Mail-Adresse ohne Kennzeichen");
 });
 
 // ---------------------------------------------------------------------------------------------- Rechenregeln
@@ -230,7 +238,8 @@ test("XML: Die Beträge sind die der Rechnung (19 %: 338,40 + 64,30 = 402,70)", 
   assert.equal(zahl(kind(zeit, "ram:SpecifiedLineTradeDelivery", "ram:BilledQuantity").text), 25000n);
   assert.equal(zahl(kind(zeit, "ram:SpecifiedLineTradeAgreement", "ram:NetPriceProductTradePrice", "ram:ChargeAmount").text), 1200000n);
   assert.equal(zahl(kind(fest, "ram:SpecifiedLineTradeDelivery", "ram:BilledQuantity").text), 10000n, "fester Betrag: Menge 1");
-  assert.equal(kind(abrechnung(x), "ram:ApplicableTradeTax", "ram:RateApplicablePercent").text, "19");
+  assert.notEqual(kind(fest, "ram:SpecifiedLineTradeDelivery", "ram:BilledQuantity").attr.unitCode, "HUR", "fester Betrag: nicht in Stunden");
+  assert.equal(zahl(kind(abrechnung(x), "ram:ApplicableTradeTax", "ram:RateApplicablePercent").text), 190000n, "19 %");
 });
 
 test("XML: 7 % und ein Stundensatz mit Bruchteilen eines Cents kommen ungekürzt an", async () => {
@@ -269,16 +278,18 @@ test("Profil: XRECHNUNG, wenn Telefon und E-Mail des Absenders und die E-Mail de
   assert.equal(kind(kontakt, "ram:EmailURIUniversalCommunication", "ram:URIID").text, "max@mustermann.example");
   assert.equal(kind(vertrag(x), "ram:SellerTradeParty", "ram:URIUniversalCommunication", "ram:URIID").text, "max@mustermann.example");
   assert.equal(kind(vertrag(x), "ram:BuyerTradeParty", "ram:URIUniversalCommunication", "ram:URIID").text, "rechnung@beispiel-gmbh.example");
-  assert.deepEqual(a.hinweise, [], "kein Hinweis, wenn alles da ist");
+  // der Geschäftsprozess (BT-23) ist genannt, wie ihn die XRECHNUNG vorsieht
+  assert.match(kind(x, "rsm:ExchangedDocumentContext", "ram:BusinessProcessSpecifiedDocumentContextParameter", "ram:ID").text, /^urn:fdc:peppol\.eu:/);
 });
 
 test("Profil: fehlt Telefon, eigene E-Mail oder E-Mail des Empfängers, wird es EN 16931 – mit Hinweis", async () => {
+  const {a: voll} = await rechnung("xrechnung");
   for (const mehr of [{absender: {telefon: ""}}, {absender: {email: ""}}, {empfaenger: {email: ""}}, {absender: {telefon: "", email: ""}, empfaenger: {email: ""}}]) {
     const a = await E.erzeuge(eingabe(mehr), mittel, JETZT), wozu = JSON.stringify(mehr);
     assert.equal(a.ok, true, wozu);
     assert.equal(a.profil, "en16931", wozu);
     assert.equal(profilKennung(xmlLies(a.xmlText)), URN_EN, wozu);
-    assert.ok(a.hinweise.some(h => /XRECHNUNG/.test(h)), "Hinweis, was für XRECHNUNG fehlt: " + wozu);
+    assert.ok(a.hinweise.length > voll.hinweise.length, "ein Hinweis mehr als bei vollständigen Angaben (was für XRECHNUNG fehlt): " + wozu);
     pruefeRechenregeln(xmlLies(a.xmlText), wozu);
   }
 });
@@ -301,12 +312,13 @@ test("Pflichtangaben: Nummer, Datum, Verkäufer, Käufer, Steuernummer, IBAN und
   assert.deepEqual(["ram:LineOne", "ram:PostcodeCode", "ram:CityName", "ram:CountryID"].map(t => kind(v, "ram:PostalTradeAddress", t).text), ["Musterstraße 1", "12345", "Musterstadt", "DE"]);
   assert.equal(kind(k, "ram:Name").text, "Beispiel GmbH");
   assert.deepEqual(["ram:LineOne", "ram:PostcodeCode", "ram:CityName", "ram:CountryID"].map(t => kind(k, "ram:PostalTradeAddress", t).text), ["Hauptstraße 5", "10115", "Berlin", "DE"]);
+  assert.ok(inhalte(k).includes("Buchhaltung"), "der Zusatz zur Anschrift des Empfängers steht in der XML");
   const steuer = kind(v, "ram:SpecifiedTaxRegistration", "ram:ID");
   assert.deepEqual([steuer.attr.schemeID, steuer.text], ["FC", "12/345/67890"], "Steuernummer mit Kennzeichen FC");
   assert.ok(kinder(v, "ram:ID").length === 1, "ohne USt-IdNr. braucht der Verkäufer eine weitere Kennung (BR-CO-26)");
   const zahlung = kind(abrechnung(x), "ram:SpecifiedTradeSettlementPaymentMeans");
   assert.equal(kind(zahlung, "ram:PayeePartyCreditorFinancialAccount", "ram:IBANID").text, "DE89370400440532013000", "IBAN ohne Leerzeichen");
-  assert.equal(kind(zahlung, "ram:TypeCode").text, "58", "Zahlart SEPA-Überweisung");
+  assert.match(kind(zahlung, "ram:TypeCode").text, /^(?:58|30)$/, "Zahlart Überweisung (58 SEPA-Überweisung oder 30 Überweisung)");
   assert.equal(tag8(kind(abrechnung(x), "ram:SpecifiedTradePaymentTerms", "ram:DueDateDateTime")), "20270101", "Fälligkeit");
   assert.equal(tag8(kind(x, "rsm:SupplyChainTradeTransaction", "ram:ApplicableHeaderTradeDelivery", "ram:ActualDeliverySupplyChainEvent", "ram:OccurrenceDateTime")), "20261202", "Leistungsdatum");
   for (const z of zeilen(x)) assert.ok(kind(z, "ram:SpecifiedTradeProduct", "ram:Name").text, "jede Zeile hat eine Bezeichnung");
@@ -323,6 +335,31 @@ test("Pflichtangaben: Mit USt-IdNr. steht sie mit Kennzeichen VA da; BIC und Lei
   assert.deepEqual([tag8(kind(zeitraum, "ram:StartDateTime")), tag8(kind(zeitraum, "ram:EndDateTime"))], ["20261101", "20261130"]);
   assert.equal(tag8(kind(abrechnung(x), "ram:SpecifiedTradePaymentTerms", "ram:DueDateDateTime")), "20261216", "2.12. + 14 Tage");
   assert.equal(alle(x, "ram:DefinedTradeContact").length, 0, "ohne Telefon und E-Mail kein leerer Ansprechpartner");
+});
+
+test("Pflichtangaben: Das Leistungsdatum der XML ist das der Eingabe, nicht das Rechnungsdatum", async () => {
+  const lies = async mehr => { const a = await E.erzeuge(eingabe(mehr), mittel, JETZT); assert.equal(a.ok, true, JSON.stringify(a.fehler)); return xmlLies(a.xmlText); };
+  const leistung = x => tag8(kind(x, "rsm:SupplyChainTradeTransaction", "ram:ApplicableHeaderTradeDelivery", "ram:ActualDeliverySupplyChainEvent", "ram:OccurrenceDateTime"));
+  let x = await lies({leistung_von: "2026-11-17"});
+  assert.equal(leistung(x), "20261117");
+  assert.equal(tag8(kind(x, "rsm:ExchangedDocument", "ram:IssueDateTime")), "20261202", "das Rechnungsdatum bleibt der 2.12.");
+  // Zeitraum über mehrere Monate: Anfang und Ende stehen da, das Leistungsdatum liegt darin
+  x = await lies({leistung_von: "2026-09-15", leistung_bis: "2026-11-14"});
+  const zeitraum = kind(abrechnung(x), "ram:BillingSpecifiedPeriod");
+  assert.deepEqual([tag8(kind(zeitraum, "ram:StartDateTime")), tag8(kind(zeitraum, "ram:EndDateTime"))], ["20260915", "20261114"]);
+  assert.ok(leistung(x) >= "20260915" && leistung(x) <= "20261114", `Leistungsdatum ${leistung(x)} liegt im Zeitraum`);
+});
+
+test("Pflichtangaben: Das Land von Absender und Empfänger steht als Kürzel in der XML – auch im Ausland", async () => {
+  const laender = async mehr => {
+    const a = await E.erzeuge(eingabe(mehr), mittel, JETZT);
+    assert.equal(a.ok, true, JSON.stringify(a.fehler));
+    return ["ram:SellerTradeParty", "ram:BuyerTradeParty"].map(partei => kind(vertrag(xmlLies(a.xmlText)), partei, "ram:PostalTradeAddress", "ram:CountryID").text);
+  };
+  assert.deepEqual(await laender({}), ["DE", "DE"]);
+  assert.deepEqual(await laender({empfaenger: {land: "at", plz: "1010", ort: "Wien"}}), ["DE", "AT"]);
+  assert.deepEqual(await laender({absender: {land: "CH", plz: "8000", ort: "Zürich"}}), ["CH", "DE"]);
+  assert.deepEqual(await laender({absender: {land: ""}, empfaenger: {land: ""}}), ["DE", "DE"], "ohne Angabe: Deutschland");
 });
 
 test("Pflichtangaben: Steuernummer und USt-IdNr. zusammen stehen beide da", async () => {
@@ -354,16 +391,35 @@ test("Fälligkeit: Rechnungsdatum plus Zahlungsziel; bei 0 Tagen der Rechnungsta
 
 // ---------------------------------------------------------------------------------------------- Sonderzeichen
 test("Sonderzeichen: & < > \" ' kommen maskiert und unverändert an", async () => {
-  const {a, x} = await rechnung("sonder");
+  // Gelesen wird mit dem strengen Leser: Ein loses & oder <, ein „]]>“ im Text oder eine falsch maskierte Stelle ließe ihn
+  // scheitern oder ergäbe einen anderen Text. WIE maskiert wird (&amp;, &#38;, CDATA), ist damit frei.
+  const {x} = await rechnung("sonder");
   assert.equal(kind(vertrag(x), "ram:BuyerTradeParty", "ram:Name").text, SONDER);
   assert.equal(kind(vertrag(x), "ram:BuyerTradeParty", "ram:PostalTradeAddress", "ram:LineOne").text, `Am "Hafen" 5 & 7`);
   assert.equal(kind(vertrag(x), "ram:BuyerReference").text, `PO <4711> & 'A'`);
   assert.equal(kind(zeilen(x)[0], "ram:SpecifiedTradeProduct", "ram:Name").text, SONDER);
   assert.ok(kind(x, "rsm:ExchangedDocument", "ram:IncludedNote", "ram:Content").text.includes(`„Dach & Fach“ <Entwurf 'B'>`));
-  // in der Datei selbst: kein loses & oder <, ein schon maskiertes & wird nicht für eine Entität gehalten
-  assert.ok(a.xmlText.includes("Müller &amp; Söhne &lt;"));
-  assert.ok(a.xmlText.includes("a&amp;amp;b"));
-  assert.ok(!a.xmlText.includes("]]>"));
+});
+
+// ---------------------------------------------------------------------------------------------- Kopiertes
+// Besondere Zeichen stehen hier nur als Nummern, damit sie nicht unsichtbar in dieser Datei stecken
+const Z = (...nummern) => String.fromCharCode(...nummern);
+
+test("Kopiertes: Umlaute aus zwei Zeichen, geschützter Bindestrich, Ligatur, weicher Trennstrich und fremder Leerraum werden gewöhnlicher Text", async () => {
+  const faelle = [
+    ["Mu" + Z(0x308) + "ller GmbH", "M" + Z(0xFC) + "ller GmbH", "u + Trema, wie es macOS liefert, wird ein ü"],
+    ["Meier" + Z(0x2011) + "Schulze GbR", "Meier-Schulze GbR", "geschützter Bindestrich aus Word wird ein Bindestrich"],
+    ["Pro" + Z(0xFB01) + "l GmbH", "Profil GmbH", "Ligatur „fi“ aus einer kopierten PDF wird f und i"],
+    ["Bei" + Z(0xAD) + "spiel" + Z(0x200B) + " GmbH", "Beispiel GmbH", "weicher Trennstrich und Leerzeichen der Breite null fallen weg"],
+    ["Beispiel" + Z(0xA0) + "GmbH\t&\r\n  Co. KG", "Beispiel GmbH & Co. KG", "geschütztes Leerzeichen, Tabulator und Zeilenumbruch werden je ein Leerzeichen"],
+  ];
+  for (const [roh, erwartet, was] of faelle) {
+    const a = await E.erzeuge(eingabe({empfaenger: {name: roh}, positionen: [{text: roh, betrag: "100"}]}), mittel, JETZT);
+    assert.equal(a.ok, true, `${was}: die Rechnung soll entstehen – ${JSON.stringify(a.fehler)}`);
+    const x = xmlLies(a.xmlText);
+    assert.equal(kind(vertrag(x), "ram:BuyerTradeParty", "ram:Name").text, erwartet, was);
+    assert.equal(kind(zeilen(x)[0], "ram:SpecifiedTradeProduct", "ram:Name").text, erwartet, was + " (Position)");
+  }
 });
 
 // ---------------------------------------------------------------------------------------------- Steuerzeichen

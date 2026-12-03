@@ -4,15 +4,18 @@
 // Gesichert wird der Aufbau, an dem Lesbarkeit und Anerkennung hängen: Kopf und Ende der Datei, eine
 // Querverweistabelle, die auf echte Objekte zeigt, genau ein Anhang mit dem vorgeschriebenen Namen und
 // bytegleich der XML, die Metadaten (PDF/A-3 B, Profil, Dateiname), das Ausgabefarbprofil, eingebettete
-// Schriften. Dazu der Satz: Seitenzahl, Seitenzeile mehrseitiger Rechnungen, und dass auch sehr lange Texte
-// und Wörter ohne Leerzeichen auf dem Blatt bleiben, ohne dass der Satz hängt.
+// Schriften (mit Umriss für jedes gesetzte Zeichen). Dazu der Satz: Seitenzahl, Seitenzeile mehrseitiger
+// Rechnungen, und dass auch sehr lange Texte und Wörter ohne Leerzeichen auf dem Blatt bleiben, ohne dass der
+// Satz hängt. Dazu der Inhalt des Briefs: die Tage (Rechnung, Leistung, Fälligkeit), die Beträge und die
+// Kennungen, die eine Rechnung nennen muss. Und: In jeder Zeitzone entsteht dieselbe Rechnung.
 //
-// Gelesen wird die PDF mit einem eigenen kleinen Leser (nur node:zlib). Geprüft werden Aufbau und Lage des
-// Textes, kein Abzug der ganzen Datei – Wortlaut und Feinheiten des Satzes dürfen sich ändern.
+// Gelesen wird die PDF mit einem eigenen kleinen Leser (nur node:zlib). Geprüft werden Aufbau, Lage und
+// Inhalt des Textes, kein Abzug der ganzen Datei – Wortlaut und Feinheiten des Satzes dürfen sich ändern.
 "use strict";
 const test = require("node:test"), assert = require("node:assert/strict");
 const zlib = require("node:zlib");
 const {Worker} = require("node:worker_threads");
+const {spawn} = require("node:child_process");
 const {lade, eingabe, JETZT} = require("./kern.js");
 const {E, mittel} = lade();
 
@@ -62,6 +65,7 @@ const anhangName = profil => profil === "xrechnung" ? "xrechnung.xml" : "factur-
 
 // Text jeder Seite mit seiner Lage: je Seite eine Liste {x, y, w, gr, text}. Liest die Zeichen über /ToUnicode
 // und die Breiten über /W der eingebetteten Schrift – also das, was ein PDF-Betrachter auch benutzt.
+// Dazu unter .schriften je Schrift: die im Text benutzten Glyphen (gids) und die eingebettete Schriftdatei (datei).
 function seitenTexte(p) {
   const schriften = new Map();
   const schrift = nr => {
@@ -71,11 +75,12 @@ function seitenTexte(p) {
       zeichen.set(parseInt(m[1], 16), String.fromCharCode(...m[2].match(/.{4}/g).map(h => parseInt(h, 16))));
     const cid = p.objekte.get(+/\/DescendantFonts\s*\[\s*(\d+) 0 R/.exec(f.dict)[1]);
     for (const m of /\/W\s*\[([\s\S]*?)\]\s*\//.exec(cid.dict)[1].matchAll(/(\d+)\s*\[\s*(\d+)\s*\]/g)) breiten.set(+m[1], +m[2]);
-    const fertig = {zeichen, breiten, standard: +(/\/DW (\d+)/.exec(cid.dict) || [0, 1000])[1]};
+    const fertig = {zeichen, breiten, standard: +(/\/DW (\d+)/.exec(cid.dict) || [0, 1000])[1], gids: new Set(),
+      datei: verweis(p, verweis(p, cid.dict, "FontDescriptor").dict, "FontFile2").daten};
     schriften.set(nr, fertig);
     return fertig;
   };
-  return seitenObjekte(p).map(seite => {
+  const seiten = seitenObjekte(p).map(seite => {
     const mittelDerSeite = (verweis(p, seite.dict, "Resources") || seite).dict;
     const namen = Object.fromEntries([.../\/Font\s*<<([^>]*)>>/.exec(mittelDerSeite)[1].matchAll(/\/(\w+)\s+(\d+) 0 R/g)].map(m => [m[1], schrift(+m[2])]));
     const inhalt = verweis(p, seite.dict, "Contents").daten.toString("latin1"), zeilen = [], stapel = [];
@@ -84,7 +89,7 @@ function seitenTexte(p) {
       let text = "", w = 0;
       for (const t of teile) {
         if (typeof t === "number") { w -= t * gr / 1000; continue; }
-        for (const h of t.match(/.{4}/g) || []) { const g = parseInt(h, 16); text += f.zeichen.get(g) ?? "\ufffd"; w += (f.breiten.get(g) ?? f.standard) * gr / 1000; }
+        for (const h of t.match(/.{4}/g) || []) { const g = parseInt(h, 16); f.gids.add(g); text += f.zeichen.get(g) ?? "\ufffd"; w += (f.breiten.get(g) ?? f.standard) * gr / 1000; }
       }
       zeilen.push({x, y, w, gr, text});
     };
@@ -106,6 +111,8 @@ function seitenTexte(p) {
     }
     return zeilen;
   });
+  seiten.schriften = [...schriften.values()];
+  return seiten;
 }
 const ganzerText = seiten => seiten.map(z => z.map(t => t.text).join("\n")).join("\n");
 const anzahlZeichen = (seiten, zeichen) => ganzerText(seiten).split(zeichen).length - 1;
@@ -163,10 +170,10 @@ function erzeugeMitZeitgrenze(e, ms) {
 }
 
 // ---------------------------------------------------------------------------------------------- Aufbau der Datei
-for (const name of Object.keys(FAELLE)) test(`PDF ${name}: beginnt mit %PDF-1.7, endet mit %%EOF, die Querverweistabelle zeigt auf echte Objekte`, async () => {
+for (const name of Object.keys(FAELLE)) test(`PDF ${name}: beginnt mit %PDF-1.x, endet mit %%EOF, die Querverweistabelle zeigt auf echte Objekte`, async () => {
   const {a, p} = await rechnung(name);
   const kopf = Buffer.from(a.pdf.buffer, a.pdf.byteOffset, 16);
-  assert.equal(kopf.subarray(0, 8).toString("latin1"), "%PDF-1.7");
+  assert.match(kopf.subarray(0, 9).toString("latin1"), /^%PDF-1\.[4-7]\n$/, "Dateikopf mit einer Fassung, die PDF/A-3 erlaubt");
   assert.ok(kopf[9] === 0x25 && kopf.subarray(10, 14).every(byte => byte > 127), "zweite Zeile: Kommentar mit vier Bytes über 127 (Kennzeichen einer Binärdatei)");
   assert.match(p.s.slice(-8), /%%EOF\r?\n?$/);
   // pdfLies hat jeden Eintrag der Tabelle gegen sein Objekt geprüft; dazu: Größe, Wurzel, Kennung, nichts Unerlaubtes
@@ -205,6 +212,7 @@ for (const name of Object.keys(FAELLE)) test(`PDF ${name}: genau ein Anhang mit 
   assert.deepEqual(Buffer.from(eingebettet[0].daten), Buffer.from(a.xml), "der entpackte Anhang ist bytegleich die XML");
   const groesse = /\/Size (\d+)/.exec(eingebettet[0].dict);
   if (groesse) assert.equal(+groesse[1], a.xml.length, "/Size nennt die Länge der XML");
+  assert.match(eingebettet[0].dict, /\/Params\s*<<[^>]*\/ModDate\s*\(D:\d{14}/, "Änderungsdatum des Anhangs (/Params /ModDate), wie es Factur-X für die eingebettete XML verlangt");
   // der Namensbaum des Dokuments führt den Anhang unter demselben Namen
   const namen = /\/EmbeddedFiles\s*<<\s*\/Names\s*\[([^\]]*)\]/.exec(katalog(p).dict);
   assert.ok(namen, "Namensbaum /EmbeddedFiles im Katalog");
@@ -240,7 +248,8 @@ test("PDF: Sonderzeichen in Nummer und Namen verderben die Metadaten nicht", asy
   assert.equal(a.ok, true, JSON.stringify(a.fehler));
   const p = pdfLies(a.pdf), xmp = verweis(p, katalog(p).dict, "Metadata").daten.toString("utf8");
   assert.doesNotMatch(xmp, /&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);)/, "kein loses & in den Metadaten");
-  assert.ok(xmp.includes("R&amp;D &lt;7"), "die Nummer steht maskiert im Titel");
+  const klar = xmp.replace(/&(?:#(\d+)|#x([0-9a-fA-F]+)|(\w+));/g, (_, d, h, n) => d ? String.fromCodePoint(+d) : h ? String.fromCodePoint(parseInt(h, 16)) : {amp: "&", lt: "<", gt: ">", quot: '"', apos: "'"}[n]);
+  assert.ok(klar.includes("R&D <7>"), "die Nummer steht – maskiert – im Titel");
   assert.doesNotMatch(xmp, /<7>/);
 });
 
@@ -267,15 +276,69 @@ for (const name of ["kurz", "lang"]) test(`PDF ${name}: Schriften eingebettet, m
     assert.ok(verweis(p, f.dict, "ToUnicode")?.daten, "Zuordnung der Zeichen (/ToUnicode), damit sich Text markieren und suchen lässt");
     const cid = p.objekte.get(+/\/DescendantFonts\s*\[\s*(\d+) 0 R/.exec(f.dict)[1]);
     assert.match(cid.dict, /\/Subtype\s*\/CIDFontType2/);
+    assert.match(f.dict, /\/Encoding\s*\/Identity-H/, "der Text steht als Glyphennummern da (Identity-H)");
+    assert.match(cid.dict, /\/CIDToGIDMap\s*(?:\/Identity|\d+ 0 R)/, "/CIDToGIDMap – in PDF/A für eingebettete TrueType-Schriften Pflicht");
     const datei = verweis(p, verweis(p, cid.dict, "FontDescriptor").dict, "FontFile2");
     assert.ok(datei && datei.daten.length > 1000, "Schriftdatei eingebettet");
     assert.equal(datei.daten.readUInt32BE(0), 0x00010000, "TrueType");
+    assert.equal(+(/\/Length1 (\d+)/.exec(datei.dict) || [])[1], datei.daten.length, "/Length1 nennt die Länge der entpackten Schriftdatei");
     const namen = [f, cid, verweis(p, cid.dict, "FontDescriptor")].map(o => /\/(?:BaseFont|FontName)\s*\/(\S+)/.exec(o.dict)[1]);
     assert.ok(namen.every(n => n === namen[0]), "derselbe Schriftname in allen drei Einträgen");
     assert.match(namen[0], /^[A-Z]{6}\+/, "Teilschrift mit sechs Buchstaben vor dem Namen");
   }
   // jede Seite benutzt nur Schriften, die sie vereinbart (seitenTexte prüft das beim Lesen)
   assert.ok(seitenTexte(p).every(z => z.length > 0));
+});
+
+// Umrisse in einer TrueType-Datei: die Bytes des Umrisses je Glyphe, die Bestandteile zusammengesetzter Glyphen, die Breite
+function umrisse(ttf) {
+  const tab = {};
+  for (let i = 0, n = ttf.readUInt16BE(4); i < n; i++) { const o = 12 + 16 * i; tab[ttf.toString("latin1", o, o + 4)] = [ttf.readUInt32BE(o + 8), ttf.readUInt32BE(o + 12)]; }
+  for (const t of ["head", "hhea", "hmtx", "maxp", "loca", "glyf"]) assert.ok(tab[t] && tab[t][0] + tab[t][1] <= ttf.length, `eingebettete Schrift: Tabelle ${t} vorhanden und vollständig`);
+  const lang = ttf.readInt16BE(tab.head[0] + 50) === 1, anzahl = ttf.readUInt16BE(tab.maxp[0] + 4);
+  const jeGeviert = ttf.readUInt16BE(tab.head[0] + 18), mitVorschub = ttf.readUInt16BE(tab.hhea[0] + 34);
+  const vorschub = g => ttf.readUInt16BE(tab.hmtx[0] + 4 * Math.min(g, mitVorschub - 1)) * 1000 / jeGeviert;   // Breite in Tausendsteln der Schriftgröße
+  const ort = g => lang ? ttf.readUInt32BE(tab.loca[0] + 4 * g) : 2 * ttf.readUInt16BE(tab.loca[0] + 2 * g);
+  const glyphe = g => {
+    assert.ok(g < anzahl && ort(g) <= ort(g + 1) && ort(g + 1) <= tab.glyf[1], `eingebettete Schrift: Glyphe ${g} liegt in der Tabelle glyf`);
+    return ttf.subarray(tab.glyf[0] + ort(g), tab.glyf[0] + ort(g + 1));
+  };
+  const teile = g => {
+    const d = glyphe(g), aus = [];
+    if (d.length < 10 || d.readInt16BE(0) >= 0) return aus;                        // einfache Glyphe: keine Bestandteile
+    for (let p = 10; p + 4 <= d.length;) {
+      const merker = d.readUInt16BE(p);
+      aus.push(d.readUInt16BE(p + 2));
+      p += 4 + (merker & 1 ? 4 : 2) + (merker & 8 ? 2 : merker & 0x40 ? 4 : merker & 0x80 ? 8 : 0);
+      if (!(merker & 0x20)) break;
+    }
+    return aus;
+  };
+  return {anzahl, glyphe, teile, vorschub};
+}
+
+test("Schriften: jedes gesetzte Zeichen hat in der eingebetteten Schrift einen Umriss (sonst bliebe es unsichtbar) und dort dieselbe Breite wie im PDF", async () => {
+  const a = await E.erzeuge(eingabe({leistung: "die Prüfung der Bücher für Ärzte, Öfen und Übergrößen", empfaenger: {name: "Müller & Söhne GmbH"}}), mittel, JETZT);
+  assert.equal(a.ok, true, JSON.stringify(a.fehler));
+  const seiten = seitenTexte(pdfLies(a.pdf));
+  assert.equal(seiten.schriften.length, 2, "normale und fette Schrift werden benutzt");
+  for (const f of seiten.schriften) {
+    const u = umrisse(f.datei);
+    let sichtbar = 0;
+    const pruefe = (g, wozu, tiefe = 0) => {
+      assert.ok(g < u.anzahl && u.glyphe(g).length > 0, `${wozu}: kein Umriss in der eingebetteten Schrift`);
+      if (tiefe < 4) for (const teil of u.teile(g)) pruefe(teil, `${wozu}, Bestandteil ${teil}`, tiefe + 1);
+    };
+    for (const g of f.gids) {
+      const zeichen = f.zeichen.get(g);
+      // PDF/A verlangt, dass die Breiten im PDF (/W) zu denen der Schriftdatei passen – sonst setzt jeder Betrachter anders
+      assert.ok(Math.abs((f.breiten.get(g) ?? f.standard) - u.vorschub(g)) <= 1, `Glyphe ${g} („${zeichen}“): Breite im PDF ${f.breiten.get(g)}, in der Schrift ${u.vorschub(g).toFixed(1)}`);
+      if (!zeichen || !zeichen.trim()) continue;                                   // Leerzeichen haben keinen Umriss
+      pruefe(g, `„${zeichen}“ (Glyphe ${g})`);
+      sichtbar++;
+    }
+    assert.ok(sichtbar >= 5, "die Schrift wird im Brief benutzt");
+  }
 });
 
 test("PDF: ohne Verdichtung im Browser (kein CompressionStream) entsteht dieselbe Rechnung unverdichtet", async () => {
@@ -324,8 +387,65 @@ test("Seiten: Der Brief nennt Nummer, Empfänger, Beträge und IBAN – dieselbe
   const {a, p} = await rechnung("kurz"), text = ganzerText(seitenTexte(p));
   for (const teil of [a.nummer, "Beispiel GmbH", "Hauptstraße 5", "10115 Berlin", "Max Mustermann", "DE89 3704 0044 0532 0130 00", "12/345/67890",
     a.summen.netto, a.summen.steuer, a.summen.brutto, "300,00", "38,40"]) assert.ok(text.includes(teil), `im Brief fehlt „${teil}“`);
+  // was eine Rechnung außerdem nennen muss: die Anschrift des Absenders, die Leistung, jede Position, Menge und Einzelpreis
+  for (const teil of ["Musterstraße 1", "12345 Musterstadt", "Unternehmensberater", "Buchhaltung", "Beratung", "Honorar", "Fahrtkosten", "2,5", "120,00"])
+    assert.ok(text.includes(teil), `im Brief fehlt „${teil}“`);
   assert.ok(!text.includes("\ufffd"), "jedes gesetzte Zeichen lässt sich über /ToUnicode zurücklesen");
   assert.deepEqual([a.summen.netto, a.summen.steuer, a.summen.brutto], ["338,40", "64,30", "402,70"]);
+});
+
+// ---------------------------------------------------------------------------------------------- Inhalt des Briefs
+// Geprüft wird, WAS im Brief steht (Tage, Beträge, Kennungen) – nicht der Wortlaut drumherum.
+const MONATE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
+// Nennt der Text diesen Tag? In Worten („2. Dezember 2026“) oder in Ziffern („02.12.2026“), auch über einen Zeilenwechsel hinweg
+function nenntTag(text, iso) {
+  const [j, m, t] = iso.split("-").map(Number);
+  return new RegExp(`(?<![\\d.])0?${t}\\.\\s*(?:${MONATE[m - 1]}|0?${m}\\.)\\s*${j}(?!\\d)`).test(text);
+}
+// alle Geldbeträge eines Textes in deutscher Schreibweise (1.250,40), in der Reihenfolge des Briefs
+const betraege = text => text.match(/(?<![\d.,])\d{1,3}(?:\.\d{3})*,\d{2}(?![\d,])/g) || [];
+async function brief(mehr) {
+  const a = await E.erzeuge(eingabe(mehr), mittel, JETZT);
+  assert.equal(a.ok, true, JSON.stringify(a.fehler));
+  return {a, text: ganzerText(pruefeLage(pdfLies(a.pdf), "Brief"))};
+}
+
+test("Brief: nennt Rechnungsdatum, Leistungsdatum und Fälligkeitstag", async () => {
+  // die Leistungsbeschreibung nennt hier selbst kein Datum – sonst fände die Suche den Tag dort
+  const {a, text} = await brief({leistung: "meine Beratung", leistung_von: "2026-11-17", zahlungsziel_tage: "14"});
+  for (const [was, tag] of [["Rechnungsdatum", "2026-12-02"], ["Leistungsdatum", "2026-11-17"], ["Fälligkeitstag (2.12. + 14 Tage)", "2026-12-16"]])
+    assert.ok(nenntTag(text, tag), `${was}: ${tag} steht nicht im Brief`);
+  assert.ok(nenntTag(a.faellig, "2026-12-16"), `auch das Ergebnis nennt den Fälligkeitstag: „${a.faellig}“`);
+  // über den Jahreswechsel
+  assert.ok(nenntTag((await brief({leistung: "meine Beratung", zahlungsziel_tage: "30"})).text, "2027-01-01"), "2.12. + 30 Tage = 1. Januar 2027");
+  // Leistungszeitraum: das Ende steht mit Monat und Jahr da; reicht er über den Jahreswechsel, auch der Anfang
+  assert.ok(nenntTag((await brief({leistung: "meine Beratung", leistung_von: "2026-11-01", leistung_bis: "2026-11-30"})).text, "2026-11-30"), "Ende des Leistungszeitraums");
+  const {text: jahre} = await brief({leistung: "meine Beratung", datum: "2027-01-20", leistung_von: "2026-12-15", leistung_bis: "2027-01-14"});
+  for (const tag of ["2026-12-15", "2027-01-14", "2027-01-20"]) assert.ok(nenntTag(jahre, tag), `${tag} steht nicht im Brief`);
+});
+
+const BETRAGSFAELLE = {
+  "19 %, nach Zeit und fest": [{}, ["120,00"], ["338,40", "64,30", "402,70"]],
+  "7 %, Beträge mit Tausenderpunkt": [{absender: {ustsatz: "7"}, positionen: [{text: "Lektorat", stunden: "1,5", satz: "95"}, {text: "Druck", betrag: "1.250,40"}]}, ["95,00"], ["1.392,90", "97,50", "1.490,40"]],
+  "eine einzige Position": [{positionen: [{text: "Pauschale", betrag: "2.000"}]}, [], ["2.000,00", "380,00", "2.380,00"]],
+};
+for (const [name, [mehr, saetze, summen]] of Object.entries(BETRAGSFAELLE)) test(`Brief ${name}: jeder genannte Betrag gehört zur Rechnung, zuletzt steht der Gesamtbetrag`, async () => {
+  const {a, text} = await brief(mehr), posten = E.aufbereiten(eingabe(mehr), JETZT).r.pos.map(p => E.geld(p.netto));
+  assert.deepEqual([a.summen.netto, a.summen.steuer, a.summen.brutto], summen);
+  const erlaubt = new Set([...posten, ...summen, ...saetze]), genannt = betraege(text);
+  for (const b of genannt) assert.ok(erlaubt.has(b), `im Brief steht der Betrag ${b}, der nicht zur Rechnung gehört (${[...erlaubt].join("; ")})`);
+  for (const b of [...posten, a.summen.steuer, a.summen.brutto]) assert.ok(genannt.includes(b), `im Brief fehlt der Betrag ${b}`);
+  assert.equal(genannt[genannt.length - 1], a.summen.brutto, "der zuletzt genannte Betrag ist der Gesamtbetrag (brutto) – die Zahl, die überwiesen wird");
+});
+
+test("Brief: nennt Steuersatz, USt-IdNr., Referenz, das Land eines Empfängers im Ausland, Stunden und den ungekürzten Stundensatz", async () => {
+  const {text} = await brief({absender: {steuernummer: "", ustid: "DE123456789", ustsatz: "7"}, empfaenger: {land: "AT", plz: "1010", ort: "Wien", referenz: "PO 4711"},
+    positionen: [{text: "Beratung", stunden: "1,5", satz: "133,3333"}]});
+  assert.match(text, /(?<![\d,.])7\s*%/, "Steuersatz 7 %");
+  assert.doesNotMatch(text, /(?<![\d,.])19\s*%/, "kein anderer Steuersatz");
+  for (const teil of ["DE123456789", "PO 4711", "1010 Wien", "1,5", "133,3333", "200,00", "214,00"]) assert.ok(text.includes(teil), `im Brief fehlt „${teil}“`);
+  assert.match(text, /Österreich|Austria|Autriche/i, "das Land steht in der Anschrift, wenn der Empfänger im Ausland sitzt");
+  assert.match((await brief({})).text, /(?<![\d,.])19\s*%/, "Regelfall: Steuersatz 19 %");
 });
 
 test("Seiten: eine sehr lange Rechnung läuft über mehrere Seiten, nichts geht verloren", async () => {
@@ -387,4 +507,77 @@ for (const [name, [e, erwartet]] of Object.entries(LANG)) test(`Lange Texte: ${n
   if (erwartet !== null) assert.equal(anzahlZeichen(texte, "Q"), erwartet, "der lange Text steht vollständig im Brief, kein Zeichen fehlt oder steht doppelt");
   for (const pos of e.positionen) if (pos.betrag) assert.ok(ganzerText(texte).includes(E.geld(E.dez(pos.betrag, "") / 100n)), `der Betrag ${pos.betrag} bleibt sichtbar`);
   assert.ok(ganzerText(texte).includes(a.summen.brutto), "der Gesamtbetrag bleibt sichtbar");
+});
+
+// ---------------------------------------------------------------------------------------------- Zeitzonen
+// Die Tests laufen sonst in der Zeitzone des Rechners (auf Prüfrechnern meist UTC, beim Anwender Berlin). Ein Datum,
+// das versehentlich in Ortszeit statt in UTC gerechnet wird, fällt nur in einer anderen Zone auf – deshalb entsteht
+// dieselbe Rechnung hier noch einmal in eigenen Node-Prozessen mit anderer Zeitzone.
+const ZONEN_SKRIPT = `
+const {lade} = require(process.argv[1]);
+const {E, mittel} = lade();
+let ein = "";
+process.stdin.setEncoding("utf8").on("data", d => ein += d).on("end", async () => {
+  const {faelle, ms} = JSON.parse(ein), aus = [];
+  for (const e of faelle) {
+    const a = await E.erzeuge(e, mittel, new Date(ms));
+    aus.push(a.ok ? {ok: true, xmlText: a.xmlText, namen: a.namen, faellig: a.faellig, pdf: Buffer.from(a.pdf).toString("base64")} : {ok: false, fehler: a.fehler});
+  }
+  process.stdout.write(JSON.stringify({versatz: -new Date(ms).getTimezoneOffset(), faelle: aus}));
+});`;
+function inZone(zone, faelle, ms) {
+  return new Promise((fertig, abbruch) => {
+    const umgebung = {...process.env, TZ: zone};
+    delete umgebung.NODE_TEST_CONTEXT;                                             // das Kind ist kein Testlauf
+    const kind = spawn(process.execPath, ["-e", ZONEN_SKRIPT, require.resolve("./kern.js")], {env: umgebung});
+    let aus = "", meldung = "";
+    const uhr = setTimeout(() => { kind.kill(); abbruch(new Error(`Zeitzone ${zone}: nach 60 s keine Antwort`)); }, 60000);
+    kind.stdout.setEncoding("utf8").on("data", d => aus += d);
+    kind.stderr.setEncoding("utf8").on("data", d => meldung += d);
+    kind.on("error", x => { clearTimeout(uhr); abbruch(x); });
+    kind.on("close", code => {
+      clearTimeout(uhr);
+      if (code !== 0) return abbruch(new Error(`Zeitzone ${zone}: der Prozess endet mit ${code}: ${meldung.slice(0, 2000)}`));
+      fertig(JSON.parse(aus));
+    });
+    kind.stdin.end(JSON.stringify({faelle, ms}));
+  });
+}
+
+const ZONEN = {"Pacific/Kiritimati": 840, "America/Los_Angeles": -480, "Europe/Berlin": 60, "Asia/Kolkata": 330};   // Versatz zu UTC am 2.12.2026 in Minuten
+test("Zeitzone: In Kiritimati (UTC+14), Los Angeles (UTC−8), Berlin und Kalkutta (UTC+5:30) entsteht dieselbe Rechnung – Daten, Fälligkeit, Brief und Dateinamen hängen nicht an der Zeitzone des Rechners", async t => {
+  // dazu Rechnungen, deren Zahlungsziel über eine Zeitumstellung läuft (Europa: 29.3. und 25.10.2026, USA: 8.3. und 1.11.2026), und ein Jahreswechsel
+  const ueber = (datum, mehr = {}) => eingabe({datum, leistung_von: datum, zahlungsziel_tage: "2", ...mehr});
+  const faelle = [eingabe(), ueber("2026-03-28"), ueber("2026-10-24"), ueber("2026-03-07"), ueber("2026-10-31"), ueber("2026-01-01", {leistung_von: "2025-12-31", zahlungsziel_tage: "30"})];
+  const hier = [];
+  for (const e of faelle) {
+    const a = await E.erzeuge(e, mittel, JETZT);
+    assert.equal(a.ok, true, JSON.stringify(a.fehler));
+    hier.push({a, text: ganzerText(seitenTexte(pdfLies(a.pdf)))});
+  }
+  const zonen = Object.keys(ZONEN), dort = await Promise.all(zonen.map(zone => inZone(zone, faelle, JETZT.getTime())));
+  let geprueft = 0;
+  zonen.forEach((zone, k) => {
+    if (dort[k].versatz !== ZONEN[zone]) { t.diagnostic(`Zeitzone ${zone} lässt sich auf diesem Rechner nicht einstellen – nicht geprüft`); return; }
+    geprueft++;
+    dort[k].faelle.forEach((d, i) => {
+      const wozu = `${zone}, Rechnung vom ${faelle[i].datum}`;
+      assert.equal(d.ok, true, `${wozu}: ${JSON.stringify(d.fehler)}`);
+      assert.equal(d.xmlText, hier[i].a.xmlText, `${wozu}: die XML weicht ab`);
+      assert.equal(d.faellig, hier[i].a.faellig, `${wozu}: anderer Fälligkeitstag`);
+      assert.equal(d.namen.pdf, hier[i].a.namen.pdf, `${wozu}: anderer Dateiname`);
+      assert.equal(d.namen.xml, hier[i].a.namen.xml, `${wozu}: anderer Dateiname`);
+      const p = pdfLies(Buffer.from(d.pdf, "base64"));
+      assert.equal(ganzerText(seitenTexte(p)), hier[i].text, `${wozu}: der Brief weicht ab`);
+      // die Metadaten nennen den übergebenen Zeitpunkt – als Ortszeit mit dem richtigen Abstand zu UTC
+      const zeit = /xmp:CreateDate(?:>|=")([^<"]+)/.exec(verweis(p, katalog(p).dict, "Metadata").daten.toString("utf8"));
+      assert.ok(zeit, `${wozu}: Erstellungszeit in den Metadaten`);
+      assert.equal(new Date(zeit[1]).getTime(), JETZT.getTime(), `${wozu}: die Zeit in den Metadaten (${zeit[1]}) ist nicht der übergebene Zeitpunkt`);
+      const angabe = /\/CreationDate\s*\(D:(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)(\d\d)(?:Z|([+-])(\d\d)'(\d\d))/.exec(verweis(p, p.trailer, "Info").dict);
+      assert.ok(angabe, `${wozu}: Erstellungszeit mit Zeitzone in den Angaben zum Dokument`);
+      const [, J, M, T, h, m, sek, vz, vh = "0", vm = "0"] = angabe;
+      assert.equal(Date.UTC(+J, M - 1, +T, +h, +m, +sek) - (vz === "-" ? -1 : 1) * (vh * 60 + +vm) * 60000, JETZT.getTime(), `${wozu}: /CreationDate (${angabe[0]}) ist nicht der übergebene Zeitpunkt`);
+    });
+  });
+  if (!geprueft) t.skip("keine der Zeitzonen ließ sich auf diesem Rechner einstellen");
 });
