@@ -154,7 +154,7 @@ footer summary{cursor:pointer}
     <datalist id="bekannt"></datalist>
     <input class="b" id="ez" placeholder="Zusatz, z. B. Abteilung (optional)" aria-label="Adresszusatz des Empfängers">
     <input class="b" id="es" placeholder="Straße und Hausnummer" aria-label="Straße und Hausnummer des Empfängers">
-    <div class="z"><input class="b kurz" id="ep" placeholder="PLZ" aria-label="Postleitzahl des Empfängers"><input class="b" id="eo" placeholder="Ort" aria-label="Ort des Empfängers"><input class="b mini" id="el" value="DE" title="Land als Kürzel: DE, AT, CH … (oder der Name, z. B. Schweiz)" aria-label="Land des Empfängers, Kürzel mit zwei Buchstaben"></div>
+    <div class="z"><input class="b kurz" id="ep" placeholder="PLZ" aria-label="Postleitzahl des Empfängers"><input class="b" id="eo" placeholder="Ort" aria-label="Ort des Empfängers"><input class="b mini" id="el" value="DE" placeholder="DE" title="Land als Kürzel: DE, AT, CH … (oder der Name, z. B. Schweiz)" aria-label="Land des Empfängers, Kürzel mit zwei Buchstaben"></div>
   </div>
   <div class="rechtsb"><span><span id="ortszeile">Ort</span>,</span><input class="b dat" id="da" type="date" aria-label="Rechnungsdatum"></div>
   <div class="luft"></div>
@@ -1362,7 +1362,8 @@ function istLeitweg(s) {
 }
 
 // ------------------------------------------------------------------------------------------------ Eingabe prüfen, rechnen
-// Liefert {r, fehler, hinweise}. Fehlendes wird gemeldet, nie erfunden.
+// Liefert {r, fehler, hinweise}. Pflichtangaben werden gemeldet, nie erfunden; Anrede, Bezeichnung der Position, Land und Zahlungsziel
+// haben Standardwerte – die Oberfläche zeigt sie im leeren Feld als Platzhalter.
 function aufbereiten(e, heute = new Date()) {
   const fehler = [], hinweise = [];
   const versuch = (f, ersatz = null) => { try { return f(); } catch (x) { fehler.push(x.message + "."); return ersatz; } };
@@ -1879,24 +1880,24 @@ class Satz {
   }
   // Blocksatz: Umbruch an Leerzeichen und nach Bindestrichen; Ausgleich nur über die Wortzwischenräume, höchstens zwei Geviert je Lücke
   absatzZeilen(t, maxw) {
-    const teile = [];
+    const teile = [], f = this.reg;
     for (const wort of t.split(/\s+/).filter(Boolean)) {
-      let erst = true, rest = Array.from(wort);
-      while (rest.length) {
-        let cut = rest.length;
-        for (let i = 2; i < rest.length - 1; i++) if (rest[i] === "-") { cut = i + 1; break; }
-        let st = rest.slice(0, cut).join("");
-        while (this.breite(st) > maxw && Array.from(st).length > 1) {      // überlanges Stück notfalls hart teilen
-          const z = Array.from(st);
-          let n = z.length - 1;
-          while (n > 1 && this.breite(z.slice(0, n).join("")) > maxw) n--;
-          teile.push({text: z.slice(0, n).join(""), leer: erst});
-          erst = false;
-          st = z.slice(n).join("");
+      const z = Array.from(wort);
+      let erst = true, a = 0;                                              // a: Anfang des noch nicht verteilten Rests
+      while (a < z.length) {
+        let e = z.length;                                                  // Stück bis einschließlich des nächsten Bindestrichs
+        for (let i = a + 2; i < z.length - 1; i++) if (z[i] === "-") { e = i + 1; break; }
+        // Überlanges Stück notfalls hart teilen – in einem Durchgang mit laufender Breite in ganzen Einheiten (wie TTF.breite):
+        // jede Vorsilbe neu zu messen fror die Seite bei langen Folgen ohne Leerzeichen (Link, Base64) ein
+        let s = a, w = 0;
+        for (let i = a; i < e; i++) {
+          const b = f.w1000(f.cmap.get(z[i].codePointAt(0)) || 0);
+          if (i > s && (w + b) * GR / 1000 > maxw) { teile.push({text: z.slice(s, i).join(""), leer: erst}); erst = false; s = i; w = 0; }
+          w += b;
         }
-        teile.push({text: st, leer: erst});
+        teile.push({text: z.slice(s, e).join(""), leer: erst});
         erst = false;
-        rest = rest.slice(cut);
+        a = e;
       }
     }
     const zeilen = [], leer = this.breite(" ");
@@ -2229,7 +2230,7 @@ const heuteISO = () => { const h = new Date(); return new Date(h.getTime() - h.g
 
 function zeile(p = {}) {
   const d = document.createElement("div");
-  d.innerHTML = '<div class="z"><span>●</span><input class="b t" aria-label="Bezeichnung der Position"><span>EUR</span>' +
+  d.innerHTML = '<div class="z"><span>●</span><input class="b t" placeholder="Honorar" aria-label="Bezeichnung der Position"><span>EUR</span>' +
     '<input class="b betrag" inputmode="decimal" placeholder="0,00" aria-label="Betrag netto"></div>' +
     '<div class="z zeit"><span>oder nach Zeit:</span><input class="b kurz h" inputmode="decimal" placeholder="Stunden" aria-label="Stunden">' +
     '<span>Std. zu je EUR</span><input class="b kurz e" inputmode="decimal" placeholder="Satz" aria-label="Stundensatz">' +
@@ -2282,6 +2283,7 @@ function rechne() {
   $("einl1").textContent = /[.!?]$/.test($("an").value.trim()) ? einl.charAt(0).toUpperCase() + einl.slice(1) : einl;
   // Fälligkeit wie im Brief – nur, solange Rechnungsdatum und Zahlungsziel stimmen, sonst stünde hier ein Tag aus Ersatzwerten
   $("zf").textContent = v.tage > 0 && !v.fehler.some(f => /Rechnungsdatum|Zahlungsziel/.test(f)) ? `, also bis zum ${v.faellig},` : "";
+  $("zt").placeholder = v.tage;                             // leeres Feld: die Tage, die dann im Brief stehen (aus „Meine Angaben“, sonst Standard)
   $("ortszeile").textContent = a.ort.trim() || "Ort";
   const fest = (id, zeilen, ersatz) => {
     const el = $(id), leer = !zeilen.length;
@@ -2419,7 +2421,23 @@ function freie() {                                         // nächste Nummer, d
   return n;
 }
 
+// Ein halb getipptes Datum („30.11.jjjj“) oder eine unlesbare Zahl („14-“) meldet der Browser als leeres Feld (value "", validity.badInput).
+// Nie still wie ein leeres Feld behandeln – sonst stünde im Brief etwas anderes als am Bildschirm.
+const HALB = {da: "Rechnungsdatum", lv: "Leistung vom", lb: "Leistung bis", zt: "Zahlungsziel in Tagen", a_zahlungsziel: "Meine Angaben: Zahlungsziel in Tagen"};
+function halbGetippt() {
+  const halb = Object.keys(HALB).filter(id => $(id).validity?.badInput);
+  if (!halb.length) return false;
+  entmarke();                                              // rot ist nur, was die Karte nennt
+  for (const id of halb) $(id).setAttribute("aria-invalid", "true");
+  if (halb.some(id => id.startsWith("a_"))) $("angaben").open = true;
+  zeige(karte("fehl", halb.length === 1 ? "Eine Angabe ist unvollständig" : `${halb.length} Angaben sind unvollständig`,
+    halb.map(id => `${HALB[id]}: bitte vollständig eintragen oder das Feld leeren.`)));
+  $(halb[0]).focus({preventScroll: true});
+  return true;
+}
+
 async function erzeugen(bestaetigt) {
+  if (halbGetippt()) return;
   zeige(karte("", "Rechnung wird erzeugt …"));
   const nrVorher = $("nr").value;
   await lager.aendere();
@@ -2539,6 +2557,7 @@ function naechste(n) {
   return m ? m[1] + plus(m[2]) + m[3] : "";
 }
 $("nr").placeholder = new Date().getFullYear() + "-001";   // das Muster im leeren Feld trägt das laufende Jahr
+$("an").placeholder = ERechnung.STANDARD.anrede;           // leer gelassen steht diese Anrede im Brief – wie „Honorar“, „DE“ und die Tage des Zahlungsziels
 function fuelleBekannt() {
   $("bekannt").replaceChildren(...merk.empfaenger.filter(k => k && k.name).map(k => { const o = document.createElement("option"); o.value = k.name; return o; }));
 }
