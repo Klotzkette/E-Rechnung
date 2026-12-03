@@ -197,7 +197,7 @@ footer summary{cursor:pointer}
 </main>
 
 <footer class="spalte">
-  <p>Die Rechnung entsteht vollständig auf diesem Gerät. Es wird nichts hochgeladen; Ihre Angaben merkt sich nur dieser Browser.</p>
+  <p>Die Rechnung entsteht vollständig auf diesem Gerät. Es wird nichts hochgeladen; <span id="merkt">Ihre Angaben merkt sich nur dieser Browser.</span></p>
   <p>Erzeugt wird eine hybride E-Rechnung: PDF/A-3 mit eingebetteter XML nach EN 16931 (ZUGFeRD), mit E-Mail-Adressen beider Seiten und Ihrer Telefonnummer im Profil XRECHNUNG. Abgedeckt ist der Normalfall mit deutscher Umsatzsteuer. Steuerfreie Umsätze, Kleinunternehmer, Reverse Charge und andere Rechnungen ohne deutsche Umsatzsteuer (häufig bei Kunden im Ausland), Voraus- und Anzahlungsrechnungen, Gutschriften und Korrekturen gehören nicht dazu.</p>
   <p>Der Druck dieser Seite über den Browser ergibt keine E-Rechnung, weil dabei keine XML eingebettet wird. Drucken Sie bei Bedarf die gespeicherte PDF.</p>
   <details><summary>Schrift und Lizenz</summary><pre id="lizenz">Rechnung Serif (Regular, Bold) ist eine veränderte Fassung der Schrift Liberation Serif 2.1.5:
@@ -2177,21 +2177,32 @@ const A_FELDER = ["name", "zusatz", "strasse", "plz", "ort", "steuernummer", "us
 const B_FELDER = {nr: "nummer", da: "datum", an: "anrede", le: "leistung", lv: "leistung_von", lb: "leistung_bis", zt: "zahlungsziel_tage"};
 const E_FELDER = {en: "name", ez: "zusatz", es: "strasse", ep: "plz", eo: "ort", el: "land", em: "email", re: "referenz"};
 const po = $("po");
-let merk = {absender: {}, letzte: "", empfaenger: []};     // was sich die Seite merkt
+let merk = {absender: {}, letzte: "", empfaenger: [], nummern: []};   // was sich die Seite merkt; nummern: vergebene Rechnungsnummern {nr, an, am}
 let beispielAbsender = false;                               // Beispielangaben werden nicht gemerkt
 let mittel = null;
+let bereit = false;                                         // vor dem Laden der gemerkten Angaben wird nichts gesichert
 
 const lager = {
-  async lade() {
-    if (inApp) { try { return await (await fetch("/daten?t=" + APP)).json(); } catch { return {}; } }
-    try { return JSON.parse(localStorage.getItem(SCHLUESSEL) || "{}") || {}; } catch { return {}; }
+  geht: true,                                               // false: Speichern ist gescheitert – die Seite läuft weiter und sagt es
+  kette: Promise.resolve(),
+  async lade() {                                            // null: Speicher nicht erreichbar oder (App) Datei nicht lesbar
+    if (inApp) { try { const a = await fetch("/daten?t=" + APP); return a.ok ? await a.json() || {} : null; } catch { return null; } }
+    let roh;
+    try { roh = localStorage.getItem(SCHLUESSEL); } catch { this.geht = false; return null; }
+    try { return JSON.parse(roh || "{}") || {}; } catch { return {}; }   // ein kaputter Wert heißt nicht, dass der Speicher gesperrt ist
   },
-  sichere() {
-    if (inApp) {
-      fetch("/daten", {method: "POST", headers: {"Content-Type": "application/json", "X-Token": APP}, body: JSON.stringify(merk)}).catch(() => {});
-      return;
-    }
-    try { localStorage.setItem(SCHLUESSEL, JSON.stringify(merk)); } catch { /* ohne Speicher läuft die Seite weiter */ }
+  async sichere() {
+    if (!bereit) return;
+    let ok = true;
+    if (inApp) ok = await fetch("/daten", {method: "POST", headers: {"Content-Type": "application/json", "X-Token": APP}, body: JSON.stringify(merk)})
+      .then(a => a.json()).then(a => !!a.ok, () => false);
+    else try { localStorage.setItem(SCHLUESSEL, JSON.stringify(merk)); } catch { ok = false; }
+    if (ok !== this.geht) { this.geht = ok; rechne(); }
+  },
+  // Nie den eigenen, vielleicht veralteten Stand zurückschreiben: erst übernehmen, was ein anderes Fenster (oder eine zweite App)
+  // inzwischen gemerkt hat, dann die eigene Änderung eintragen. Ohne fn: nur abgleichen. Alles der Reihe nach.
+  aendere(fn) {
+    return this.kette = this.kette.then(async () => { await abgleich(); if (fn) { fn(); await this.sichere(); } }).catch(() => {});
   },
 };
 const b64 = id => Uint8Array.from(atob($(id).textContent.replace(/\s+/g, "")), c => c.charCodeAt(0));
@@ -2268,7 +2279,10 @@ function rechne() {
   $("unterzeile").textContent = a.unterzeile.trim();
   $("unterzeile").hidden = $("unterzeile").nextElementSibling.hidden = !a.unterzeile.trim();
   const offen = v.fehler.filter(f => f.startsWith("Meine Angaben")).length;
-  $("angabenstand").textContent = offen ? `noch ${offen} ${offen === 1 ? "Angabe" : "Angaben"} offen` : "vollständig";
+  $("angabenstand").textContent = (offen ? `noch ${offen} ${offen === 1 ? "Angabe" : "Angaben"} offen` : "vollständig") + (lager.geht ? "" : " · wird hier nicht gespeichert");
+  $("merkt").textContent = lager.geht ? (inApp ? "Ihre Angaben merkt sich nur die App auf diesem Rechner." : "Ihre Angaben merkt sich nur dieser Browser.")
+    : inApp ? "Ihre Angaben ließen sich nicht in der Datei der App speichern und gelten nur, bis das Formular geschlossen wird."
+    : "Ihre Angaben lassen sich hier nicht speichern (Website-Daten gesperrt oder eingebettete Ansicht) und gelten nur, bis die Seite geschlossen wird.";
   const xr = v.profil === "xrechnung", m = $("marke");
   m.className = "marke" + (xr ? " xr" : "");
   m.textContent = xr ? "Profil: XRECHNUNG" : "Profil: EN 16931";
@@ -2354,9 +2368,22 @@ function markiere(e, fehler = []) {
   return erstes;
 }
 
-async function erzeugen() {
-  const e = lies();
+const vergeben = nr => merk.nummern.find(x => x.nr === nr);
+function freie() {                                         // nächste Nummer, die noch nicht vergeben ist
+  let n = naechste(merk.letzte);
+  for (let i = 0; n && vergeben(n) && i < 600; i++) n = naechste(n);
+  return n;
+}
+
+async function erzeugen(trotzdem) {
   zeige(karte("", "Rechnung wird erzeugt …"));
+  const nrVorher = $("nr").value;
+  await lager.aendere();
+  if ($("nr").value !== nrVorher) {                        // nichts erzeugen, was der Anwender so nicht gesehen hat
+    zeige(karte("warn", "Rechnungsnummer angepasst", [`In einem anderen Fenster wurde inzwischen die Rechnung ${merk.letzte} erzeugt. Hier steht jetzt ${$("nr").value} – bitte prüfen und noch einmal speichern.`]));
+    return;
+  }
+  const e = lies();
   let a;
   try { a = await ERechnung.erzeuge(e, ladeMittel(), new Date()); }
   catch (x) { zeige(karte("fehl", "Die Rechnung konnte nicht erzeugt werden.", [String(x && x.message || x)])); return; }
@@ -2372,21 +2399,40 @@ async function erzeugen() {
     if (erstes) erstes.focus({preventScroll: true});
     return;
   }
-  merk.letzte = a.nummer;
-  merk.empfaenger = [e.empfaenger, ...merk.empfaenger.filter(k => (k.name || "").trim() !== e.empfaenger.name.trim())].slice(0, 40);
-  if (!beispielAbsender) merk.absender = e.absender;
-  lager.sichere();
+  const schon = trotzdem === true ? null : vergeben(a.nummer);
+  if (schon) {                                             // nichts speichern, erst fragen: eine Nummer darf es nur einmal geben
+    const frei = freie(), wann = /^\d{4}-\d\d-\d\d$/.test(schon.am) ? " am " + schon.am.split("-").reverse().join(".") : "";
+    const k = [[`Dieselbe Rechnung noch einmal als ${a.nummer} speichern`, () => speichern(true)]];
+    if (frei) k.unshift([`Als neue Rechnung ${frei} speichern`, () => { $("nr").value = frei; speichern(); }]);
+    zeige(karte("warn", `Die Rechnungsnummer ${a.nummer} ist schon vergeben`,
+      [`Unter dieser Nummer wurde${wann} eine Rechnung an ${typeof schon.an === "string" && schon.an || "einen Empfänger"} gespeichert. Jede Rechnung braucht eine eigene Nummer.`,
+       "Noch einmal unter derselben Nummer speichern ist nur richtig, wenn Sie dieselbe, noch nicht versandte Rechnung berichtigen."], k));
+    $("nr").focus({preventScroll: true});
+    return;
+  }
+  // Die Nummer gilt erst als vergeben, wenn die Rechnung die Seite verlassen hat (gespeichert oder kopiert) – sonst entstünde eine
+  // Lücke im Nummernkreis, und die Warnung vor einer doppelten Nummer behauptete beim nächsten Versuch etwas Falsches
+  const vergib = () => lager.aendere(() => {
+    merk.letzte = a.nummer;
+    merk.nummern = [...merk.nummern.filter(x => x.nr !== a.nummer), {nr: a.nummer, an: a.empfaenger, am: heuteISO()}].slice(-500);
+  });
+  await lager.aendere(() => {
+    merk.empfaenger = [e.empfaenger, ...merk.empfaenger.filter(k => (k.name || "").trim() !== e.empfaenger.name.trim())].slice(0, 40);
+    if (!beispielAbsender) merk.absender = lies().absender;
+  });
   fuelleBekannt();
   const pdf = await speichere(a.namen.pdf, a.pdf, "application/pdf");
   const xml = inApp ? await speichere(a.namen.xml, a.xml, "application/xml") : null;
+  if (pdf.ok || xml && xml.ok) await vergib();
   const zeilen = [`netto EUR ${a.summen.netto} · USt ${a.summen.satz} % EUR ${a.summen.steuer} · brutto EUR ${a.summen.brutto} · fällig am ${a.faellig}`];
   zeilen.push(pdf.ok ? (pdf.wo ? `Gespeichert in ${pdf.wo}: ${a.namen.pdf}` + (xml && xml.ok ? ` und ${a.namen.xml}` : "") : `PDF übergeben: ${a.namen.pdf}`) : pdf.text);
   zeilen.push(...a.hinweise);
   const knoepfe = [];
   if (inApp) knoepfe.push(["Ordner öffnen", () => fetch("/ordner", {method: "POST", headers: {"X-Token": APP}}).catch(() => {})]);
   else {
-    knoepfe.push(["PDF noch einmal speichern", async () => { const r = await speichere(a.namen.pdf, a.pdf, "application/pdf"); if (!r.ok) zeige(karte("warn", r.text)); }]);
+    knoepfe.push(["PDF noch einmal speichern", async () => { const r = await speichere(a.namen.pdf, a.pdf, "application/pdf"); if (r.ok) vergib(); else zeige(karte("warn", r.text)); }]);
     if (hatClaude) knoepfe.push(["XML kopieren", async ev => {
+      vergib();
       try { await navigator.clipboard.writeText(a.xmlText); ev.target.textContent = "XML kopiert"; }
       catch { const t = document.createElement("textarea"); t.readOnly = true; t.value = a.xmlText; ev.target.closest(".karte").appendChild(t); t.select(); }
     }]);
@@ -2395,6 +2441,7 @@ async function erzeugen() {
   knoepfe.push(["Nächste Rechnung", naechsteRechnung]);
   zeige(karte(pdf.ok ? "gut" : "warn", `Rechnung ${a.nummer} erzeugt – ${a.profilText}`, zeilen, knoepfe));
 }
+const speichern = trotzdem => erzeugen(trotzdem).catch(x => zeige(karte("fehl", "Die Rechnung konnte nicht gespeichert werden.", [String(x && x.message || x)])));
 
 function naechste(n) {
   const plus = z => String(BigInt(z) + 1n).padStart(z.length, "0");
@@ -2415,11 +2462,11 @@ function leere() {
   $("da").value = heuteISO();
   $("an").value = ERechnung.STANDARD.anrede;
   $("zt").value = $("a_zahlungsziel").value || ERechnung.STANDARD.zahlungsziel;
-  $("nr").value = naechste(merk.letzte);
+  $("nr").value = freie();
   po.replaceChildren();
   zeile();
 }
-function naechsteRechnung() { leere(); $("erg").replaceChildren(); rechne(); window.scrollTo?.(0, 0); $("en").focus(); }
+function naechsteRechnung() { leere(); $("erg").replaceChildren(); rechne(); window.scrollTo?.(0, 0); $("en").focus(); lager.aendere(); }   // der Abgleich zieht den Nummernvorschlag nach
 function beispiel() {
   if (!$("a_name").value.trim()) {
     const bsp = {name: "Max Mustermann", zusatz: "Unternehmensberater", strasse: "Musterstraße 1", plz: "12345", ort: "Musterstadt", steuernummer: "12/345/67890",
@@ -2456,12 +2503,33 @@ function zuAngaben(feld) {
 
 function zustand() {                                       // für das Weiterlaufen nach einer neuen Seitenfassung
   const f = {};
-  for (const id of [...Object.keys(B_FELDER), ...Object.keys(E_FELDER)]) f[id] = $(id).value;
-  return {f, positionen: lies().positionen};
+  for (const id of [...Object.keys(B_FELDER), ...Object.keys(E_FELDER), ...A_FELDER.map(x => "a_" + x)]) f[id] = $(id).value;
+  return {f, positionen: lies().positionen, beispielAbsender};
+}
+const ding = v => !!v && typeof v === "object" && !Array.isArray(v);
+const ordne = d => ({absender: ding(d?.absender) ? d.absender : {}, letzte: typeof d?.letzte === "string" ? d.letzte : "",   // Gemerktes nur in der erwarteten Form übernehmen
+  empfaenger: (Array.isArray(d?.empfaenger) ? d.empfaenger : []).filter(k => ding(k) && typeof k.name === "string"),
+  nummern: (Array.isArray(d?.nummern) ? d.nummern : []).filter(x => ding(x) && typeof x.nr === "string")});
+async function abgleich() {                                // Gemerktes neu lesen; was sich anderswo geändert hat, gilt auch hier
+  const neu = await lager.lade();
+  if (!ding(neu) || !Object.keys(neu).length) return;      // nichts gemerkt oder Speicher nicht erreichbar: eigenen Stand behalten
+  const alt = merk, vorschlag = freie();
+  merk = ordne(neu);
+  const da = new Set(merk.nummern.map(x => x.nr));           // vergebene Nummern gehen nie verloren: was hier noch fehlt, bleibt dabei
+  merk.nummern = [...alt.nummern.filter(x => !da.has(x.nr)), ...merk.nummern].slice(-500);
+  if (!beispielAbsender) for (const f of A_FELDER) {        // Beispielangaben bleiben, wie sie sind
+    const w = merk.absender[f];
+    if (typeof w === "string" && w !== alt.absender[f] && w !== $("a_" + f).value) { $("a_" + f).value = w; if (f === "zahlungsziel") $("zt").value = w; }
+  }
+  const frei = freie();
+  if (frei && $("nr").value === vorschlag) $("nr").value = frei;   // nur ein unberührter Vorschlag zieht nach
+  fuelleBekannt();
+  rechne();
 }
 async function start(alt = {}) {
-  merk = Object.assign({absender: {}, letzte: "", empfaenger: []}, await lager.lade());
-  if (!Array.isArray(merk.empfaenger)) merk.empfaenger = [];
+  const roh = await lager.lade();
+  merk = ordne(roh);
+  bereit = true;
   for (const f of A_FELDER) if (typeof merk.absender[f] === "string" && merk.absender[f] !== "") $("a_" + f).value = merk.absender[f];
   if (merk.absender.unterzeile === undefined) $("a_unterzeile").value = ERechnung.STANDARD.unterzeile; else $("a_unterzeile").value = merk.absender.unterzeile;
   if (!$("a_zahlungsziel").value) $("a_zahlungsziel").value = ERechnung.STANDARD.zahlungsziel;
@@ -2469,10 +2537,13 @@ async function start(alt = {}) {
   if (alt && alt.f) {
     for (const [id, w] of Object.entries(alt.f)) if ($(id)) $(id).value = w;
     if (Array.isArray(alt.positionen) && alt.positionen.length) { po.replaceChildren(); alt.positionen.forEach(zeile); }
+    beispielAbsender = alt.beispielAbsender === true;
   }
   fuelleBekannt();
   rechne();
   if (!$("a_name").value.trim()) $("angaben").open = true;
+  if (inApp && roh === null) zeige(karte("warn", "Die gemerkten Angaben ließen sich nicht lesen",
+    ["Das Formular beginnt deshalb leer. Eine beschädigte Datei bleibt als „daten.json.defekt“ erhalten, sobald neue Angaben gespeichert werden."]));
 }
 
 document.addEventListener("input", ev => {
@@ -2480,8 +2551,7 @@ document.addEventListener("input", ev => {
   el.removeAttribute?.("aria-invalid");
   if (el.id && el.id.startsWith("a_")) {
     beispielAbsender = false;
-    merk.absender = lies().absender;
-    lager.sichere();
+    lager.aendere(() => { merk.absender = lies().absender; });
     if (el.id === "a_zahlungsziel") $("zt").value = el.value;
   }
   rechne();
@@ -2499,7 +2569,7 @@ $("en").addEventListener("change", () => {
   if (!re.value.trim() || re.value === refAuto) re.value = refAuto = lw;
   rechne();
 });
-$("go").addEventListener("click", erzeugen);
+$("go").addEventListener("click", () => speichern());
 $("pp").addEventListener("click", () => { zeile(); rechne(); });
 $("bsp").addEventListener("click", beispiel);
 $("leer").addEventListener("click", naechsteRechnung);
@@ -2507,6 +2577,9 @@ for (const [id, feld] of [["bank", "a_iban"], ["steuer", "a_steuernummer"], ["ab
   $(id).addEventListener("click", () => zuAngaben(feld));
   $(id).addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); zuAngaben(feld); } });
 }
+window.addEventListener("storage", ev => { if (ev.key === SCHLUESSEL || ev.key === null) lager.aendere(); });
+window.addEventListener("focus", () => lager.aendere());
+document.addEventListener("visibilitychange", () => { if (!document.hidden) lager.aendere(); });
 if (hatClaude) window.claude.use("downloads").catch(() => {});
 if (inApp) {
   setInterval(() => { fetch("/ping?t=" + APP, {method: "POST"}).catch(() => {}); }, 5000);
