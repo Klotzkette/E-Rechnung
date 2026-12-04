@@ -1,4 +1,4 @@
-# Prüft jede Änderung und baut die Windows-App. Bei einem Tag „v…“ wird die App mit ihrer Prüfsumme veröffentlicht.
+# Prüft das Formular. Ein passender Versionstag veröffentlicht die HTML-Datei und ihre Prüfsumme.
 name: Prüfen und bauen
 
 on:
@@ -15,7 +15,6 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
-  GO_VERSION: "1.27.4"      # genau festgelegt: gleiche Quelle + gleiches Go + gleicher Befehl = gleiche exe
   NODE_VERSION: "22"
 
 jobs:
@@ -29,10 +28,6 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version: ${{ env.GO_VERSION }}
-          cache: false          # keine Abhängigkeiten, kein go.sum
       - name: Zeilenenden und Version
         run: |
           if grep -q $'\r' docs/index.html; then echo "docs/index.html enthält CRLF"; exit 1; fi
@@ -41,27 +36,8 @@ jobs:
           if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$version" ]; then
             echo "Tag $GITHUB_REF_NAME passt nicht zu VERSION $version in docs/index.html"; exit 1
           fi
-      - name: Seite prüfen (Node)   # nur, wenn es Tests gibt: Ohne Testdateien meldete „node --test“ Erfolg mit 0 Tests
-        run: |
-          if ls test/*.test.js > /dev/null 2>&1; then
-            node --test "test/*.test.js"
-          else
-            echo "Keine Tests unter test/ – übersprungen."
-          fi
-      - name: App prüfen (Go)
-        run: |
-          unformatiert=$(gofmt -l .); echo "$unformatiert"; test -z "$unformatiert"
-          go vet ./...
-          GOOS=windows GOARCH=amd64 go vet ./...
-          go test -count=1 ./...
-      - name: Windows-App bauen
-        env:                    # nur an diesem Schritt: Mit GOOS=windows ließen sich die Tests hier nicht ausführen
-          GOOS: windows
-          GOARCH: amd64
-          CGO_ENABLED: "0"
-        run: |
-          go build -tags nethttpomithttp2 -gcflags=all=-l -buildvcs=false -trimpath -ldflags "-s -w -H windowsgui" -o dist/E-Rechnung-Formular.exe ./src
-          sha256sum dist/E-Rechnung-Formular.exe
+      - name: Seite prüfen (Node)
+        run: node --test "test/*.test.js"
 
   freigabe:
     if: github.ref_type == 'tag'
@@ -74,21 +50,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version: ${{ env.GO_VERSION }}
-          cache: false
-      - name: Windows-App bauen   # derselbe Befehl wie oben und in der README
-        env:
-          GOOS: windows
-          GOARCH: amd64
-          CGO_ENABLED: "0"
-        run: go build -tags nethttpomithttp2 -gcflags=all=-l -buildvcs=false -trimpath -ldflags "-s -w -H windowsgui" -o dist/E-Rechnung-Formular.exe ./src
+      - name: HTML-Download vorbereiten
+        run: |
+          mkdir -p dist
+          cp docs/index.html dist/E-Rechnung.html
       - name: Veröffentlichen
         working-directory: dist
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          sha256sum E-Rechnung-Formular.exe | tee SHA256SUMS.txt
-          gh release create "$GITHUB_REF_NAME" E-Rechnung-Formular.exe SHA256SUMS.txt --verify-tag --generate-notes --title "E-Rechnung-Formular ${GITHUB_REF_NAME#v}"
+          sha256sum E-Rechnung.html > SHA256SUMS.txt
+          gh release create "$GITHUB_REF_NAME" E-Rechnung.html SHA256SUMS.txt --verify-tag --generate-notes --title "E-Rechnung-Formular ${GITHUB_REF_NAME#v}"
