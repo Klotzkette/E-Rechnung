@@ -35,10 +35,12 @@ func sicher(s string) string {
 	return strings.Trim(leerRe.ReplaceAllString(verboten.ReplaceAllString(s, " "), " "), " .")
 }
 
-// dateiname macht aus dem Namenswunsch der Seite einen Namen, der im Ordner „Rechnungen“ bleibt; leer, wenn es keine PDF- oder XML-Datei ist.
+// dateiname macht aus dem Namenswunsch der Seite einen Namen, der im Ordner „Rechnungen“ bleibt; leer bei anderen Dateitypen.
 func dateiname(wunsch string) string {
 	name := sicher(filepath.Base(wunsch))
-	if endung := strings.ToLower(filepath.Ext(name)); name == "" || (endung != ".pdf" && endung != ".xml") {
+	switch strings.ToLower(filepath.Ext(name)) {
+	case ".pdf", ".xml", ".docx", ".xlsx":
+	default:
 		return ""
 	}
 	if !filepath.IsLocal(name) { // Windows-Gerätenamen (NUL, CON, COM1 …, je nach Windows auch mit Endung): als Datei ablegen, nicht ans Gerät schreiben
@@ -356,7 +358,7 @@ func (a *app) handler() http.Handler {
 		a.wacht.lebt("")
 		name := dateiname(r.URL.Query().Get("n"))
 		if name == "" {
-			antwort(w, map[string]any{"ok": false, "fehler": "Nur PDF- und XML-Dateien werden gespeichert."})
+			antwort(w, map[string]any{"ok": false, "fehler": "Nur PDF-, XML-, DOCX- und XLSX-Dateien werden gespeichert."})
 			return
 		}
 		roh, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 32<<20))
@@ -378,7 +380,9 @@ func (a *app) handler() http.Handler {
 			return
 		}
 		vorgabe := r.URL.Query().Get("ersetzen")
-		ersetzen := vorgabe == "1" || (vorgabe == "" && ziel == a.ordner) // v1.2 kannte den Parameter nicht
+		endung := strings.ToLower(filepath.Ext(name))
+		altformat := endung == ".pdf" || endung == ".xml" // v1.2 kannte nur PDF/XML und keinen Ersetzen-Parameter
+		ersetzen := vorgabe == "1" || (altformat && vorgabe == "" && ziel == a.ordner)
 		if err := schreibe(filepath.Join(ziel, name), roh, 0o644, ersetzen); err != nil {
 			if !ersetzen && errors.Is(err, fs.ErrExist) {
 				antwort(w, map[string]any{"ok": false, "fehler": "Die Datei existiert bereits: " + name, "code": "exists"})

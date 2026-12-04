@@ -484,6 +484,34 @@ for (const [sprache, erwartet, laenge] of [["de", 2, 2500], ["en", 3, 5000]]) {
   });
 }
 
+test("Briefvorschau und Export verwenden denselben A4-Satz, auch mit lokal gewählter Unterschrift", async () => {
+  // Synthetisches RGB-JPEG, ein einzelner dunkler Punkt auf Weiß.
+  const bytes = Buffer.from(
+    "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/" +
+    "2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCAAEABADASIAAhEBAxEB/8QAFgABAQE" +
+    "AAAAAAAAAAAAAAAAAAAMH/8QAHhAAAwEAAAcAAAAAAAAAAAAAAQIDAAQREiExMlH/xAAVAQEBAAAAAAAAAAAAAAAAAAAAAf/EABURAQEAAAAAAAAAAAAAAAAAAABB/9oADAMBAAIR" +
+    "AxEAPwDf9OE2jw8pPZ7uiBWrQKGcgex6QBzPnsAPgGZrB//Z", "base64");
+  const e = eingabe({signatur: {bytes, width: 16, height: 4}});
+  const vorschau = E.briefLayout(e, mittel, JETZT), a = await E.erzeuge(e, mittel, JETZT);
+  assert.ok(a.ok, JSON.stringify(a.fehler));
+  assert.deepEqual(vorschau, a.layout);
+  const seite = vorschau.pages[0], bild = seite.signature;
+  assert.equal(bild.width / bild.height, 4);
+  assert.ok(bild.y + bild.height < vorschau.height);
+  const gesamt = seite.lines.flatMap(z => z.parts).filter(p => p.text === a.summen.brutto);
+  assert.equal(gesamt.length, 1, "der Bruttobetrag steht genau einmal im Brief");
+  assert.ok(gesamt[0].bold && gesamt[0].underline);
+  const p = pdfLies(a.pdf), bilder = finde(p, /\/Subtype \/Image\b/);
+  assert.equal(bilder.length, 1);
+  assert.match(bilder[0].dict, /\/ColorSpace \[\/ICCBased/);
+  assert.deepEqual(bilder[0].daten, bytes);
+  const inhalt = verweis(p, seitenObjekte(p)[0].dict, "Contents").daten.toString("latin1");
+  assert.ok(inhalt.includes(`q ${bild.width.toFixed(2)} 0 0 ${bild.height.toFixed(2)} ${bild.x.toFixed(2)} ${(vorschau.height - bild.y - bild.height).toFixed(2)} cm /Signatur Do Q`));
+  const ohne = await E.erzeuge({...e, signatur: null}, mittel, JETZT);
+  assert.equal(ohne.xmlText, a.xmlText);
+  assert.equal(finde(pdfLies(ohne.pdf), /\/Subtype \/Image\b/).length, 0);
+});
+
 test("PDF: Zeichen, die die Schrift nicht drucken kann, werden gemeldet statt verschluckt", async () => {
   const a = await E.erzeuge(eingabe({leistung: "Beratung 日本 im Dezember"}), mittel, JETZT);
   assert.equal(a.ok, false);
@@ -510,17 +538,20 @@ for (const [feld, baue] of Object.entries({
   Empfaenger: s => ({empfaenger: {name: s, referenz: "REF"}}),
   Bank: s => ({absender: {bank: s}}),
 })) test(`Seitengrenze für ${feld}: letztes Zeichen bleibt erhalten, nächstes Zeichen stoppt den Export`, async () => {
-  const ein = n => eingabe({empfaenger: {referenz: "REF"}, ...baue("Q".repeat(n))});
-  const n = groesstePassende(12000, ein);
-  const a = await E.erzeuge(ein(n), mittel, JETZT);
-  assert.ok(a.ok, JSON.stringify(a.fehler));
-  const seiten = pruefeLage(pdfLies(a.pdf), feld);
-  assert.equal(seiten.length, 3);
-  assert.equal(anzahlZeichen(seiten, "Q"), n);
+  // XRechnung nennt die elektronischen Kontaktangaben im Brief und kann deshalb
+  // einen anderen Seitenumbruch haben als das einfache ZUGFeRD-Profil.
   for (const format of ["zugferd", "hybrid", "xml"]) {
-    const zuLang = ein(n + 1);
-    zuLang.absender.kontakt = "Buchhaltung";
-    const aus = await E.erzeuge({...zuLang, format}, mittel, JETZT);
+    const ein = n => {
+      const e = eingabe({empfaenger: {referenz: "REF"}, ...baue("Q".repeat(n))});
+      e.absender.kontakt = "Buchhaltung";
+      return {...e, format};
+    };
+    const n = groesstePassende(12000, ein);
+    const a = await E.erzeuge(ein(n), mittel, JETZT);
+    assert.ok(a.ok, JSON.stringify(a.fehler));
+    assert.equal(a.seiten, 3);
+    if (a.pdf) assert.equal(anzahlZeichen(pruefeLage(pdfLies(a.pdf), feld), "Q"), n);
+    const aus = await E.erzeuge(ein(n + 1), mittel, JETZT);
     assert.deepEqual(aus.fehler, [E.seitenmeldung("de")]);
     assert.ok(!aus.pdf && !aus.xml);
   }
@@ -628,7 +659,7 @@ test("Englischer Brief und Vorschau verwenden dieselben Beträge; XML-Datumsanga
   assert.equal(v.faellig, "1 January 2027");
   const p = pdfLies(a.pdf), text = ganzerText(pruefeLage(p, "Englischer Brief")).replace(/\s+/g, " ");
   assert.match(katalog(p).dict, /\/Lang \(en-GB\)/);
-  for (const fragment of ["Invoice number 2026-001", "Date of service: 2 December 2026", "United States",
+  for (const fragment of ["Invoice number 2026-001", "Date of service: 02/12/2026", "United States",
     "Dear Sir or Madam,", "As agreed, we are billing you for legal advice", "Fee (2.5 hours at EUR 120.0125)",
     "VAT at 19%", "Amount due:", v.brutto, v.faellig, "Our tax number:", "Yours faithfully,", "electronically signed"]) {
     assert.ok(text.includes(fragment), fragment);

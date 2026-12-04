@@ -145,6 +145,7 @@ func TestDateiname(t *testing.T) {
 	}
 	for ein, aus := range map[string]string{
 		"2026-001 - xrechnung - 2026-001.xml": "2026-001 - xrechnung - 2026-001.xml", "GROSS.PDF": "GROSS.PDF",
+		"../R.docx": "R.docx", "/R.XLSX": "R.XLSX", ".docx": "", "R.xlsx.cmd": "", "a.xlsm": "",
 		"../../raus.pdf": "raus.pdf", "/etc/raus.pdf": "raus.pdf", "unter/ordner.xml": "ordner.xml", `..\..\raus.pdf`: "raus.pdf", `C:\raus.pdf`: "C raus.pdf",
 		"a.pdf:b.xml": "a.pdf b.xml", "a.exe": "", "a.pdf.bat": "", ".pdf": "", "..pdf": "", "..": "", "": "", "daten.json": "", "a.html": "",
 	} {
@@ -195,7 +196,7 @@ func TestSpeichern(t *testing.T) {
 	}
 
 	for _, name := range []string{"a.exe", "a.pdf.bat", ".pdf", "", "daten.json", "a.html"} {
-		if m := speichere(name, []byte("x")); m["ok"] != false || !strings.Contains(m["fehler"].(string), "Nur PDF- und XML-Dateien") {
+		if m := speichere(name, []byte("x")); m["ok"] != false || !strings.Contains(m["fehler"].(string), "Nur PDF-, XML-, DOCX- und XLSX-Dateien") {
 			t.Errorf("%q hätte abgelehnt werden müssen: %v", name, m)
 		}
 	}
@@ -231,6 +232,46 @@ func TestSpeichern(t *testing.T) {
 	os.WriteFile(a.ordner, []byte("kein Ordner"), 0o644)
 	if m := speichere("a.pdf", []byte("x")); m["ok"] != false || !strings.HasPrefix(m["fehler"].(string), "Der Ordner "+a.ordner+" ist nicht mehr erreichbar (") {
 		t.Errorf("Ordner nicht erreichbar: %v", m)
+	}
+}
+
+func TestOfficeDateien(t *testing.T) {
+	a, h := prüfApp(t)
+	for _, name := range []string{"R.docx", "R.xlsx"} {
+		t.Run(name, func(t *testing.T) {
+			pfad := filepath.Join(a.ordner, name)
+			// Ein früherer Client ohne Ersetzen-Parameter darf keine Office-Datei überschreiben.
+			inhalt := []byte{'P', 'K', 3, 4, 0, 0xff}
+			speichere := func(parameter string, roh []byte) map[string]any {
+				q := url.Values{"n": {"../" + name}}
+				if parameter != "" {
+					q.Set("ersetzen", parameter)
+				}
+				return alsJSON(t, ruf(h, "POST", "/speichern?"+q.Encode(), prüfHost, prüfToken, roh))
+			}
+			if m := speichere("0", inhalt); m["ok"] != true || m["name"] != name {
+				t.Fatalf("erste Fassung: %v", m)
+			}
+			m := alsJSON(t, ruf(h, "GET", "/vorhanden?n="+name, prüfHost, prüfToken, nil))
+			da := m["vorhanden"].([]any)
+			if len(da) != 1 || da[0] != name {
+				t.Fatalf("Datei nicht bei Kollisionsprüfung gefunden: %v", m)
+			}
+			for _, parameter := range []string{"0", ""} {
+				if m := speichere(parameter, []byte("fremd")); m["code"] != "exists" {
+					t.Fatalf("bestehende Datei ohne Bestätigung: %v", m)
+				}
+			}
+			if ist, err := os.ReadFile(pfad); err != nil || !bytes.Equal(ist, inhalt) {
+				t.Fatalf("Datei nach abgelehntem Ersetzen: %x, %v", ist, err)
+			}
+			if m := speichere("1", []byte("neu")); m["ok"] != true {
+				t.Fatalf("bestätigtes Ersetzen: %v", m)
+			}
+			if ist, err := os.ReadFile(pfad); err != nil || string(ist) != "neu" {
+				t.Fatalf("Datei nach Ersetzen: %q, %v", ist, err)
+			}
+		})
 	}
 }
 

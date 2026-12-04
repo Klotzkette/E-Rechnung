@@ -2,7 +2,9 @@
 
 **Dieses Formular ist ein Experiment.** Bitte verwenden Sie es ausschließlich lokal auf Ihrem eigenen Rechner. Prüfen Sie jede erstellte Rechnung vor dem Versand.
 
-Ein E-Rechnungsformular für Windows und den Browser. Deutsch und Englisch lassen sich oben jederzeit wechseln. Eingetragene Namen, Adressen und Leistungstexte bleiben beim Wechsel erhalten.
+Das Formular erstellt einen Rechnungsbrief mit eingebettetem XML. Eine A4-Vorschau zeigt den Brief schon beim Ausfüllen. Zu jeder Rechnung gehören auch ein Word-Dokument und eine Excel-Arbeitsmappe.
+
+Oben können Sie jederzeit zwischen Deutsch und Englisch (Großbritannien) wechseln. Die Auswahl gilt für das Formular, den Kalender, den Brief und die Excel-Überschriften. Der 4. Dezember 2026 erscheint im deutschen Datumsfeld als `04.12.2026`, im englischen als `04/12/2026`. Im Brief steht „4. Dezember 2026“ oder „4 December 2026“. Namen, Adressen und selbst geschriebene Leistungstexte bleiben beim Wechsel erhalten.
 
 Abgedeckt ist der Normalfall: eine Rechnung mit deutscher Umsatzsteuer zu einem einzigen Steuersatz (19 % oder 7 %), zahlbar ohne Abzug. Nicht dazu gehören steuerfreie Umsätze, Kleinunternehmer, Reverse Charge und andere Rechnungen ohne deutsche Umsatzsteuer (häufig bei Kunden im Ausland), mehrere Steuersätze in einer Rechnung, durchlaufende Posten (etwa verauslagte Gerichtskosten), Voraus-, Anzahlungs- und Schlussrechnungen, Skonto, Gutschriften und Korrekturen.
 
@@ -19,10 +21,24 @@ Abgedeckt ist der Normalfall: eine Rechnung mit deutscher Umsatzsteuer zu einem 
 **Rechnung ausfüllen**
 
 1. Oben das Rechnungsformat wählen. In der Voreinstellung entsteht ein **ZUGFeRD-PDF mit eingebetteter XRechnung**, wenn alle XRechnungsangaben vorliegen. Fehlen Zusatzangaben, wechselt das Formular automatisch zum ZUGFeRD-Profil **EN 16931**. Das aktive Profil steht bereits vor dem Speichern im Formular. **Nur ZUGFeRD** verwendet immer EN 16931. **Nur XRechnung** verlangt die vollständigen Angaben und liefert eine eigenständige XML-Datei.
-2. Unter „Meine Angaben“ Absender, Steuer- und Bankdaten eintragen. Wer diese Angaben für weitere Rechnungen übernehmen möchte, kann das Speichern dort aktivieren.
-3. Den Rechnungsbrief ausfüllen. Verlangt der Empfänger eine XRechnung, Kontaktperson oder Abteilung, Telefon, die E-Mail-Adressen beider Seiten und die vom Käufer vorgegebene Referenz ergänzen. Bei öffentlichen Auftraggebern kann das die Leitweg-ID sein.
-4. Die Rechnung speichern. Für einen Ausdruck „PDF zum Drucken öffnen“ wählen oder die gespeicherte PDF öffnen. Der Rechnungsbrief darf bis zu drei A4-Seiten umfassen. Die Schrift bleibt bei 11 Punkt und ist Times-kompatibel. Mehrseitige Briefe tragen Seitenzahlen. Eine Eingabe, die eine vierte Seite erfordern würde, meldet das Formular bereits beim Ausfüllen.
-5. „Nächste Rechnung“ öffnet einen leeren Brief mit einem Vorschlag für die nächste Rechnungsnummer.
+2. Das Formular startet mit leeren Absenderfeldern. Unter „Meine Angaben“ die eigenen Adress-, Steuer- und Bankdaten eintragen. Wer diese Angaben für weitere Rechnungen übernehmen möchte, kann die lokale Speicherung dort aktivieren.
+3. Rechnungsdatum, laufende Nummer, Empfänger und Leistungen eintragen. Auf Wunsch ergänzt das Formular die Nummer um das Jahr des Rechnungsdatums, etwa `007/2027`. Verlangt der Empfänger eine XRechnung, Kontaktperson oder Abteilung des Absenders, dessen Telefon, die E-Mail-Adressen beider Seiten und die vorgegebene Käuferreferenz ergänzen. Bei öffentlichen Auftraggebern kann das die Leitweg-ID sein. Eine Bestellnummer kann gesondert angegeben werden.
+4. Wer mit einer grafischen Unterschrift zeichnet, kann für den Brief ein eigenes PNG- oder JPEG-Bild auswählen. Die Vorschau zeigt seine Position. Das Bild erscheint auch im Word-Dokument und lässt sich für jede neue Rechnung separat auswählen.
+5. Die Rechnung speichern. Für einen Ausdruck „PDF zum Drucken öffnen“ wählen oder die gespeicherte PDF öffnen. Der Rechnungsbrief darf bis zu drei A4-Seiten umfassen. Die Schrift bleibt bei 11 Punkt und ist Times-kompatibel. Mehrseitige Briefe tragen Seitenzahlen. Eine Eingabe, die eine vierte Seite erfordern würde, meldet das Formular bereits beim Ausfüllen.
+6. „Nächste Rechnung“ öffnet einen leeren Brief mit einem Vorschlag für die nächste Rechnungsnummer.
+
+### Dateien für Versand und Buchhaltung
+
+| Datei | Inhalt |
+| --- | --- |
+| PDF | Rechnungsbrief mit eingebetteter Rechnungs-XML, je nach Angaben im Profil EN 16931 oder XRechnung. |
+| XML | Strukturierte Rechnungsdaten. Im Modus „Nur XRechnung“ ist dies die Versanddatei. |
+| Word (`.docx`) | Bearbeitbarer Rechnungsbrief mit den Datumsangaben, Positionen, Beträgen und der gewählten Unterschrift. |
+| Excel (`.xlsx`) | Ein Blatt für die Rechnungsliste mit Rechnungsnummer, Datum, Empfänger, Brutto, Netto, Umsatzsteuer, Zahlungseingangsdatum und Prüfsumme. Ein zweites Blatt enthält die Positionen, den Steuersatz und die Summen als Formeln. |
+
+Word und Excel entstehen auch im Modus „Nur XRechnung“. Änderungen an einer Office-Kopie gelten nur für diese Datei. Soll sich die E-Rechnung ändern, die Angaben im Formular korrigieren und erneut exportieren.
+
+Für eine bestehende Rechnungsliste können Sie unter der Vorschau auch eine einzelne Buchungszeile kopieren. Zielzeile und Zahlenformat lassen sich passend zur eigenen Tabelle wählen. Anschließend die Zeile in Spalte A einfügen.
 
 ### Windows-App
 
@@ -84,7 +100,7 @@ go vet ./...
 go test ./...
 ```
 
-Die erste Zeile prüft die Seite selbst – Rechnen, XML, PDF-Aufbau, Dateinamen – und braucht nur Node ab Version 22, keine weiteren Pakete; die beiden anderen prüfen die Windows-App. Dasselbe läuft bei jeder Änderung im Arbeitsablauf [`.github/workflows/pruefen.yml`](.github/workflows/pruefen.yml), der auch die App baut. Gleicher Stand, gleiche Go-Version (dort als `GO_VERSION` festgelegt) und gleicher Baubefehl ergeben dieselbe Datei; so lässt sich die Prüfsumme einer veröffentlichten App nachbauen.
+Die erste Zeile prüft die Seite selbst – Rechnen, XML, PDF-Aufbau, Word, Excel und Dateinamen – und braucht nur Node ab Version 22, keine weiteren Pakete; die beiden anderen prüfen die Windows-App. Dasselbe läuft bei jeder Änderung im Arbeitsablauf [`.github/workflows/pruefen.yml`](.github/workflows/pruefen.yml), der auch die App baut. Gleicher Stand, gleiche Go-Version (dort als `GO_VERSION` festgelegt) und gleicher Baubefehl ergeben dieselbe Datei; so lässt sich die Prüfsumme einer veröffentlichten App nachbauen.
 
 ## Veröffentlichen
 

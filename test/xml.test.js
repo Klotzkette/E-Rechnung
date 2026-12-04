@@ -536,3 +536,20 @@ test("Formatwahl: Vollständige Angaben liefern die gewählte Nutzdatei und das 
   assert.equal(einfach.ok, true);
   assert.equal(einfach.profil, "en16931");
 });
+
+test("Bestellnummer und Käuferreferenz bleiben unabhängig, das Käufertelefon ist optional", async () => {
+  const fall = eingabe({format: "hybrid", absender: {kontakt: "Buchhaltung"}, empfaenger: {referenz: "REF-007", telefon: "+49 30 100000"}, bestellnummer: "PO-002 & A"});
+  const a = await E.erzeuge(fall, mittel, JETZT);
+  assert.equal(a.ok, true);
+  const agr = vertrag(xmlLies(a.xmlText));
+  assert.equal(kind(agr, "ram:BuyerReference").text, "REF-007");
+  assert.equal(kind(agr, "ram:BuyerOrderReferencedDocument", "ram:IssuerAssignedID").text, "PO-002 & A");
+  const tel = kind(agr, "ram:BuyerTradeParty", "ram:DefinedTradeContact", "ram:TelephoneUniversalCommunication", "ram:CompleteNumber");
+  assert.equal(tel.text, "+49 30 100000");
+
+  const einfach = await E.erzeuge({...fall, bestellnummer: "", format: "zugferd"}, mittel, JETZT);
+  assert.equal(einfach.ok, true);
+  const agr2 = vertrag(xmlLies(einfach.xmlText));
+  assert.equal(kinder(agr2, "ram:BuyerOrderReferencedDocument").length, 0);
+  assert.equal(kinder(kind(agr2, "ram:BuyerTradeParty"), "ram:DefinedTradeContact").length, 0);
+});
