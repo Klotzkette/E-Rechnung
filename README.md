@@ -2,23 +2,18 @@
 
 **Dieses Formular ist ein Experiment.** Bitte verwenden Sie es ausschließlich lokal auf Ihrem eigenen Rechner. Prüfen Sie jede erstellte Rechnung vor dem Versand.
 
-Das Formular erstellt einen Rechnungsbrief mit eingebettetem XML. Eine A4-Vorschau zeigt den Brief schon beim Ausfüllen. Zu jeder Rechnung gehören auch ein Word-Dokument und eine Excel-Arbeitsmappe.
+Mit dem Formular erstellen Sie im Browser oder in der Windows-App eine ZUGFeRD-Rechnung als PDF mit eingebettetem XML. Mit den zusätzlichen Pflichtangaben unterstützt es auch XRechnung. Beim Ausfüllen sehen Sie den Rechnungsbrief in einer A4-Vorschau. Beim Speichern entstehen zusätzlich ein bearbeitbarer Word-Brief und eine Excel-Arbeitsmappe mit Rechnungspositionen und Buchungszeile.
+
+**Downloads für Version 2.1**
+
+- **Im Browser** die [HTML-Datei](https://raw.githubusercontent.com/Klotzkette/E-Rechnung/v2.1/docs/index.html) per Rechtsklick mit „Link speichern unter …“ auf dem Desktop speichern. Ein Doppelklick auf die gespeicherte Datei öffnet das Formular offline.
+- **Unter Windows** die [Windows-App herunterladen](https://github.com/Klotzkette/E-Rechnung/releases/download/v2.1/E-Rechnung-Formular.exe) und per Doppelklick starten. Die [SHA-256-Prüfsumme](https://github.com/Klotzkette/E-Rechnung/releases/download/v2.1/SHA256SUMS.txt) gehört zu genau dieser Version.
 
 Oben können Sie jederzeit zwischen Deutsch und Englisch (Großbritannien) wechseln. Die Auswahl gilt für das Formular, den Kalender, den Brief und die Excel-Überschriften. Der 4. Dezember 2026 erscheint im deutschen Datumsfeld als `04.12.2026`, im englischen als `04/12/2026`. Im Brief steht „4. Dezember 2026“ oder „4 December 2026“. Namen, Adressen und selbst geschriebene Leistungstexte bleiben beim Wechsel erhalten.
 
 Abgedeckt ist der Normalfall: eine Rechnung mit deutscher Umsatzsteuer zu einem einzigen Steuersatz (19 % oder 7 %), zahlbar ohne Abzug. Nicht dazu gehören steuerfreie Umsätze, Kleinunternehmer, Reverse Charge und andere Rechnungen ohne deutsche Umsatzsteuer (häufig bei Kunden im Ausland), mehrere Steuersätze in einer Rechnung, durchlaufende Posten (etwa verauslagte Gerichtskosten), Voraus-, Anzahlungs- und Schlussrechnungen, Skonto, Gutschriften und Korrekturen.
 
-## Benutzen
-
-### Im Browser
-
-**Vom Desktop starten**
-
-1. Mit der rechten Maustaste auf [HTML-Datei herunterladen](https://raw.githubusercontent.com/Klotzkette/E-Rechnung/refs/heads/main/docs/index.html) klicken und „Link speichern unter …“ wählen.
-2. Als Speicherort **Desktop** wählen, den Dateinamen `index.html` beibehalten und auf „Speichern“ klicken.
-3. Auf dem Desktop die Datei `index.html` doppelt anklicken. Das Formular öffnet sich im Standardbrowser und funktioniert auch ohne Internetverbindung.
-
-**Rechnung ausfüllen**
+## Rechnung ausfüllen
 
 1. Oben das Rechnungsformat wählen. In der Voreinstellung entsteht ein **ZUGFeRD-PDF mit eingebetteter XRechnung**, wenn alle XRechnungsangaben vorliegen. Fehlen Zusatzangaben, wechselt das Formular automatisch zum ZUGFeRD-Profil **EN 16931**. Das aktive Profil steht bereits vor dem Speichern im Formular. **Nur ZUGFeRD** verwendet immer EN 16931. **Nur XRechnung** verlangt die vollständigen Angaben und liefert eine eigenständige XML-Datei.
 2. Das Formular startet mit leeren Absenderfeldern. Unter „Meine Angaben“ die eigenen Adress-, Steuer- und Bankdaten eintragen. Wer diese Angaben für weitere Rechnungen übernehmen möchte, kann die lokale Speicherung dort aktivieren.
@@ -27,7 +22,7 @@ Abgedeckt ist der Normalfall: eine Rechnung mit deutscher Umsatzsteuer zu einem 
 5. Die Rechnung speichern. Für einen Ausdruck „PDF zum Drucken öffnen“ wählen oder die gespeicherte PDF öffnen. Der Rechnungsbrief darf bis zu drei A4-Seiten umfassen. Die Schrift bleibt bei 11 Punkt und ist Times-kompatibel. Mehrseitige Briefe tragen Seitenzahlen. Eine Eingabe, die eine vierte Seite erfordern würde, meldet das Formular bereits beim Ausfüllen.
 6. „Nächste Rechnung“ öffnet einen leeren Brief mit einem Vorschlag für die nächste Rechnungsnummer.
 
-### Dateien für Versand und Buchhaltung
+## Dateien für Versand und Buchhaltung
 
 | Datei | Inhalt |
 | --- | --- |
@@ -40,9 +35,9 @@ Word und Excel entstehen auch im Modus „Nur XRechnung“. Änderungen an einer
 
 Für eine bestehende Rechnungsliste können Sie unter der Vorschau auch eine einzelne Buchungszeile kopieren. Zielzeile und Zahlenformat lassen sich passend zur eigenen Tabelle wählen. Anschließend die Zeile in Spalte A einfügen.
 
-### Windows-App
+## Windows-App
 
-`E-Rechnung-Formular.exe` per Doppelklick starten. Das Formular öffnet sich im Standardbrowser. Die App speichert im Ordner „Rechnungen“ auf dem Desktop oder im selbst gewählten Zielordner. Kann sie dort nicht schreiben, verwendet sie „Rechnungen“ im Benutzerordner. Ist auch dieser gesperrt, weicht sie auf einen privaten temporären Ordner aus. Nach dem Speichern zeigt sie den tatsächlichen Pfad an. Dateien aus dem temporären Ordner bitte an einen dauerhaften Ort verschieben. Bei der nächsten Rechnung versucht die App wieder den bevorzugten Ordner. Bei den PDF-Formaten legt sie auch die separate XML ab. Die App beendet sich, wenn das Formular geschlossen wird.
+Die App öffnet das Formular im Standardbrowser. Sie speichert im Ordner „Rechnungen“ auf dem Desktop oder im selbst gewählten Zielordner. Kann sie dort nicht schreiben, verwendet sie „Rechnungen“ im Benutzerordner. Ist auch dieser gesperrt, weicht sie auf einen privaten temporären Ordner aus. Nach dem Speichern zeigt sie den tatsächlichen Pfad an. Dateien aus dem temporären Ordner bitte an einen dauerhaften Ort verschieben. Bei der nächsten Rechnung versucht die App wieder den bevorzugten Ordner. Bei den PDF-Formaten legt sie auch die separate XML ab. Die App beendet sich, wenn das Formular geschlossen wird.
 
 Die fertige `E-Rechnung-Formular.exe` hängt samt Prüfsumme `SHA256SUMS.txt` an jeder Veröffentlichung auf der GitHub-Seite dieses Projekts („Releases“). Die jeweils neueste steht unter https://github.com/Klotzkette/E-Rechnung/releases/latest.
 
@@ -111,12 +106,109 @@ Der Arbeitsablauf prüft dann, ob Tag und Version zusammenpassen, baut die App u
 
 ## Lizenz
 
-Der Quelltext dieses Projekts steht wahlweise unter der MIT-Lizenz ([LICENSE-MIT](LICENSE-MIT)) oder der Apache License 2.0 ([LICENSE-APACHE](LICENSE-APACHE)).
+Für den eigenen Code von Klotzkette können Sie **eine von zwei Lizenzen wählen**. Das gilt für das HTML-Formular einschließlich des PDF-, XML-, Word- und Excel-Exports sowie für den eigenen Go-Code der Windows-App.
 
-SPDX-License-Identifier: `MIT OR Apache-2.0`
+| Wahl | Vollständiger Lizenztext im Repository |
+| --- | --- |
+| MIT | [LICENSE-MIT](LICENSE-MIT) · Copyright (c) 2026 Klotzkette |
+| Apache License, Version 2.0 | [LICENSE-APACHE](LICENSE-APACHE) · [Original der Apache Software Foundation](https://www.apache.org/licenses/LICENSE-2.0.txt) |
 
-### Fremdbestandteile
+`SPDX-License-Identifier: MIT OR Apache-2.0`
 
-In `docs/index.html` (und damit in der Windows-App) ist die Schrift „Rechnung Serif“ (Regular, Bold) eingebettet, eine umbenannte Teilmenge von Liberation Serif 2.1.5 (Digitized data copyright (c) 2010 Google Corporation; Copyright (c) 2012 Red Hat, Inc.). Sie steht ausschließlich unter der SIL Open Font License 1.1, nicht unter MIT oder Apache; der Wortlaut steht auf der Seite unter „Schrift und Lizenz“.
+### Mitgelieferte Bestandteile
 
-Das eingebettete sRGB-Farbprofil („sRGB built-in“, nach seinen Kopfdaten mit Little CMS erzeugt) trägt den Vermerk „No copyright, use freely“.
+| Bestandteil | Bedingungen |
+| --- | --- |
+| Schrift im Formular, in der Windows-App und im erzeugten PDF | „Rechnung Serif“ in Regular und Bold ist eine umbenannte Teilmenge von Liberation Serif 2.1.5. Es gilt die **SIL Open Font License 1.1**. Die Copyright-Vermerke von Google (2010) und Red Hat (2012) sowie der vollständige Lizenztext stehen im Formular unter „Schrift und Lizenz“. Die OFL erlaubt das Einbetten. Rechnungen dürfen unter den vom Verfasser gewählten Bedingungen weitergegeben werden, soweit es die Schriftlizenz betrifft. |
+| sRGB-Farbprofil im Formular, in der Windows-App und im erzeugten PDF | Das eingebettete ICC-Profil „sRGB built-in“ trägt den Freigabevermerk „No copyright, use freely“. |
+| Go-Laufzeit und Standardbibliothek in der Windows-App | Version 2.1 wurde mit Go 1.27.4 gebaut. Für Go gilt die BSD-3-Clause-Lizenz. Einzelne übernommene Routinen tragen zusätzliche Hinweise, darunter die Speicherkopierroutine aus Inferno und Feldarithmetik aus Fiat-Crypto. Die Originalhinweise stehen unten. |
+
+**Weitergabe der Dateien.** Die einzeln heruntergeladene HTML-Datei enthält die Schriftlizenz. Die beiden Projektlizenztexte liegen separat im Repository. Die Windows-Veröffentlichung 2.1 bietet die EXE und ihre Prüfsumme an. Geben Sie bei einer Weiterverteilung den Text der gewählten Projektlizenz, die zugehörigen Copyright-Vermerke und die Hinweise für die mitgelieferten Bestandteile mit.
+
+<details>
+<summary>Originalhinweise zu Go, Inferno und Fiat-Crypto in der Windows-App</summary>
+
+**Go** · [Quelle in Go 1.27.4](https://github.com/golang/go/blob/go1.27.4/LICENSE)
+
+```text
+Copyright 2009 The Go Authors.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+   * Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+   * Redistributions in binary form must reproduce the above
+copyright notice, this list of conditions and the following disclaimer
+in the documentation and/or other materials provided with the
+distribution.
+   * Neither the name of Google LLC nor the names of its
+contributors may be used to endorse or promote products derived from
+this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```
+
+**Inferno** · [Quelle in Go 1.27.4](https://github.com/golang/go/blob/go1.27.4/src/runtime/memmove_amd64.s)
+
+```text
+Copyright © 1994-1999 Lucent Technologies Inc. All rights reserved.
+        Revisions Copyright © 2000-2007 Vita Nuova Holdings Limited (www.vitanuova.com).  All rights reserved.
+        Portions Copyright 2009 The Go Authors. All rights reserved.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+```
+
+**Fiat-Crypto** · [Quelle in Go 1.27.4](https://github.com/golang/go/blob/go1.27.4/src/crypto/internal/fips140/edwards25519/scalar.go)
+
+```text
+Copyright (c) 2015-2020 The fiat-crypto Authors. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+    1. Redistributions of source code must retain the above copyright
+    notice, this list of conditions and the following disclaimer.
+
+THIS SOFTWARE IS PROVIDED BY the fiat-crypto authors "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO,
+THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
+PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL Berkeley Software Design,
+Inc. BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
+NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```
+
+</details>
