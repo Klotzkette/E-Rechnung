@@ -344,7 +344,7 @@ button.haupt:hover{background:var(--deep)}
 
 footer.spalte{border-top:1px solid var(--line);margin-top:30px;padding-block:18px 40px;color:var(--muted);font-size:.83rem}
 footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-wrap:anywhere}
-@media(min-width:900px){.ausgabe{position:sticky;top:12px}}
+@media(min-width:900px){.ausgabe:not(:has(#layoutBearbeiten:checked)){position:sticky;top:12px}}
 @media(max-width:899px){.arbeitsplatz{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:480px){.felder,.raster{gap:10px;grid-template-columns:minmax(0,1fr)}.posfelder{grid-template-columns:1fr}.spalte{padding-inline:13px}}
 @media(pointer:coarse){input,textarea,select{font-size:16px!important}}
@@ -2715,7 +2715,7 @@ WFlaIAAAAAAAACSfAAAPhAAAtsNYWVogAAAAAAAAYpcAALeHAAAY2XBhcmEAAAAAAAMAAAACZmYAAPKn
    PDF/A-3b mit eingebetteter XML. Keine fremden Bibliotheken; läuft im Browser und in Node. */
 const ERechnung = (() => {
 "use strict";
-const VERSION = "2.3";
+const VERSION = "2.3.1";
 const MONATE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const LAENDER = {AT: "Österreich", CH: "Schweiz", FR: "Frankreich", NL: "Niederlande", BE: "Belgien", LU: "Luxemburg", IT: "Italien",
