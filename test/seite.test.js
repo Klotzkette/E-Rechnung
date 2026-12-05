@@ -1,7 +1,7 @@
 // Die Seite docs/index.html als Ganzes: Sie muss eigenständig bleiben.
 //
 // Gesichert wird das Versprechen des Projekts – eine einzige Datei, die per Doppelklick läuft und nichts aus
-// dem Netz nachlädt: keine fremden Skripte, Stile, Schriften oder Bilder; die beiden Schriften und das
+// dem Netz nachlädt: keine fremden Skripte, Stile, Schriften oder Bilder; beide Schriftfamilien und das
 // Farbprofil stecken als base64 in der Seite und sind lesbar; die Marke, an der die Windows-App ihr Kennwort
 // einsetzt, kommt genau einmal vor; der Kern lässt sich ohne Browser laden und nennt seine Version.
 //
@@ -59,7 +59,7 @@ test("Seite: die Skripte holen nichts aus dem Netz – nur die eigene Windows-Ap
   }
 });
 
-test("Seite: die drei base64-Blöcke (zwei Schriften, Farbprofil) sind da, je einmal, und lassen sich lesen", () => {
+test("Seite: die base64-Blöcke (beide Schriftfamilien und Farbprofil) sind da, je einmal, und lassen sich lesen", () => {
   const bloecke = [...html.matchAll(/<script type="application\/octet-stream" id="([^"]*)">([\s\S]*?)<\/script>/g)];
   for (const id of BLOECKE) assert.equal(bloecke.filter(m => m[1] === id).length, 1, `Block „${id}“ genau einmal`);
   // weitere Blöcke wären kein Fehler – aber jeder muss in der Schreibweise dastehen, die Kern und Tests lesen
@@ -72,7 +72,7 @@ test("Seite: die drei base64-Blöcke (zwei Schriften, Farbprofil) sind da, je ei
     bytes[id] = Buffer.from(b64, "base64");
     assert.equal(bytes[id].toString("base64"), b64, `${id}: lässt sich verlustfrei lesen und wieder schreiben`);
   }
-  for (const id of ["schrift-normal", "schrift-fett"]) {
+  for (const id of ["schrift-normal", "schrift-fett", "sans-normal", "sans-fett"]) {
     const b = bytes[id];
     assert.ok(b.length > 10000, `${id}: eine ganze Schrift`);
     assert.equal(b.readUInt32BE(0), 0x00010000, `${id}: TrueType`);
@@ -89,6 +89,8 @@ test("Seite: die drei base64-Blöcke (zwei Schriften, Farbprofil) sind da, je ei
   assert.deepEqual(Buffer.from(mittel.normal), bytes["schrift-normal"]);
   assert.deepEqual(Buffer.from(mittel.fett), bytes["schrift-fett"]);
   assert.deepEqual(Buffer.from(mittel.icc), icc);
+  assert.deepEqual(Buffer.from(mittel.arial.normal), bytes["sans-normal"]);
+  assert.deepEqual(Buffer.from(mittel.arial.fett), bytes["sans-fett"]);
 });
 
 test("Seite: der Platzhalter @@APP_TOKEN@@ kommt genau einmal vor", () => {
@@ -104,4 +106,45 @@ test("Seite: der Kern lässt sich ohne Browser laden und nennt eine VERSION", ()
   assert.equal(skripte.filter(s => /const ERechnung\s*=/.test(s.inhalt)).length, 1, "genau ein Kern in der Seite");
   // zweimal geladen ergibt zwei unabhängige Kerne mit demselben Stand
   assert.equal(lade(SEITE).E.VERSION, E.VERSION);
+});
+
+test("Lokale Arial: prüft Familie, Schnitt und Einbettungsrechte vor der PDF-Ausgabe", async () => {
+  const {E, mittel} = lade();
+  // Die öffentliche Ersatzschrift bleibt eine eigene Familie. Für die Tests ändern wir
+  // nur Kopien der Metadaten im Arbeitsspeicher, keine Systemschrift wird benötigt.
+  assert.throws(() => E.lokaleArial(mittel.arial.normal), /Arial/);
+  function testdatei(bytes, fett, fsType) {
+    const b = Buffer.from(bytes);
+    const tabelle = name => {
+      for (let i = 0; i < b.readUInt16BE(4); i++) {
+        const pos = 12 + i * 16;
+        if (b.toString("ascii", pos, pos + 4) === name) return b.readUInt32BE(pos + 8);
+      }
+      throw new Error("Tabelle fehlt: " + name);
+    };
+    b.writeUInt16BE(fsType, tabelle("OS/2") + 8);
+    const n = tabelle("name"), pool = n + b.readUInt16BE(n + 4);
+    for (let i = 0; i < b.readUInt16BE(n + 2); i++) {
+      const o = n + 6 + 12 * i, id = b.readUInt16BE(o + 6);
+      if (id !== 1 && id !== 6) continue;
+      const name = id === 1 ? "Arial" : (fett ? "Arial-BoldMT" : "ArialMT");
+      const data = Buffer.from(name, "utf16le").swap16();
+      assert.ok(data.length <= b.readUInt16BE(o + 8));
+      data.copy(b, pool + b.readUInt16BE(o + 10)); b.writeUInt16BE(data.length, o + 8);
+    }
+    return b;
+  }
+  for (const flags of [0x0002, 0x0100, 0x0104, 0x0200])
+    assert.throws(() => E.lokaleArial(testdatei(mittel.arial.normal, false, flags)), /Einbetten/);
+  const normal = E.lokaleArial(testdatei(mittel.arial.normal, false, 4));
+  const fett = E.lokaleArial(testdatei(mittel.arial.fett, true, 8));
+  assert.equal(normal.psName, "ArialMT"); assert.equal(normal.fett, false);
+  assert.equal(fett.psName, "Arial-BoldMT"); assert.equal(fett.fett, true);
+  const material = {...mittel, arial: {normal: normal.bytes, fett: fett.bytes, psNormal: normal.psName, psFett: fett.psName}};
+  const {eingabe, JETZT} = require("./kern.js");
+  const a = await E.erzeuge(eingabe({schrift: "arial"}), material, JETZT);
+  assert.equal(a.ok, true);
+  const pdf = Buffer.from(a.pdf).toString("latin1");
+  assert.match(pdf, /\/BaseFont \/[A-Z]{6}\+ArialMT\b/);
+  assert.match(pdf, /\/BaseFont \/[A-Z]{6}\+Arial-BoldMT\b/);
 });

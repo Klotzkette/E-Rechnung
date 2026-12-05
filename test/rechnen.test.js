@@ -468,3 +468,11 @@ test("Beträge: „300,-“ und „300 Euro“ werden als 300 gelesen", () => {
   for (const s of ["300,-", "300.-", "300,–", "300 Euro", "300 EUR", "300 €"]) assert.equal(E.dez(s, "Betrag"), 3000000n, s);
   assert.throws(() => E.dez("abc", "Betrag"));
 });
+
+test("Der deutsche Rechnungsbrief führt die Leistung in Einzahl und Mehrzahl neutral ein", () => {
+  for (const form of ["ich", "wir"]) {
+    const {r} = auf({absender: {form}, leistung: "die Beratung im November"});
+    assert.equal(E.textbausteine(r).einleitung, "für die Beratung im November wird Folgendes berechnet:");
+    assert.match(E.xmlBauen(r), /Für die Beratung im November wird Folgendes berechnet:/);
+  }
+});

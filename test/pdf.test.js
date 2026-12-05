@@ -660,7 +660,7 @@ test("Englischer Brief und Vorschau verwenden dieselben Beträge; XML-Datumsanga
   const p = pdfLies(a.pdf), text = ganzerText(pruefeLage(p, "Englischer Brief")).replace(/\s+/g, " ");
   assert.match(katalog(p).dict, /\/Lang \(en-GB\)/);
   for (const fragment of ["Invoice number 2026-001", "Date of service: 02/12/2026", "United States",
-    "Dear Sir or Madam,", "As agreed, we are billing you for legal advice", "Fee (2.5 hours at EUR 120.0125)",
+    "Dear Sir or Madam,", "The charges for legal advice are as follows:", "Fee (2.5 hours at EUR 120.0125)",
     "VAT at 19%", "Amount due:", v.brutto, v.faellig, "Our tax number:", "Yours faithfully,", "electronically signed"]) {
     assert.ok(text.includes(fragment), fragment);
   }
@@ -686,4 +686,17 @@ test("Englische Fehlermeldungen behalten Eingabetexte bei und lassen die Feldmar
     assert.ok(i >= 0);
     assert.ok(a.fehlerText[i].startsWith(en), a.fehlerText[i]);
   }
+});
+
+test("Verschobener Gesamtbetrag: Betrag, Eurozeichen, Beschriftung und Unterstrich haben dieselbe PDF-Verschiebung", async () => {
+  const e = eingabe({layoutPositionen: {brutto: {dx: 19, dy: 5}}}), a = await E.erzeuge(e, mittel, JETZT);
+  assert.ok(a.ok, a.fehler);
+  const b = a.layout.pages[0].blocks.find(b => b.id === "brutto");
+  assert.deepEqual([b.dx, b.dy], [19, 5]);
+  const pdf = pdfLies(a.pdf), seite = seitenObjekte(pdf)[0];
+  const strom = verweis(pdf, seite.dict, "Contents").daten.toString("latin1");
+  const befehle = /q 1 0 0 1 19\.00 -5\.00 cm\n([\s\S]*?)Q\n/.exec(strom);
+  assert.ok(befehle, "Die Verschiebung in der PDF entspricht der Vorschau.");
+  assert.equal((befehle[1].match(/ Tj ET/g) || []).length, 3);
+  assert.match(befehle[1], / m [\d.]+ [\d.]+ l S/);
 });

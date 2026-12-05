@@ -1,4 +1,4 @@
-// Lader für die Tests: holt den Rechenkern („const ERechnung“), die beiden Schriften und das Farbprofil
+// Lader für die Tests: holt den Rechenkern („const ERechnung“), die eingebetteten Schriften und das Farbprofil
 // aus docs/index.html und stellt eine vollständige, gültige Beispieleingabe bereit.
 //
 // Warum so: Die Seite ist eine einzige Datei ohne Bausystem. Die Tests sollen genau den Code prüfen, der
@@ -16,7 +16,7 @@ const SEITE = path.join(__dirname, "..", "docs", "index.html");
 // oder von der Zeitzone des Rechners abhängen. Über die Ortszeit angelegt, ist „heute“ überall der 2.12.2026.
 const JETZT = new Date(2026, 11, 2, 10, 30, 0);
 
-const BLOECKE = ["schrift-normal", "schrift-fett", "farbprofil"];
+const BLOECKE = ["schrift-normal", "schrift-fett", "farbprofil", "sans-normal", "sans-fett"];
 
 // Inhalt eines eingebetteten base64-Blocks als Bytes
 function block(html, id) {
@@ -32,8 +32,8 @@ function ladeSeite(pfad) {
   if (!m) throw new Error("docs/index.html: Der Skriptblock des Kerns (Kommentar „E-Rechnung-Formular – Kern.“) wurde nicht gefunden");
   const modul = {exports: {}};
   new Function("module", m[1])(modul);
-  const [normal, fett, icc] = BLOECKE.map(id => block(html, id));
-  return {E: modul.exports, mittel: {normal, fett, icc}, html};
+  const [normal, fett, icc, sansNormal, sansFett] = BLOECKE.map(id => block(html, id));
+  return {E: modul.exports, mittel: {normal, fett, icc, arial: {normal: sansNormal, fett: sansFett}}, html};
 }
 
 let geladen = null;                      // die Seite des Repositorys nur einmal lesen, auch wenn mehrere Testdateien sie brauchen

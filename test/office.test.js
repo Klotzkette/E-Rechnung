@@ -98,3 +98,31 @@ test("Ein lokal gewähltes Bild wird in Word eingebettet und intern referenziert
   assert.ok(doc.get("word/document.xml").includes('<wp:extent cx="' + Math.round(box.width * 12700) + '" cy="' + Math.round(box.height * 12700) + '"/>'));
   assert.ok(doc.get("word/_rels/document.xml.rels").includes('Target="media/signature.jpg"'));
 });
+
+test("Word übernimmt Schriftwahl und verschobene Felder als editierbaren Text an den Briefkoordinaten", async () => {
+  for (const [schrift, name, halbpunkt] of [["times", "Times New Roman", 22], ["arial", "Arial", 20]]) {
+    const e = eingabe({schrift, leistung: 'Leistung "A" & B', layoutPositionen: {
+      leistung: {dx: 18, dy: 2}, brutto: {dx: 16, dy: 2}
+    }});
+    const a = await E.erzeuge(e, mittel, JETZT);
+    assert.ok(a.ok, a.fehler?.join("\n"));
+    const word = paket(a.docx), styles = word.get("word/styles.xml").toString();
+    assert.ok(styles.includes('<w:rFonts w:ascii="' + name + '"'));
+    assert.ok(styles.includes('<w:sz w:val="' + halbpunkt + '"/>'));
+    const doc = word.get("word/document.xml").toString();
+    const anchors = [...doc.matchAll(/<wp:anchor\b[\s\S]*?<\/wp:anchor>/g)].map(m => m[0]);
+    assert.equal(anchors.length, 2);
+    assert.ok(doc.includes("&quot;A&quot; &amp; B"));
+    for (const id of ["leistung", "brutto"]) {
+      const page = a.layout.pages[0], field = page.blocks.find(b => b.id === id);
+      assert.equal(field.dx, e.layoutPositionen[id].dx);
+      const lines = page.lines.filter(line => line.block === id);
+      const x = Math.min(...lines.flatMap(line => line.parts.map(part => part.x)));
+      const anchor = anchors.find(xml => xml.includes('<wp:positionH relativeFrom="page"><wp:posOffset>' + Math.round(x * 12700) + '</wp:posOffset>'));
+      assert.ok(anchor, id);
+      assert.ok(anchor.includes('<wps:txbx><w:txbxContent><w:p>'));
+      assert.ok(anchor.includes('<w:sz w:val="' + halbpunkt + '"/>'));
+      assert.match(anchor, /<wp:positionV relativeFrom="page"><wp:posOffset>\d+<\/wp:posOffset>/);
+    }
+  }
+});
