@@ -575,3 +575,57 @@ test("Separater XML-Export behält dasselbe Profil und dieselben Bytes wie die P
     }
   }
 });
+
+test("Lieferantennummer und Leitweg-Adresse (0204): BT-29, BT-10 und BT-49", async () => {
+  const basis = eingabe({format: "xml", absender: {kontakt: "Buchhaltung"}, empfaenger: {
+    lieferantennummer: "LF-734", referenz: "991-33333TEST-33", endpunktschema: "0204", email: ""}});
+  for (const email of ["", "invoice@example.org"]) {
+    const e = {...basis, empfaenger: {...basis.empfaenger, email}};
+    const a = await E.erzeuge(e, null, JETZT, true);
+    assert.ok(a.ok, a.fehlerText?.join("\n"));
+    assert.equal(a.profil, "xrechnung");
+    const agr = vertrag(xmlLies(a.xmlText));
+    assert.equal(kind(agr, "ram:SellerTradeParty", "ram:ID").text, "LF-734");
+    assert.equal(kind(agr, "ram:BuyerReference").text, e.empfaenger.referenz);
+    const k = kind(agr, "ram:BuyerTradeParty");
+    const adr = kind(k, "ram:URIUniversalCommunication", "ram:URIID");
+    assert.equal(adr.text, e.empfaenger.referenz);
+    assert.equal(adr.attr.schemeID, "0204");
+    if (email) assert.equal(kind(k, "ram:DefinedTradeContact", "ram:EmailURIUniversalCommunication", "ram:URIID").text, email);
+    else assert.equal(alle(k, "ram:EmailURIUniversalCommunication").length, 0);
+  }
+  const falsch = {...basis, empfaenger: {...basis.empfaenger, referenz: "PO-123"}};
+  assert.equal((await E.erzeuge(falsch, null, JETZT, true)).ok, false);
+  const ohneFreigabe = {...basis, empfaenger: {...basis.empfaenger, endpunktschema: "EM"}};
+  assert.equal((await E.erzeuge(ohneFreigabe, null, JETZT, true)).ok, false);
+  const mitUstid = {...basis, absender: {...basis.absender, ustid: "DE123456789"}};
+  const xml = await E.erzeuge(mitUstid, null, JETZT, true);
+  assert.equal(kind(vertrag(xmlLies(xml.xmlText)), "ram:SellerTradeParty", "ram:ID").text, "LF-734");
+});
+
+test("Nullsteuersatz und Steuerbefreiung sind eigene Kategorien der Positionen und der Abrechnung", async () => {
+  for (const kategorie of ["E", "Z"]) {
+    const steuergrund = "Befreiung nach dem für diese Leistung geltenden Tatbestand.";
+    const fall = eingabe({absender: {ustsatz: kategorie}, steuergrund});
+    const aus = await E.erzeuge(fall, mittel, JETZT);
+    assert.ok(aus.ok, aus.fehlerText?.join("\n"));
+    const x = xmlLies(aus.xmlText);
+    const kopf = kind(abrechnung(x), "ram:ApplicableTradeTax");
+    assert.equal(kind(kopf, "ram:CategoryCode").text, kategorie);
+    assert.equal(Number(kind(kopf, "ram:RateApplicablePercent").text), 0);
+    assert.equal(kind(kopf, "ram:CalculatedAmount").text, "0.00");
+    assert.deepEqual(kinder(kopf, "ram:ExemptionReason").map(k => k.text), kategorie === "E" ? [steuergrund] : []);
+    for (const pos of zeilen(x)) {
+      const steuer = kind(pos, "ram:SpecifiedLineTradeSettlement", "ram:ApplicableTradeTax");
+      assert.equal(kind(steuer, "ram:CategoryCode").text, kategorie);
+      assert.equal(Number(kind(steuer, "ram:RateApplicablePercent").text), 0);
+    }
+    const {r} = E.aufbereiten(fall, JETZT);
+    assert.equal(r.steuer, 0n);
+    assert.equal(r.brutto, r.netto);
+    assert.equal(E.textbausteine(r).steuerhinweis.includes(steuergrund), kategorie === "E");
+  }
+  const ohneGrund = eingabe({absender:{ustsatz:"E"}});
+  assert.equal((await E.erzeuge(ohneGrund, null, JETZT, true)).ok, false);
+  assert.equal((await E.erzeuge(eingabe({absender:{ustsatz:"0"}}), null, JETZT, true)).ok, false);
+});

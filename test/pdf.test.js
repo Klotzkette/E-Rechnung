@@ -700,3 +700,15 @@ test("Verschobener Gesamtbetrag: Betrag, Eurozeichen, Beschriftung und Unterstri
   assert.equal((befehle[1].match(/ Tj ET/g) || []).length, 3);
   assert.match(befehle[1], / m [\d.]+ [\d.]+ l S/);
 });
+
+test("Einzeldownload PDF erzeugt denselben Hybridbeleg wie die Gesamtausgabe", async () => {
+  const e = eingabe({empfaenger:{referenz:"BUCH-456"}});
+  const paket = await E.erzeuge(e, mittel, JETZT);
+  const einzeln = await E.erzeuge(e, mittel, JETZT, false, true);
+  assert.ok(einzeln.ok, einzeln.fehlerText?.join("\n"));
+  assert.deepEqual(einzeln.pdf, paket.pdf);
+  assert.deepEqual(einzeln.xml, paket.xml);
+  assert.equal(einzeln.nurPDF, true);
+  assert.equal(einzeln.docx, undefined);
+  assert.equal(einzeln.xlsx, undefined);
+});

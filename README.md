@@ -8,13 +8,23 @@
 
 1. Speichern Sie `E-Rechnung.html` auf dem Desktop und öffnen Sie die Datei mit einem Doppelklick. Das Formular läuft lokal im Browser, auch ohne Internet.
 2. Tragen Sie unter **Meine Angaben** Ihre Absenderdaten ein. Ergänzen Sie Empfänger, Rechnungsdatum, Leistungsbeschreibung und Honorar. Für längere Beschreibungen können Sie mehrere Absätze verwenden. Die Vorschau zeigt den Umbruch auf bis zu drei Rechnungsseiten.
-3. Prüfen Sie die Vorschau. Mit **PDF, Word und Excel speichern** erhalten Sie die Rechnung als ZUGFeRD-PDF mit eingebetteter XML sowie eine Word- und eine Excel-Datei.
+3. Prüfen Sie die Vorschau. Mit **Nur PDF speichern** erhalten Sie die fertige Rechnung mit eingebetteter XML. Mit **PDF, Word und Excel speichern** erhalten Sie die Rechnung als ZUGFeRD-PDF mit eingebetteter XML sowie eine Word- und eine Excel-Datei.
 
 ### Rechnungsformat und Übersendungs-E-Mail
 
 In der Voreinstellung verwendet das Formular das ZUGFeRD-Profil EN 16931. Sind auch die Zusatzangaben für XRechnung vollständig, bettet es die XRechnungs-XML in die PDF ein. Das aktive Profil steht oben im Formular. Mit **Nur XML speichern** können Sie die Rechnungsdaten auch einzeln herunterladen. Verlangt der Empfänger ausdrücklich eine XRechnung, wählen Sie **Nur XRechnung (XML)**. In dieser Einstellung prüft das Formular die erforderlichen Zusatzangaben vor der Ausgabe.
 
 Mit **Übersendungs-E-Mail** erstellen Sie einen Nachrichtentext in der Rechnungssprache. Er übernimmt die Anrede, das Rechnungsdatum, das Format und, falls vorhanden, die Empfängeradresse. Prüfen und bearbeiten Sie den Text, kopieren Sie ihn oder öffnen Sie ihn im E-Mail-Programm. Hängen Sie dort die angegebene PDF- oder XML-Datei an und senden Sie die Nachricht selbst.
+
+### Adressen wiederverwenden
+
+Wenn Sie den Adressbereich verlassen, merkt sich das Formular den Empfänger auf diesem Gerät. Über **Adressbuch öffnen** können Sie auch unvollständige Anschriften wiederfinden, korrigieren, in eine Rechnung übernehmen oder löschen. Ohne Länderangabe gilt Deutschland. Unter **Meine Angaben** können Sie eine Sicherung für einen anderen Browser oder Rechner exportieren und dort einlesen.
+
+### Rechnungen aufbewahren und stornieren
+
+Nach der Ausgabe können Sie die Original-XML in der **Rechnungsübersicht** hinterlegen. Dort können Sie Belege suchen, die ursprüngliche XML wieder herunterladen und eine Leseansicht als PDF oder Word erzeugen. Vorhandene Rechnungs-XMLs können Sie aus einer Datei hinzufügen. Laden Sie wichtige XML-Dateien zusätzlich in Ihren eigenen Rechnungsordner herunter. Der lokale Browserspeicher kann beim Löschen des Profils oder beim Gerätewechsel verloren gehen.
+
+Für einen **Vollstorno** wählen Sie eine eigene Rechnung in der Übersicht aus. Alternativ tragen Sie die ursprünglichen Rechnungsdaten von Hand ein und öffnen **Stornorechnung erstellen**. Geben Sie eine eigene Stornonummer und das Stornodatum an. Der Beleg übernimmt Positionen und Steuer der Ursprungsrechnung und nennt deren Nummer und Datum. Die normale Rechnung trägt den Typcode `380`, der vollständige Storno den Typcode `381`. Die Beträge stehen im Storno positiv. Der Belegtyp gibt an, dass sie gutgeschrieben werden. Die automatische Übernahme unterstützt eigene CII-Rechnungen in EUR. Bei einer UBL-Rechnung können Sie die archivierte XML ansehen und die Angaben für den Storno manuell eintragen. Sie können den Storno auf Deutsch oder Englisch als PDF mit eingebetteter XML, als einzelne XML oder als Word-Datei ausgeben und eine passende Übersendungs-E-Mail vorbereiten.
 
 ### Entwurf bei fehlenden Angaben
 
@@ -41,7 +51,9 @@ Nach dem Speichern finden Sie den ELSTER-Link direkt bei den erzeugten Dateien. 
 <details>
 <summary>Anwendungsbereich und technische Prüfung</summary>
 
-Das Formular ist für Rechnungen mit einem deutschen Umsatzsteuersatz von 19 % oder 7 % ausgelegt. Für steuerfreie Umsätze, Reverse Charge, Gutschriften und Anzahlungen sind andere Angaben erforderlich.
+Geben Sie vollständige Anschriften, eine eindeutige Rechnungsnummer, das Ausstellungsdatum und Art, Umfang und Zeitpunkt der Leistung an. Bei 0 % wählen Sie den zutreffenden Fall. Für eine Steuerbefreiung ist ein Hinweis auf den Befreiungsgrund erforderlich. Das Formular unterstützt pro Rechnung einen Steuersatz. Reverse Charge, Anzahlungen und Abrechnung durch den Leistungsempfänger erfordern eigene Angaben und Verfahren.
+
+Für XRechnung brauchen Sie zusätzlich unter anderem Verkäuferkontakt mit Telefon und E-Mail, die Käuferreferenz und die elektronische Empfängeradresse. Hat der Empfänger dieselbe Leitweg-ID auch als elektronische Adresse vorgegeben, wählen Sie das Schema `0204`. Dann genügt es, die ID einmal als Käuferreferenz einzutragen. Bei Bundesaufträgen geben Sie außerdem Lieferanten- und Bestellnummer an, wenn sie bei Beauftragung mitgeteilt wurden. [§ 5 ERechV](https://www.gesetze-im-internet.de/erechv/__5.html)
 
 Für eine technische Prüfung eignen sich der KoSIT-Validator für XRechnung, Mustangproject für ZUGFeRD und veraPDF für PDF/A-3.
 

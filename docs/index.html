@@ -320,11 +320,16 @@ button.haupt{font-size:.96rem;padding:10px 15px;background:var(--teal);border-co
 button.haupt:hover{background:var(--deep)}
 .exportkarte,.vorschaukarte,#buchung{margin-bottom:14px}
 #rechnungswerkzeuge{margin-top:8px}
-#mailDialog{width:min(35rem,94vw);max-height:90vh;overflow:auto;border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:clamp(16px,3vw,30px)}
-#mailDialog::backdrop{background:rgb(17 33 32 / 45%)}
-#mailDialog h2{margin-top:0}#mailDialog textarea{min-height:8rem}
+#mailDialog,#creditDialog{width:min(35rem,94vw);max-height:90vh;overflow:auto;border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:clamp(16px,3vw,30px)}
+#mailDialog::backdrop,#creditDialog::backdrop{background:rgb(17 33 32 / 45%)}
+#creditDialog .leiste{margin-top:14px}#creditStatus,#creditSource{overflow-wrap:anywhere}
+#mailDialog h2,#creditDialog h2{margin-top:0}#mailDialog textarea{min-height:8rem}
 #mailDialog .hinweis{overflow-wrap:anywhere}#mailOeffnen[aria-disabled=true]{opacity:.55}
 #mailStatus:empty{display:none}
+.archivfenster{width:min(42rem,94vw);max-height:90vh;overflow:auto;overflow-wrap:anywhere;border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:clamp(16px,3vw,30px)}
+.archivfenster::backdrop{background:rgb(17 33 32 / 45%)}.archivfenster .leiste{margin-top:12px}
+#archivDetail pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:18rem;overflow:auto;font-size:.8rem}
+#archivDetail p{margin:.35rem 0}#archivDetail details{margin:.8rem 0}
 #erg{display:grid;gap:8px}
 #erg:not(:empty),#zielzeile:not([hidden]){margin-top:12px}
 .karte{padding:10px 12px;overflow-wrap:anywhere;border-left:3px solid var(--teal)}
@@ -363,6 +368,9 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
 #buchung table{font-variant-numeric:tabular-nums;font-size:.81rem;border-collapse:collapse}
 #buchung th,#buchung td{padding:7px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
 #buchung th{background:var(--pale)}#buchungKopieren{margin-top:8px}
+#adressDialog{width:min(42rem,94vw);max-height:88vh;overflow:auto;border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:clamp(16px,2.4vw,27px)}
+#adressDialog::backdrop{background:rgb(24 42 37 / 45%)}.adresskopf{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#adressDialog .leiste{margin:12px 0}#adressDialog select,#adressDialog input{max-width:100%}#adressListe{width:100%;margin-bottom:8px}#adressDialog h3{margin:8px 0}
 </style>
 </head>
 <body>
@@ -392,7 +400,10 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
     <h2 data-en="Tax">Steuer</h2>
     <label data-en="Tax number">Steuernummer<input id="a_steuernummer" placeholder="12/345/67890"></label>
     <label data-en="VAT identification number">Umsatzsteuer-Identifikationsnummer<input id="a_ustid" placeholder="DE123456789"></label>
-    <label data-en="VAT rate">Umsatzsteuersatz<select id="a_ustsatz"><option value="19">19 %</option><option value="7">7 %</option></select></label>
+    <label data-en="VAT rate">Umsatzsteuersatz<select id="a_ustsatz"><option value="19">19 %</option><option value="7">7 %</option>
+      <option value="Z" data-en="0% – zero-rated (Z)">0 % – Nullsteuersatz (Z)</option>
+      <option value="E" data-en="VAT-exempt (E)">Steuerbefreit (E)</option>
+    </select></label>
     <label data-en="Invoice wording">Schreibweise<select id="a_form"><option value="ich" data-en="Singular – “My tax number”">Einzahl – „Meine Steuernummer“</option><option value="wir" data-en="Plural – “Our tax number”">Mehrzahl – „Unsere Steuernummer“</option></select></label>
     <h2>Bank</h2>
     <label class="breit">IBAN<input id="a_iban" placeholder="DE00 0000 0000 0000 0000 00" autocomplete="off"></label>
@@ -409,6 +420,7 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
     <label data-en="Line below the closing">Zeile unter dem Gruß<input id="a_unterzeile"></label>
   </div>
   <div class="leiste umzug">
+    <button type="button" class="still" id="absenderInsBuch" data-en="Save sender as a contact">Absender als Kontakt speichern</button>
     <button type="button" class="still" id="sich" title="Meine Angaben, gemerkte Empfänger und vergebene Rechnungsnummern als Datei sichern" data-en-title="Back up your details, saved recipients and assigned invoice numbers to a file" data-en="Back up details …">Angaben sichern …</button>
     <button type="button" class="still" id="lad" title="Gesicherte Formulardaten aus einer Datei laden" data-en-title="Import form details from a backup file" data-en="Import details …">Angaben laden …</button>
     <input type="file" id="datei" accept=".json,application/json" hidden>
@@ -424,11 +436,14 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
     <div class="eingabefeld"><label for="lvText" data-en="Service date from">Leistung vom</label><span class="datumgruppe" data-datum><input id="lv" type="date" class="datquelle" tabindex="-1" aria-hidden="true"></span></div>
     <div class="eingabefeld"><label for="lbText" data-en="Until (optional)">Bis (optional)</label><span class="datumgruppe" data-datum><input id="lb" type="date" class="datquelle" tabindex="-1" aria-hidden="true"></span></div>
     <label><span data-en="Payment term in days">Zahlungsziel in Tagen</span><input id="zt" type="number" min="0" max="365" step="1"></label>
+    <label class="breit" id="steuergrundFeld" hidden><span data-en="Reason for the VAT exemption on this invoice">Grund der Steuerbefreiung für diese Rechnung</span>
+      <textarea id="steuergrund" rows="4" maxlength="2400"></textarea></label>
     <label><span data-en="Purchase order number (optional)">Bestellnummer (optional)</span><input id="bestellnummer" autocomplete="off"></label>
   </div>
 </section>
 <section>
   <h2 data-en="Invoice recipient">Rechnungsempfänger</h2>
+  <button type="button" class="still" id="adressbuchOeffnen" aria-haspopup="dialog" aria-controls="adressDialog" data-en="Open address book">Adressbuch öffnen</button>
   <div class="felder">
     <label class="breit"><span data-en="Name or company">Name oder Firma</span><input id="en" list="bekannt" autocomplete="off"></label>
     <datalist id="bekannt"></datalist>
@@ -437,6 +452,9 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
     <label><span data-en="Postcode">PLZ</span><input id="ep"></label>
     <label><span data-en="Town or city">Ort</span><input id="eo"></label>
     <label><span data-en="Country (two-letter code)">Land (Länderkürzel)</span><input id="el" value="DE" placeholder="DE" maxlength="60"></label>
+    <label><span data-en="Supplier number assigned by this recipient (optional)">Lieferantennummer bei diesem Empfänger (optional)</span><input id="lieferantennummer" autocomplete="off"></label>
+    <div class="breit"><button type="button" class="still" id="adresseMerken" data-en="Save address">Anschrift speichern</button>
+    <p class="hinweis" aria-live="polite" id="adressAutoStatus" data-en="The address is saved on this device when you leave the address fields.">Beim Verlassen der Adressfelder wird die Anschrift auf diesem Gerät gespeichert.</p></div>
     <label><span data-en="Salutation">Anrede</span><input id="an"></label>
   </div>
 </section>
@@ -461,7 +479,13 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
   </select></label>
   <p id="profilhinweis" role="status" hidden></p>
   <div class="felder">
-    <label data-xr><span data-en="Recipient email (required for XRechnung)">E-Mail des Empfängers (Pflicht für XRechnung)</span><input required id="em" type="email" autocomplete="off"></label>
+    <label class="breit" data-xr><span data-en="Electronic address specified by the recipient">Vom Empfänger vorgegebene elektronische Adresse</span>
+      <select id="endpunktschema">
+        <option value="EM" data-en="Recipient email (EM)">E-Mail des Empfängers (EM)</option>
+        <option value="0204" data-en="Same Leitweg-ID as the buyer reference (0204)">Dieselbe Leitweg-ID wie in der Käuferreferenz (0204)</option>
+      </select>
+    </label>
+    <label data-xr><span id="empfaengerMailLabel">E-Mail des Empfängers</span><input required id="em" type="email" autocomplete="off"></label>
     <label data-xr><span data-en="Recipient phone (optional)">Telefon des Empfängers (optional)</span><input id="et" type="tel" autocomplete="off"></label>
     <label class="breit"><span id="referenzLabel">Käuferreferenz, z. B. Leitweg-ID (Pflicht für XRechnung)</span><input id="re" autocomplete="off"></label>
   </div>
@@ -506,7 +530,10 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
       <button type="button" id="leer" data-en="Clear form">Formular leeren</button>
     </div>
     <div class="leiste" id="rechnungswerkzeuge">
+      <button type="button" class="still" id="nurPDF" data-en="Save PDF only">Nur PDF speichern</button>
       <button type="button" class="still" id="nurXML" data-en="Save XML only">Nur XML speichern</button>
+      <button type="button" class="still" id="creditOpen" aria-controls="creditDialog" aria-haspopup="dialog" data-en="Create credit note …">Stornorechnung erstellen …</button>
+      <button type="button" id="archivOeffnen" aria-haspopup="dialog" aria-controls="archivDialog" data-en="Invoice archive …">Rechnungsübersicht …</button>
       <button type="button" class="still" id="mailVorschau" aria-controls="mailDialog" aria-haspopup="dialog" data-en="Invoice cover email …">Übersendungs-E-Mail …</button>
     </div>
     <div class="leiste" id="zielzeile" hidden>
@@ -575,6 +602,75 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
 <p id="elsterHinweis" class="pruefhinweis"><a href="https://www.elster.de/eportal/e-rechnung" target="_blank" rel="noopener noreferrer" data-en="View the invoice in the ELSTER viewer">Rechnung im ELSTER-Checker ansehen</a>.
   <span data-en="For a visual check, choose your saved invoice XML file there at your own discretion.">Für eine Sichtprüfung wählen Sie dort auf eigene Verantwortung Ihre gespeicherte Rechnungs-XML aus.</span></p>
 </main>
+<dialog id="adressDialog" aria-labelledby="adressTitel">
+  <div class="adresskopf"><h2 id="adressTitel" data-en="Address book">Adressbuch</h2><button type="button" id="adressSchliessen" data-en="Close">Schließen</button></div>
+  <label><span data-en="Search addresses">Anschriften durchsuchen</span><input type="search" id="adressSuche" autocomplete="off"></label>
+  <label><span data-en="Saved addresses">Gespeicherte Anschriften</span><select id="adressListe" size="5"></select></label>
+  <div class="leiste"><button type="button" id="adressUebernehmen" data-en="Use recipient">Empfänger übernehmen</button><button type="button" id="adressBearbeiten" data-en="Edit">Bearbeiten</button><button type="button" id="adressLoeschen" data-en="Delete …">Löschen …</button></div>
+  <div hidden id="adressEditor"><h3 data-en="Edit address">Anschrift bearbeiten</h3><div class="felder" id="adressEingaben"></div>
+  <div class="leiste"><button type="button" id="adressAnwenden" data-en="Save changes">Änderungen speichern</button><button type="button" id="adressAbbruch" data-en="Cancel">Abbrechen</button></div></div>
+  <div hidden id="adressFrage"><p data-en="Remove the selected address from the address book?">Ausgewählte Anschrift aus dem Adressbuch entfernen?</p><p id="adressOpfer"></p>
+  <div class="leiste"><button type="button" id="adressLassen" data-en="Cancel">Abbrechen</button><button type="button" id="adressEndgueltig" data-en="Delete address">Anschrift löschen</button></div></div>
+  <details><summary data-en="Address book file">Adressbuchdatei</summary><div class="leiste">
+    <button type="button" id="adressSichern" data-en="Download address book">Adressbuch herunterladen</button><button type="button" id="adressLaden" data-en="Merge addresses from a file …">Anschriften aus Datei ergänzen …</button>
+    <input id="adressDatei" type="file" accept=".json,application/json" hidden></div></details>
+  <p class="hinweis" id="adressStatus" role="status"></p>
+</dialog>
+
+<dialog id="creditDialog" aria-labelledby="creditTitle">
+  <h2 id="creditTitle" data-en="Cancel an invoice in full">Rechnung vollständig stornieren</h2>
+  <p class="hinweis" id="creditSource"></p>
+  <div class="felder">
+    <label><span data-en="Original invoice number">Ursprüngliche Rechnungsnummer</span><input id="creditOriginalNumber" maxlength="160" autocomplete="off"></label>
+    <label><span data-en="Original invoice date">Ursprüngliches Rechnungsdatum</span><input id="creditOriginalDate" type="date"></label>
+    <label><span data-en="New credit note number">Neue Stornonummer</span><input id="creditNumber" maxlength="160" autocomplete="off"></label>
+    <label><span data-en="Credit note date">Stornodatum</span><input id="creditDate" type="date"></label>
+    <label><span data-en="Document language">Dokumentsprache</span><select id="creditLang"><option value="de">Deutsch</option><option value="en">English</option></select></label>
+    <label class="breit"><span data-en="Reason (optional)">Begründung (optional)</span><textarea rows="2" id="creditReason" maxlength="1000"></textarea></label>
+  </div>
+  <div class="leiste">
+    <button id="creditPdf" type="button" class="haupt" data-en="Download PDF">PDF herunterladen</button>
+    <button id="creditWord" type="button" data-en="Download Word">Word herunterladen</button>
+    <button id="creditXml" type="button" data-en="Download XML">XML herunterladen</button>
+    <button id="creditMail" type="button" data-en="Cover email …">Übersendungs-E-Mail …</button>
+    <button id="creditClose" type="button" data-en="Close">Schließen</button>
+  </div>
+  <p id="creditStatus" role="status" style="white-space:pre-line"></p>
+</dialog>
+<dialog id="archivFrage" class="archivfenster" aria-labelledby="archivFrageTitel">
+  <h2 id="archivFrageTitel" data-en="Keep the original XML in the invoice archive?">Original-XML in der Rechnungsübersicht hinterlegen?</h2>
+  <p id="archivFrageDatei"></p>
+  <p class="hinweis" data-en="The invoice will be available in this browser on this device. Download the XML to keep an independent backup.">Die Rechnung lässt sich in diesem Browser auf diesem Gerät wieder aufrufen. Für eine unabhängige Sicherung die XML-Datei herunterladen.</p>
+  <div class="leiste">
+    <button id="archivJa" type="button" class="haupt" data-en="Save in archive">Im Archiv speichern</button>
+    <button id="archivNein" type="button" data-en="Skip">Überspringen</button>
+    <button id="archivKopie" type="button" data-en="Download XML">XML herunterladen</button>
+  </div>
+  <p id="archivFrageStatus" role="status"></p>
+</dialog>
+<dialog id="archivDialog" class="archivfenster" aria-labelledby="archivTitel">
+  <h2 id="archivTitel" data-en="Invoice archive">Rechnungsübersicht</h2>
+  <p class="hinweis" data-en="Original XML files saved in this browser. You can also add invoices from a file on your device.">Hier stehen die in diesem Browser hinterlegten Original-XML-Dateien. Sie können auch Rechnungen von Ihrem Gerät hinzufügen.</p>
+  <div class="felder">
+    <label class="breit"><span data-en="Search by number, date or name">Nach Nummer, Datum oder Namen suchen</span><input id="archivSuche" type="search" autocomplete="off"></label>
+    <label class="breit"><span data-en="Invoices and credit notes">Rechnungen und Stornorechnungen</span><select id="archivListe" size="5"></select></label>
+  </div>
+  <div class="leiste">
+    <button id="archivAnsicht" type="button" disabled data-en="View details">Beleg ansehen</button>
+    <button id="archivXml" type="button" disabled data-en="Download original XML">Original-XML herunterladen</button>
+    <button id="archivPdf" type="button" disabled data-en="PDF reading copy">Leseansicht als PDF</button>
+    <button id="archivWord" type="button" disabled data-en="Word reading copy">Leseansicht als Word</button>
+    <button id="archivStorno" type="button" disabled data-en="Create credit note …">Stornorechnung erstellen …</button>
+  </div>
+  <div id="archivDetail" hidden></div>
+  <div class="leiste">
+    <button id="archivImportWahl" type="button" data-en="Add XML files …">XML-Dateien hinzufügen …</button>
+    <input id="archivImport" type="file" accept=".xml,application/xml,text/xml" multiple hidden>
+    <button id="archivZu" type="button" data-en="Close">Schließen</button>
+  </div>
+  <p class="hinweis" role="status" id="archivStatus"></p>
+</dialog>
+
 <dialog id="mailDialog" aria-labelledby="mailTitel">
   <h2 id="mailTitel" data-en="Invoice cover email">Übersendungs-E-Mail</h2>
   <div class="felder">
@@ -595,7 +691,7 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
 <footer class="spalte">
   <p data-en="Your invoice is created entirely on this device. Nothing is uploaded.">Die Rechnung entsteht vollständig auf diesem Gerät. Es wird nichts hochgeladen. <span id="merkt">Ihre Absender- und Standardangaben werden auf Wunsch gespeichert. Dieser Browser merkt sich außerdem die zuletzt verwendeten Empfänger und die vergebenen Rechnungsnummern – solange er die Daten dieser Seite behält. In privaten Fenstern, beim Löschen der Website-Daten und in manchen Browsern nach längerer Pause gehen sie verloren; unter „Meine Angaben“ lassen sie sich deshalb als Datei sichern.</span> <button type="button" class="still" id="vergiss" data-en="Delete saved details">Gemerktes löschen</button></p>
   <p id="dateihinweis" hidden data-en="You opened a local HTML file. Chrome and Edge may allow other local HTML files to read saved details. Only open HTML files from trusted sources.">Diese Seite wurde als lokale Datei geöffnet. In Chrome und Edge können andere lokal geöffnete HTML-Dateien unter Umständen die gemerkten Angaben lesen. Öffnen Sie nur HTML-Dateien aus vertrauenswürdigen Quellen.</p>
-  <p data-en="The default is a ZUGFeRD PDF/A-3. It embeds XRechnung XML when all XRechnung details are provided and EN 16931 XML otherwise. You can also choose a ZUGFeRD EN 16931 PDF or a standalone XRechnung XML. It covers invoices with a single German VAT rate, payable in full. Excluded cases include VAT exemptions, small-business exemptions, reverse charge and other invoices without German VAT, mixed VAT rates, disbursements, advance or final invoices, early-payment discounts, credit notes and corrections.">Voreingestellt ist ein ZUGFeRD-PDF/A-3. Bei vollständigen XRechnungsangaben enthält es XRechnungs-XML, andernfalls XML im Profil EN 16931. Alternativ können Sie ein ZUGFeRD-PDF im Profil EN 16931 oder eine eigenständige XRechnungs-XML wählen. Abgedeckt ist der Normalfall: eine Rechnung mit deutscher Umsatzsteuer zu einem einzigen Steuersatz, zahlbar ohne Abzug. Nicht dazu gehören steuerfreie Umsätze, Kleinunternehmer, Reverse Charge und andere Rechnungen ohne deutsche Umsatzsteuer (häufig bei Kunden im Ausland), mehrere Steuersätze in einer Rechnung, durchlaufende Posten (etwa verauslagte Gerichtskosten), Voraus-, Anzahlungs- und Schlussrechnungen, Skonto, Gutschriften und Korrekturen.</p>
+  <p data-en="The default is a ZUGFeRD PDF/A-3. It embeds XRechnung XML when all XRechnung details are provided and EN 16931 XML otherwise. You can also choose a ZUGFeRD EN 16931 PDF or a standalone XRechnung XML. Choose one VAT treatment for the entire invoice: 19%, 7%, zero-rated (Z) or exempt (E) with the reason for exemption. The form covers invoices payable in full. Excluded cases include reverse charge, intra-Community supplies, mixed VAT rates, disbursements, advance or final invoices, early-payment discounts, partial credits and replacement invoices. You can cancel a supported invoice in full using a separate credit note.">Voreingestellt ist ein ZUGFeRD-PDF/A-3. Bei vollständigen XRechnungsangaben enthält es XRechnungs-XML, andernfalls XML im Profil EN 16931. Alternativ können Sie ein ZUGFeRD-PDF im Profil EN 16931 oder eine eigenständige XRechnungs-XML wählen. Für die gesamte Rechnung gilt eine Steuerkategorie: 19 %, 7 %, Nullsteuersatz (Z) oder Steuerbefreiung (E) mit Begründung. Das Formular geht von einer Zahlung ohne Abzug aus. Nicht abgedeckt sind Reverse Charge, innergemeinschaftliche Lieferungen, mehrere Steuersätze in einer Rechnung, durchlaufende Posten (etwa verauslagte Gerichtskosten), Voraus-, Anzahlungs- und Schlussrechnungen, Skonto, Teilstornos und Ersatzrechnungen. Eine unterstützte Rechnung können Sie mit einer eigenen Stornorechnung vollständig aufheben.</p>
   <p data-en="Printing this page does not include the invoice XML. To print your invoice, open the saved PDF.">Der Druck dieser Seite über den Browser ergibt keine E-Rechnung, weil dabei keine XML eingebettet wird. Drucken Sie bei Bedarf die gespeicherte PDF.</p>
   <details><summary data-en="Font and licence">Schrift und Lizenz</summary><pre id="lizenz"><span data-en="Rechnung Serif and Rechnung Sans (regular and bold) are renamed Latin subsets of Liberation Serif and Liberation Sans 2.1.5, with hinting removed.">Rechnung Serif und Rechnung Sans (jeweils Standard und Fett) sind umbenannte Teilmengen von Liberation Serif und Liberation Sans 2.1.5: auf lateinische Zeichen verkleinert, ohne Hinting.</span>
 
@@ -2767,7 +2863,7 @@ WFlaIAAAAAAAACSfAAAPhAAAtsNYWVogAAAAAAAAYpcAALeHAAAY2XBhcmEAAAAAAAMAAAACZmYAAPKn
    PDF/A-3b mit eingebetteter XML. Keine fremden Bibliotheken; läuft im Browser und in Node. */
 const ERechnung = (() => {
 "use strict";
-const VERSION = "2.4";
+const VERSION = "2.5";
 const MONATE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const LAENDER = {AT: "Österreich", CH: "Schweiz", FR: "Frankreich", NL: "Niederlande", BE: "Belgien", LU: "Luxemburg", IT: "Italien",
@@ -2985,11 +3081,16 @@ function aufbereiten(e, heute = new Date()) {
 
   const k = e.empfaenger || {};
   const E = {};
-  for (const f of ["name", "zusatz", "strasse", "plz", "ort", "land", "email", "telefon", "referenz"]) E[f] = sauber(k[f]);
+  for (const f of ["name", "zusatz", "strasse", "plz", "ort", "land", "email", "telefon", "referenz", "lieferantennummer"]) E[f] = sauber(k[f]);
   if (e.format === "zugferd") {
     E.email = "";
     E.telefon = "";
   }
+  E.endpunktschema = e.format !== "zugferd" && k.endpunktschema === "0204" ? "0204" : "EM";
+  E.endpunkt = E.endpunktschema === "0204" ? (istLeitweg(E.referenz) ? E.referenz : "") : E.email;
+  if (E.endpunktschema === "0204" && E.referenz && !E.endpunkt)
+    melde("Käuferreferenz: Bitte die vom Empfänger vorgegebene Leitweg-ID einschließlich Prüfziffer eingeben.",
+      "Buyer reference: Enter the recipient’s specified Leitweg-ID including its check digits.");
   E.land = landKuerzel(E.land) || "DE";
   for (const [f, name, field] of [["name", "Name des Empfängers", "name"], ["strasse", "Straße des Empfängers", "street"], ["plz", "PLZ des Empfängers", "postal code"], ["ort", "Ort des Empfängers", "town or city"]])
     if (!E[f]) melde(name + " fehlt.", `The recipient’s ${field} is missing.`);
@@ -3024,9 +3125,15 @@ function aufbereiten(e, heute = new Date()) {
   r.von = von;
   r.bis = bis;
 
-  r.satz = versuch(() => dez(a.ustsatz === undefined || a.ustsatz === "" ? STANDARD.ustsatz : a.ustsatz, "Umsatzsteuersatz", "VAT rate", sprache), 190000n);
-  if (r.satz <= 0n || r.satz > 1000000n) {
-    melde("Dieses Formular deckt nur Rechnungen mit Umsatzsteuer ab. Steuerfreie Fälle, Kleinunternehmer und Reverse Charge bitte einzeln erstellen.", "This form is for invoices with VAT. Prepare tax-exempt, small-business and reverse-charge invoices separately.");
+  r.steuerkategorie = a.ustsatz === "Z" || a.ustsatz === "E" ? a.ustsatz : "S";
+  r.steuergrund = r.steuerkategorie === "E" ? sauber(e.steuergrund) : "";
+  if (r.steuerkategorie === "E" && !r.steuergrund)
+    melde("Grund der Steuerbefreiung fehlt.", "Enter the reason for the VAT exemption.");
+  if (r.steuergrund.length > 2400)
+    melde("Grund der Steuerbefreiung: Bitte auf 2400 Zeichen kürzen.", "Limit the VAT exemption reason to 2400 characters.");
+  r.satz = r.steuerkategorie !== "S" ? 0n : versuch(() => dez(a.ustsatz === undefined || a.ustsatz === "" ? STANDARD.ustsatz : a.ustsatz, "Umsatzsteuersatz", "VAT rate", sprache), 190000n);
+  if (r.steuerkategorie === "S" && (r.satz <= 0n || r.satz > 1000000n)) {
+    melde("Bitte den passenden Umsatzsteuersatz oder ausdrücklich Nullsteuersatz (Z) oder Steuerbefreiung (E) wählen.", "Select the applicable VAT rate, zero-rated (Z) or VAT-exempt (E).");
     r.satz = 190000n;
   }
   r.pos = [];
@@ -3071,7 +3178,9 @@ function aufbereiten(e, heute = new Date()) {
   const zusatz = [
     [A.telefon, "Telefonnummer des Absenders", "sender phone number", "Meine Angaben: Telefonnummer"],
     [A.email, "E-Mail-Adresse des Absenders", "sender email address", "Meine Angaben: E-Mail-Adresse"],
-    [E.email, "E-Mail-Adresse des Empfängers", "recipient email address", "E-Mail-Adresse des Empfängers"],
+    E.endpunktschema === "0204"
+      ? [E.endpunkt, "Leitweg-ID als elektronische Empfängeradresse", "Leitweg-ID as the recipient’s electronic address", "Leitweg-ID als elektronische Empfängeradresse"]
+      : [E.email, "E-Mail-Adresse des Empfängers", "recipient email address", "E-Mail-Adresse des Empfängers"],
   ];
   if (e.format) zusatz.push(
     [sauber(a.kontakt), "Kontaktperson oder Abteilung", "contact person or department", "Meine Angaben: Kontaktperson oder Abteilung"],
@@ -3096,9 +3205,12 @@ function aufbereiten(e, heute = new Date()) {
     }
   }
   // Hinweise zum Inhalt stehen hinter denen zum Profil
-  if (landOk(E.land) && E.land !== "DE") hinweis(`Der Empfänger sitzt im Ausland (${landName(E.land)}). Dieses Formular weist immer deutsche Umsatzsteuer aus. ` +
+  if (landOk(E.land) && E.land !== "DE" && r.steuerkategorie === "S") hinweis(`Der Empfänger sitzt im Ausland (${landName(E.land)}). Dieses Formular weist immer deutsche Umsatzsteuer aus. ` +
     "Bei Leistungen an Unternehmen im Ausland ist das häufig falsch, und zu Unrecht ausgewiesene Steuer schulden Sie dem Finanzamt trotzdem. Bitte vor dem Versand prüfen.",
     `The recipient is abroad (${landName(E.land, "en")}). This form always charges German VAT. Check before sending: German VAT is often inapplicable to services supplied to foreign businesses, and incorrectly invoiced VAT can still be payable.`);
+  if (landOk(E.land) && E.land !== "DE" && r.steuerkategorie !== "S")
+    hinweis("Der Empfänger sitzt im Ausland. Bitte Leistungsort und Steuerkategorie prüfen. Reverse Charge und innergemeinschaftliche Lieferungen sind eigene Steuerkategorien.",
+      "The recipient is abroad. Check the place of supply and VAT treatment. Reverse charge and intra-Community supplies have separate VAT categories.");
   // erst ab dem Beginn nach dem Rechnungsdatum: wer den laufenden Monat abrechnet, soll keinen Hinweis bekommen
   if (r.von > r.datum) hinweis(`Bitte prüfen: ${r.von.getTime() === r.bis.getTime() ? "Das Leistungsdatum liegt" : "Der Leistungszeitraum beginnt"} nach dem Rechnungsdatum (${lang(r.datum)}). ` +
     "Für Voraus- oder Anzahlungsrechnungen über noch nicht erbrachte Leistungen ist dieses Formular nicht gedacht; die XML weist eine gewöhnliche Rechnung aus.",
@@ -3122,11 +3234,15 @@ function textbausteine(r) {
   t.kopf = [(en ? "Invoice number " : "Rechnungsnummer ") + r.nummer];
   t.kopf.push(leistungszeile(r.von, r.bis, sprache));
   if (E.referenz) t.kopf.push((en ? "Your reference: " : "Ihre Referenz: ") + E.referenz);
+  if (E.lieferantennummer) t.kopf.push((en ? "Supplier number: " : "Lieferantennummer: ") + E.lieferantennummer);
   if (r.bestellnummer) t.kopf.push((en ? "Purchase order: " : "Bestellnummer: ") + r.bestellnummer);
   t.positionen = r.pos.map(p => [p.zeile + (/[.?!]$/.test(p.zeile) ? "" : ":"), geld(p.netto, sprache)]);
   t.summen = [];
   if (r.pos.length > 1) t.summen.push([en ? "Subtotal (net):" : "Zwischensumme (netto):", geld(r.netto, sprache)]);
-  t.summen.push([en ? `VAT at ${zahl(r.satz, sprache)}%:` : `zzgl. USt. von ${zahl(r.satz)}%:`, geld(r.steuer, sprache)]);
+  const steuerlabel = r.steuerkategorie === "E" ? (en ? "VAT exempt:" : "Steuerbefreit:")
+    : en ? `VAT at ${zahl(r.satz, sprache)}%:` : `zzgl. USt. von ${zahl(r.satz)}%:`;
+  t.summen.push([steuerlabel, geld(r.steuer, sprache)]);
+  t.steuerhinweis = r.steuergrund ? (en ? "VAT exemption: " : "Steuerbefreiung: ") + r.steuergrund : "";
   t.gesamt = [en ? "Amount due:" : "Gesamtbetrag:", geld(r.brutto, sprache)];
   t.zahlung = en ? `Please transfer the amount ${r.fristBrief} to the following account:`
     : `Bitte überweisen Sie den Betrag ${r.fristBrief} auf das folgende Konto:`;
@@ -3144,6 +3260,7 @@ function textbausteine(r) {
 }
 function alleTexte(t) {
   const out = [t.ortdatum, t.titel, t.anrede, t.einleitung, t.gesamt[0], t.gesamt[1], t.zahlung, t.gruss, t.unterzeile, "EUR", ...t.anschrift, ...t.kopf, ...t.absender];
+  if (t.steuerhinweis) out.push(t.steuerhinweis);
   for (const p of [...t.positionen, ...t.summen, ...t.bank]) out.push(p[0], p[1]);
   for (const s of t.steuer) out.push(s.label, s.wert);
   return out;
@@ -3195,7 +3312,7 @@ function xmlBauen(r) {
     const st = li.el("ram:SpecifiedLineTradeSettlement");
     const tax = st.el("ram:ApplicableTradeTax");
     tax.el("ram:TypeCode", "VAT");
-    tax.el("ram:CategoryCode", "S");
+    tax.el("ram:CategoryCode", r.steuerkategorie);
     tax.el("ram:RateApplicablePercent", satz);
     st.el("ram:SpecifiedTradeSettlementLineMonetarySummation").el("ram:LineTotalAmount", f2(p.netto));
   });
@@ -3203,9 +3320,10 @@ function xmlBauen(r) {
   const ref = E.referenz || (prof.name === "xrechnung" ? r.nummer : "");   // BT-10 ist bei XRechnung Pflicht (BR-DE-15)
   if (ref) agr.el("ram:BuyerReference", ref);
   const v = agr.el("ram:SellerTradeParty");
-  // Ohne USt-IdNr. verlangt die Norm eine weitere Kennung des Verkäufers (BR-CO-26: BT-29, BT-30 oder BT-31);
-  // dann steht die Steuernummer zusätzlich als Verkäuferkennung (BT-29) da.
-  if (!A.ustid && A.steuernummer) v.el("ram:ID", A.steuernummer);
+  // Eine vom Käufer zugeteilte Lieferantennummer gehört in BT-29. Andernfalls erfüllt
+  // die vorhandene Steuernummer bei fehlender USt-IdNr. weiterhin BR-CO-26.
+  const verkaeuferkennung = E.lieferantennummer || (!A.ustid && A.steuernummer);
+  if (verkaeuferkennung) v.el("ram:ID", verkaeuferkennung);
   v.el("ram:Name", A.name);
   if (A.telefon || A.email) {
     const dc = v.el("ram:DefinedTradeContact");
@@ -3223,9 +3341,9 @@ function xmlBauen(r) {
   if (A.steuernummer) v.el("ram:SpecifiedTaxRegistration").el("ram:ID", A.steuernummer).mit("schemeID", "FC");
   const kf = agr.el("ram:BuyerTradeParty");
   kf.el("ram:Name", E.name);
-  if (E.telefon) {
+  if (E.telefon || E.email) {
     const kontakt = kf.el("ram:DefinedTradeContact");
-    kontakt.el("ram:TelephoneUniversalCommunication").el("ram:CompleteNumber", E.telefon);
+    if (E.telefon) kontakt.el("ram:TelephoneUniversalCommunication").el("ram:CompleteNumber", E.telefon);
     if (E.email) kontakt.el("ram:EmailURIUniversalCommunication").el("ram:URIID", E.email);
   }
   ad = kf.el("ram:PostalTradeAddress");
@@ -3234,7 +3352,7 @@ function xmlBauen(r) {
   if (E.zusatz) ad.el("ram:LineTwo", E.zusatz);
   ad.el("ram:CityName", E.ort);
   ad.el("ram:CountryID", E.land);
-  if (E.email) kf.el("ram:URIUniversalCommunication").el("ram:URIID", E.email).mit("schemeID", "EM");
+  if (E.endpunkt) kf.el("ram:URIUniversalCommunication").el("ram:URIID", E.endpunkt).mit("schemeID", E.endpunktschema);
   if (r.bestellnummer) agr.el("ram:BuyerOrderReferencedDocument").el("ram:IssuerAssignedID", r.bestellnummer);
   tx.el("ram:ApplicableHeaderTradeDelivery").el("ram:ActualDeliverySupplyChainEvent").datum("ram:OccurrenceDateTime", r.bis);
   const st = tx.el("ram:ApplicableHeaderTradeSettlement");
@@ -3249,8 +3367,9 @@ function xmlBauen(r) {
   const t = st.el("ram:ApplicableTradeTax");
   t.el("ram:CalculatedAmount", f2(r.steuer));
   t.el("ram:TypeCode", "VAT");
+  if (r.steuerkategorie === "E") t.el("ram:ExemptionReason", r.steuergrund);
   t.el("ram:BasisAmount", f2(r.netto));
-  t.el("ram:CategoryCode", "S");
+  t.el("ram:CategoryCode", r.steuerkategorie);
   t.el("ram:RateApplicablePercent", satz);
   if (r.von.getTime() !== r.bis.getTime()) {
     const bp = st.el("ram:BillingSpecifiedPeriod");
@@ -3712,6 +3831,12 @@ class Satz {
     this.schreib(`0.75 w ${z2(x0)} ${z2(SEITE_H - (this.y + 10.6 * this.gr / 11))} m ${z2(xb)} ${z2(SEITE_H - (this.y + 10.6 * this.gr / 11))} l S\n`);
     this.block = null;
     this.vor(2);
+    if (t.steuerhinweis) {
+      const zeilen = this.absatzZeilen(t.steuerhinweis, RECHTS - LINKS);
+      this.platz(Math.min(zeilen.length, 2));
+      this.blocksatz(zeilen, RECHTS - LINKS);
+      this.vor();
+    }
     const zz = this.absatzZeilen(t.zahlung, RECHTS - LINKS);   // mit dem Fälligkeitstag meist zwei Zeilen – gesetzt wie die Einleitung
     const bank = t.bank.flatMap(b => b[1] ? this.umbrechen(b[1], RECHTS - X_BANK).map((z, j) => [j ? "" : b[0], z])
       : this.umbrechen(b[0], RECHTS - LINKS).map(z => [z, ""]));      // Wert in seiner Spalte, Kontoinhaber über die ganze Breite
@@ -3850,7 +3975,7 @@ function xmpPaket(prof, titel, autor, betreff, werkzeug, zeit) {
 }
 
 async function pdfBauen(r, satz, xml, reg, fett, icc, jetzt) {
-  const en = r.sprache === "en", art = en ? "Invoice" : "Rechnung";
+  const en = r.sprache === "en", art = r.dokumentart || (en ? "Invoice" : "Rechnung");
   const seitenzahl = satz.seiten.length;
   const objs = [];
   const neu = () => { objs.push(null); return objs.length; };
@@ -3913,7 +4038,7 @@ async function pdfBauen(r, satz, xml, reg, fett, icc, jetzt) {
   let betreff = titel;
   if (xml) {
     const prof = r.profil;
-    betreff = en ? `Invoice ${r.nummer} dated ${iso(r.datum)} for ${r.E.name}` : `Rechnung ${r.nummer} vom ${iso(r.datum)} an ${r.E.name}`;
+    betreff = en ? `${art} ${r.nummer} dated ${iso(r.datum)} for ${r.E.name}` : `${art} ${r.nummer} vom ${iso(r.datum)} an ${r.E.name}`;
     const ef = obj(await strom(`/Type /EmbeddedFile /Subtype /text#2Fxml /Params << /CreationDate (${pdfZeit}) /ModDate (${pdfZeit}) /Size ${xml.length} >>`, xml));
     const fs = obj(`<< /Type /Filespec /F (${prof.datei}) /UF (${prof.datei}) /Desc (${en ? "Invoice data according to" : "Rechnungsdaten nach"} EN 16931 \\(ZUGFeRD/Factur-X, CII\\)) ` +
       `/AFRelationship /Alternative /EF << /F ${ef} 0 R /UF ${ef} 0 R >> >>`);
@@ -4175,6 +4300,10 @@ function officeXlsx(r) {
     row(vat, [textCell("B" + vat, en ? "VAT" : "Umsatzsteuer"), numberCell("E" + vat, Number(r.satz) / 1000000, 6),
       formulaCell("F" + vat, "ROUND(F" + net + "*E" + vat + ",2)", f2(r.steuer))]),
     row(gross, [textCell("B" + gross, en ? "Gross amount" : "Gesamtbetrag", 1), formulaCell("F" + gross, "F" + net + "+F" + vat, f2(r.brutto))]));
+  if (r.steuergrund) {
+    const n = gross + 1;
+    details.push(row(n, [textCell("A" + n, en ? "VAT exemption" : "Steuerbefreiung"), textCell("B" + n, r.steuergrund, 4)]));
+  }
   const overview = [headers(1, ledger.headers), row(2, [
     textCell("A2", ledger.number), numberCell("B2", ledger.dateSerial, 2), textCell("C2", ledger.addressLines.join("\n"), 4),
     formulaCell("D2", title + "!F" + gross, f2(ledger.grossCents)), formulaCell("E2", title + "!F" + net, f2(ledger.netCents)),
@@ -4202,7 +4331,7 @@ function officeXlsx(r) {
       '" sheetId="1" r:id="summary"/><sheet name="' + title + '" sheetId="2" r:id="details"/></sheets><calcPr calcId="1" fullCalcOnLoad="1"/></workbook>'],
     ["xl/_rels/workbook.xml.rels", officeRelations([["summary", "worksheet", "worksheets/sheet1.xml"], ["details", "worksheet", "worksheets/sheet2.xml"], ["styles", "styles", "styles.xml"]])],
     ["xl/styles.xml", styles], ["xl/worksheets/sheet1.xml", sheet([25, 28, 54, 25, 43, 26, 29, 18], overview, "H2")],
-    ["xl/worksheets/sheet2.xml", sheet([20, 54, 16, 20, 23, 24], details, "F" + gross)]
+    ["xl/worksheets/sheet2.xml", sheet([20, 54, 16, 20, 23, 24], details, "F" + (gross + (r.steuergrund ? 1 : 0)))]
   ]);
 }
 
@@ -4303,7 +4432,7 @@ function officeDocx(r, scene) {
 
 /* erzeuge(eingabe, {normal, fett, icc}, jetzt) → {ok:false, fehler, hinweise[, zeichen: nicht druckbare Zeichen]} oder
    {ok:true, pdf:Uint8Array|null, xml:Uint8Array, docx:Uint8Array, xlsx:Uint8Array, xmlText, profil, profilText, namen:{pdf, xml}, summen, seiten, hinweise} */
-async function erzeuge(e, mittel, jetzt = new Date(), nurRechnungsXML = false) {
+async function erzeuge(e, mittel, jetzt = new Date(), nurRechnungsXML = false, nurPDF = false) {
   if (umfangZuGross(e)) return {ok: false, fehler: [seitenmeldung("de")], fehlerText: [seitenmeldung(e?.sprache)], hinweise: [], hinweisText: []};
   const {r, fehler, fehlerText, hinweise, hinweisText} = aufbereiten(e, jetzt);
   if (fehler.length) return {ok: false, fehler, fehlerText, hinweise, hinweisText};
@@ -4340,13 +4469,14 @@ async function erzeuge(e, mittel, jetzt = new Date(), nurRechnungsXML = false) {
   satz.abschliessen(r, e.layoutPositionen);
   if (!satz.passt) return {ok: false, fehler: [seitenmeldung("de")], fehlerText: [seitenmeldung(r.sprache)], hinweise, hinweisText};
   const {pdf, seiten} = e.format === "xml" ? {pdf: null, seiten: satz.seiten.length} : await pdfBauen(r, satz, xml, reg, fett, mittel.icc, jetzt);
+  if (nurPDF) return {...ergebnis, pdf, seiten, nurPDF:true};
   const docx = officeDocx(r, satz.layout), xlsx = officeXlsx(r);
   return {...ergebnis, docx, xlsx, layout: satz.layout, pdf, seiten};
 }
 
 // Freie Begleitdokumente nutzen dieselben Schriften und Seitenmaße wie die Rechnung.
 // Ein normaler PDF-Brief enthält weder Rechnungs-XML noch ZUGFeRD-Metadaten.
-async function briefdatei(d, mittel, format) {
+async function briefdatei(d, mittel, format, hybrid = null) {
   const pdf = format === "pdf";
   if (!pdf && format !== "docx") throw new Error("Unbekanntes Dateiformat");
   const [reg, fett] = rechnungsschriften(mittel, d.schrift);
@@ -4377,7 +4507,8 @@ async function briefdatei(d, mittel, format) {
   for (const p of d.zeilen) absatz(p);
   satz.abschliessen({...d, seitentitel: d.titel});
   if (!pdf) return officeDocx(d, satz.layout);
-  return (await pdfBauen(d, satz, null, reg, fett, mittel.icc, new Date())).pdf;
+  const kopf = hybrid ? {...d, ...hybrid.kopf, profil: PROFILE[hybrid.profil]} : d;
+  return (await pdfBauen(kopf, satz, hybrid?.xml || null, reg, fett, mittel.icc, new Date())).pdf;
 }
 
 // Rohwerte bleiben auch dann verfügbar, wenn einzelne Pflichtfelder, Daten oder Preise fehlen.
@@ -4399,6 +4530,7 @@ function rechnungsentwurf(e) {
   feld(t("Datum","Date"), e.datumsText || e.datum, {rechts:true});
   feld(t("Käuferreferenz","Buyer reference"), k.referenz);
   feld(t("Bestellnummer","Order number"), e.bestellnummer);
+  feld(t("Lieferantennummer","Supplier number"), k.lieferantennummer);
   text(e.anrede,{abstand:1});
   text(e.leistung,{abstand:.6});
   feld(t("Leistung vom","Service from"),e.vonText || e.leistung_von);
@@ -4414,12 +4546,13 @@ function rechnungsentwurf(e) {
   // Nur vollständig eingegebene Preise und Steuersätze ergeben eine Summe.
   const {r} = aufbereiten(e);
   let satz = null;
-  try { satz = dez(a.ustsatz,"","",e.sprache); } catch { /* noch offen */ }
+  try { satz = ["E", "Z"].includes(a.ustsatz) ? 0n : dez(a.ustsatz,"","",e.sprache); } catch { /* noch offen */ }
   if (pos.length && pos.length === r.pos.length && satz === r.satz) {
     text(t("Netto","Net") + ": EUR " + geld(r.netto,e.sprache), {abstand:.8});
     text(t("Umsatzsteuer","VAT") + " (" + zahl(satz,e.sprache) + " %): EUR " + geld(r.steuer,e.sprache));
     text(t("Gesamt","Total") + ": EUR " + geld(r.brutto,e.sprache), {fett:true});
   } else feld(t("Umsatzsteuersatz (%)","VAT rate (%)"), a.ustsatz);
+  if (r.steuerkategorie === "E") feld(t("Steuerbefreiung","VAT exemption"), r.steuergrund);
   feld(t("Zahlungsziel in Tagen","Payment term in days"),e.zahlungsziel_tage || a.zahlungsziel,{abstand:.8});
   feld(t("Kontoinhaber","Account holder"),a.kontoinhaber);
   feld(t("Bank","Bank"),a.bank);
@@ -4512,8 +4645,8 @@ const dlBereit = hatClaude ? Promise.resolve().then(() => window.claude.use("dow
 const SCHLUESSEL = "e-rechnung-formular";
 const A_FELDER = ["name", "zusatz", "strasse", "plz", "ort", "steuernummer", "ustid", "ustsatz", "form", "iban", "bic", "bank", "kontoinhaber",
   "kontakt", "telefon", "email", "zahlungsziel", "unterzeile", "stundensatz"];
-const B_FELDER = {nr: "nummer", da: "datum", an: "anrede", le: "leistung", lv: "leistung_von", lb: "leistung_bis", zt: "zahlungsziel_tage", bestellnummer: "bestellnummer", schrift: "schrift"};
-const E_FELDER = {en: "name", ez: "zusatz", es: "strasse", ep: "plz", eo: "ort", el: "land", em: "email", et: "telefon", re: "referenz"};
+const B_FELDER = {nr: "nummer", da: "datum", an: "anrede", le: "leistung", lv: "leistung_von", lb: "leistung_bis", zt: "zahlungsziel_tage", bestellnummer: "bestellnummer", steuergrund: "steuergrund", schrift: "schrift"};
+const E_FELDER = {en: "name", ez: "zusatz", es: "strasse", ep: "plz", eo: "ort", el: "land", em: "email", et: "telefon", re: "referenz", endpunktschema: "endpunktschema", lieferantennummer: "lieferantennummer"};
 const po = $("po");
 let merk = {standardsMerken: false, absender: {}, letzte: "", empfaenger: [], nummern: []};   // was sich die Seite merkt; nummern: vergebene Rechnungsnummern {nr, an, am}; nach „Gemerktes löschen“ dazu geleert: Zeitpunkt
 let beispielAbsender = false, beispielBrief = false;        // Beispielangaben werden nicht gemerkt – weder der Absender noch Nummer und Empfänger des Beispielbriefs
@@ -4544,7 +4677,19 @@ const lager = {
   // Nie den eigenen, vielleicht veralteten Stand zurückschreiben: erst übernehmen, was ein anderes Fenster (oder eine zweite App)
   // inzwischen gemerkt hat, dann die eigene Änderung eintragen. Ohne fn: nur abgleichen. Alles der Reihe nach.
   aendere(fn) {
-    return this.kette = this.kette.then(async () => { await abgleich(); if (fn) { fn(); await this.sichere(); } }).catch(() => {});
+    const ausfuehren = async () => { await abgleich(); if (fn) { fn(); await this.sichere(); } };
+    this.kette = this.kette.then(async () => {
+      if (!inApp && fn) {
+        let begonnen = false;
+        try {
+          if (navigator.locks?.request) return await navigator.locks.request(SCHLUESSEL + ".schreiben", () => {
+            begonnen = true; return ausfuehren();
+          });
+        } catch (e) { if (begonnen) throw e; } // Browser kann Web Locks für lokale Dateien sperren.
+      }
+      return ausfuehren();
+    }).catch(() => {});
+    return this.kette;
   },
 };
 const b64 = id => Uint8Array.from(atob($(id).textContent.replace(/\s+/g, "")), c => c.charCodeAt(0));
@@ -5009,6 +5154,9 @@ function rechne() {
   for (const feld of document.querySelectorAll(seitenFelder)) letzteWerte.set(feld, feld.value);
   $("ns").textContent = "EUR " + v.netto;
   $("satz").textContent = v.satz;
+  const befreit = e.absender.ustsatz === "E";
+  $("steuergrundFeld").hidden = !befreit;
+  $("steuergrund").required = befreit;
   $("st").textContent = "EUR " + v.steuer;
   $("ge").textContent = "EUR " + v.brutto;
   $("zt").placeholder = v.tage;
@@ -5034,9 +5182,15 @@ function rechne() {
     const input = feld.querySelector("input");
     if (input) input.required = nurXML && input.id !== "et";
   }
+  const leitwegAlsAdresse = e.empfaenger.endpunktschema === "0204";
+  $("em").required = nurXML && !leitwegAlsAdresse;
+  $("empfaengerMailLabel").textContent = leitwegAlsAdresse
+    ? tr("Kontakt-E-Mail des Empfängers (optional)", "Recipient contact email (optional)")
+    : tr("E-Mail des Empfängers (Pflicht für XRechnung)", "Recipient email (required for XRechnung)");
   $("re").required = nurXML;
   $("referenzLabel").textContent = zeigtKontakt ? tr("Käuferreferenz, z. B. Leitweg-ID (Pflicht für XRechnung)", "Buyer reference, e.g. routing ID (required for XRechnung)")
     : tr("Käuferreferenz (optional)", "Buyer reference (optional)");
+  $("nurPDF").hidden = nurXML;
   $("go").textContent = nurXML ? tr("XML, Word und Excel speichern", "Save XML, Word and Excel") : tr("PDF, Word und Excel speichern", "Save PDF, Word and Excel");
   const m = $("marke"), info = $("profilhinweis");
   m.className = "marke" + (xr ? " xr" : "");
@@ -5280,7 +5434,9 @@ function ausgabedateien(a) {
   const xml = {typ: "XML", name: a.namen.xml, bytes: a.xml, mime: "application/xml"};
   if (a.nurRechnungsXML) return [xml];
   const basis = a.namen.pdf.slice(0, -4);
-  const dateien = [a.nurXML ? xml : {typ: "PDF", name: a.namen.pdf, bytes: a.pdf, mime: "application/pdf"},
+  const pdf = {typ: "PDF", name: a.namen.pdf, bytes: a.pdf, mime: "application/pdf"};
+  if (a.nurPDF) return [pdf];
+  const dateien = [a.nurXML ? xml : pdf,
     {typ: "Word", name: basis + ".docx", bytes: a.docx, mime: "application/vnd.openxmlformats-officedocument.wordprocessingml.document"},
     {typ: "Excel", name: basis + ".xlsx", bytes: a.xlsx, mime: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}];
   if (!a.nurXML) dateien.push(xml);
@@ -5339,6 +5495,8 @@ const FEHLERFELD = [["Meine Angaben: Name", "a_name"], ["Meine Angaben: Straße"
   ["Meine Angaben: Ort", "a_ort"], ["Meine Angaben: Steuernummer", "a_steuernummer"], ["Meine Angaben: Die Steuernummer", "a_steuernummer"],
   ["Meine Angaben: Die Umsatzsteuer", "a_ustid"], ["Meine Angaben: IBAN", "a_iban"], ["Meine Angaben: Die IBAN", "a_iban"], ["Meine Angaben: Der BIC", "a_bic"],
   ["Meine Angaben: Die E-Mail", "a_email"], ["Meine Angaben: Die Telefon", "a_telefon"], ["Meine Angaben: Zahlungsziel", "a_zahlungsziel"],
+  ["Käuferreferenz:", "re"], ["Leitweg-ID als elektronische Empfängeradresse", "re"],
+  ["Grund der Steuerbefreiung", "steuergrund"],
   ["Rechnungsdatum", "da"], ["PLZ des Empfängers", "ep"], ["Land des Empfängers", "el"], ["Die E-Mail-Adresse des Empfängers", "em"],
   ["Leistungsdatum:", "lv"], ["Ende des Leistungszeitraums", "lb"], ["Zahlungsziel", "zt"]];
 const entmarke = () => { for (const el of document.querySelectorAll("[aria-invalid]")) el.removeAttribute("aria-invalid"); };
@@ -5358,7 +5516,8 @@ function markiere(e, fehler = []) {
     pruef(d.querySelector(".e"), satz && (netto || !std));
   });
   if (e.format === "xml") {
-    for (const id of ["a_kontakt", "a_telefon", "a_email", "em", "re"]) pruef($(id), $(id).value.trim() !== "");
+    for (const id of ["a_kontakt", "a_telefon", "a_email", "re"]) pruef($(id), $(id).value.trim() !== "");
+    if (e.empfaenger.endpunktschema !== "0204") pruef($("em"), $("em").value.trim() !== "");
   }
   for (const f of fehler) {
     const t = FEHLERFELD.find(([anfang]) => f.startsWith(anfang));
@@ -5437,7 +5596,341 @@ function halbGetippt() {
   return true;
 }
 
-async function erzeugen(bestaetigt, nurRechnungsXML) {
+// Im Archiv bleibt der übergebene Byteinhalt erhalten, auch bei erneutem Import oder mehreren Fassungen.
+// Für die Liste laden wir nur den kleinen Belegindex, die Originaldatei erst auf Anforderung.
+function leseArchivXml(bytes) {
+  const fehler = () => Error(tr("Diese Datei ist keine lesbare CII- oder UBL-Rechnung mit Belegnummer und Aussteller.", "This file is not a readable CII or UBL invoice with a document number and seller."));
+  const encoding = bytes[0] === 255 && bytes[1] === 254 || bytes[0] === 60 && bytes[1] === 0 ? "utf-16le"
+    : bytes[0] === 254 && bytes[1] === 255 || bytes[0] === 0 && bytes[1] === 60 ? "utf-16be"
+    : /^\s*<\?xml\s+[^?]*?encoding\s*=\s*["']([^"']+)["']/i.exec(new TextDecoder("ascii").decode(bytes.subarray(0, 256)))?.[1] || "utf-8";
+  let text;
+  try { text = new TextDecoder(encoding, {fatal:true}).decode(bytes); } catch { throw fehler(); }
+  if (/<!DOCTYPE/i.test(text)) throw fehler();
+  const doc = new DOMParser().parseFromString(text, "application/xml");
+  const root = doc.documentElement;
+  const rsm = "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
+  const ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
+  const udt = "urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100";
+  const ubl = "urn:oasis:names:specification:ubl:schema:xsd:";
+  const cac = ubl + "CommonAggregateComponents-2", cbc = ubl + "CommonBasicComponents-2";
+  const children = (n, ns, tag) => Array.from(n?.children || []).filter(el => el.namespaceURI === ns && el.localName === tag);
+  const c = (n, ns, tag) => children(n, ns, tag)[0];
+  const val = (n, ns, tag) => c(n, ns, tag)?.textContent.trim() || "";
+  const cii = root.localName === "CrossIndustryInvoice" && root.namespaceURI === rsm;
+  const qdt = "urn:un:unece:uncefact:data:standard:QualifiedDataType:100";
+  const ciiDatum = el => (val(el, udt, "DateTimeString") || val(el, qdt, "DateTimeString")).replace(/^(\d{4})(\d\d)(\d\d)$/, "$1-$2-$3");
+  const zusammen = list => list.filter(Boolean).join(" · ");
+  let anschriftV, anschriftK, lieferung, von, bis, faellig, netto, zahlbar, bezugDetails, notizen;
+  let nr, typ, am, aussteller, empfaenger, kennung, land, plz, waehrung, brutto, bezuege, positionen, steuer;
+  if (cii) {
+    const d = c(root, rsm, "ExchangedDocument"), tx = c(root, rsm, "SupplyChainTradeTransaction");
+    const a = c(tx, ram, "ApplicableHeaderTradeAgreement"), st = c(tx, ram, "ApplicableHeaderTradeSettlement");
+    const v = c(a, ram, "SellerTradeParty"), k = c(a, ram, "BuyerTradeParty"), adr = c(v, ram, "PostalTradeAddress");
+    nr = val(d, ram, "ID"); typ = val(d, ram, "TypeCode");
+    am = val(c(d, ram, "IssueDateTime"), udt, "DateTimeString").replace(/^(\d{4})(\d\d)(\d\d)$/, "$1-$2-$3");
+    const adresse = p => {
+      const ad = c(p, ram, "PostalTradeAddress");
+      return zusammen(["LineOne","LineTwo","LineThree","PostcodeCode","CityName","CountryID"].map(k => val(ad, ram, k)));
+    };
+    anschriftV = adresse(v); anschriftK = adresse(k);
+    const period = c(st, ram, "BillingSpecifiedPeriod"), sums = c(st, ram, "SpecifiedTradeSettlementHeaderMonetarySummation");
+    lieferung = ciiDatum(c(c(c(tx, ram, "ApplicableHeaderTradeDelivery"), ram, "ActualDeliverySupplyChainEvent"), ram, "OccurrenceDateTime"));
+    von = ciiDatum(c(period, ram, "StartDateTime")); bis = ciiDatum(c(period, ram, "EndDateTime"));
+    faellig = ciiDatum(c(c(st, ram, "SpecifiedTradePaymentTerms"), ram, "DueDateDateTime"));
+    netto = val(sums, ram, "TaxBasisTotalAmount"); zahlbar = val(sums, ram, "DuePayableAmount");
+    bezugDetails = children(st, ram, "InvoiceReferencedDocument").map(b => zusammen([val(b, ram, "IssuerAssignedID"), ciiDatum(c(b, ram, "FormattedIssueDateTime"))]));
+    notizen = children(d, ram, "IncludedNote").map(note => val(note, ram, "Content"));
+    aussteller = val(v, ram, "Name"); empfaenger = val(k, ram, "Name");
+    const ids = children(v, ram, "SpecifiedTaxRegistration").map(reg => c(reg, ram, "ID")).filter(Boolean);
+    kennung = ids.find(el => el.getAttribute("schemeID") === "VA")?.textContent || ids.find(el => el.getAttribute("schemeID") === "FC")?.textContent;
+    land = val(adr, ram, "CountryID"); plz = val(adr, ram, "PostcodeCode");
+    waehrung = val(st, ram, "InvoiceCurrencyCode"); brutto = val(c(st, ram, "SpecifiedTradeSettlementHeaderMonetarySummation"), ram, "GrandTotalAmount");
+    bezuege = children(st, ram, "InvoiceReferencedDocument").map(b => val(b, ram, "IssuerAssignedID")).filter(Boolean);
+    positionen = children(tx, ram, "IncludedSupplyChainTradeLineItem").map(li => {
+      const pr = c(li, ram, "SpecifiedTradeProduct"), ls = c(li, ram, "SpecifiedLineTradeSettlement");
+      const menge = c(c(li, ram, "SpecifiedLineTradeDelivery"), ram, "BilledQuantity");
+      return [[val(pr, ram, "Name"), val(pr, ram, "Description")].filter(Boolean).join(" · "), [menge?.textContent, menge?.getAttribute("unitCode")].filter(Boolean).join(" "), val(c(ls, ram, "SpecifiedTradeSettlementLineMonetarySummation"), ram, "LineTotalAmount")];
+    });
+    steuer = children(st, ram, "ApplicableTradeTax").map(tax => [val(tax, ram, "CategoryCode"), val(tax, ram, "RateApplicablePercent"), val(tax, ram, "CalculatedAmount"), val(tax, ram, "ExemptionReason"), val(tax, ram, "ExemptionReasonCode")]);
+  } else if (["Invoice", "CreditNote"].includes(root.localName) && root.namespaceURI === ubl + root.localName + "-2") {
+    const credit = root.localName === "CreditNote";
+    nr = val(root, cbc, "ID"); typ = val(root, cbc, credit ? "CreditNoteTypeCode" : "InvoiceTypeCode"); am = val(root, cbc, "IssueDate");
+    const party = which => c(c(root, cac, which), cac, "Party");
+    const name = p => val(c(p, cac, "PartyLegalEntity"), cbc, "RegistrationName") || val(c(p, cac, "PartyName"), cbc, "Name");
+    const v = party("AccountingSupplierParty"), adr = c(v, cac, "PostalAddress");
+    const adresse = p => {
+      const ad = c(p, cac, "PostalAddress");
+      return zusammen(["StreetName","AdditionalStreetName"].map(k => val(ad, cbc, k)).concat(children(ad, cac, "AddressLine").map(n => val(n, cbc, "Line")), [val(ad, cbc, "PostalZone"),val(ad, cbc, "CityName"),val(c(ad, cac, "Country"), cbc, "IdentificationCode")]));
+    };
+    anschriftV = adresse(v); anschriftK = adresse(party("AccountingCustomerParty"));
+    const period = c(root, cac, "InvoicePeriod"), sums = c(root, cac, "LegalMonetaryTotal");
+    lieferung = val(c(root, cac, "Delivery"), cbc, "ActualDeliveryDate"); von = val(period, cbc, "StartDate"); bis = val(period, cbc, "EndDate");
+    faellig = val(root, cbc, "DueDate"); netto = val(sums, cbc, "TaxExclusiveAmount"); zahlbar = val(sums, cbc, "PayableAmount");
+    bezugDetails = children(root, cac, "BillingReference").map(b => { const ref = c(b, cac, "InvoiceDocumentReference"); return zusammen([val(ref, cbc, "ID"), val(ref, cbc, "IssueDate")]); });
+    notizen = children(root, cbc, "Note").map(note => note.textContent);
+    aussteller = name(v); empfaenger = name(party("AccountingCustomerParty"));
+    const reg = children(v, cac, "PartyTaxScheme");
+    kennung = val(reg.find(t => val(c(t, cac, "TaxScheme"), cbc, "ID") === "VAT") || reg[0], cbc, "CompanyID");
+    plz = val(adr, cbc, "PostalZone"); land = val(c(adr, cac, "Country"), cbc, "IdentificationCode");
+    waehrung = val(root, cbc, "DocumentCurrencyCode"); brutto = val(c(root, cac, "LegalMonetaryTotal"), cbc, "TaxInclusiveAmount");
+    bezuege = children(root, cac, "BillingReference").map(b => val(c(b, cac, "InvoiceDocumentReference"), cbc, "ID")).filter(Boolean);
+    positionen = children(root, cac, credit ? "CreditNoteLine" : "InvoiceLine").map(li => {
+      const pr = c(li, cac, "Item"), menge = c(li, cbc, credit ? "CreditedQuantity" : "InvoicedQuantity");
+      return [[val(pr, cbc, "Name"), val(pr, cbc, "Description")].filter(Boolean).join(" · "), [menge?.textContent, menge?.getAttribute("unitCode")].filter(Boolean).join(" "), val(li, cbc, "LineExtensionAmount")];
+    });
+    steuer = children(root, cac, "TaxTotal").flatMap(t => children(t, cac, "TaxSubtotal")).map(tax => {
+      const cat = c(tax, cac, "TaxCategory");
+      return [val(cat, cbc, "ID"), val(cat, cbc, "Percent"), val(tax, cbc, "TaxAmount"), val(cat, cbc, "TaxExemptionReason"), val(cat, cbc, "TaxExemptionReasonCode")];
+    });
+  } else throw fehler();
+  if (!nr || !typ || !aussteller) throw fehler();
+  const normal = wert => String(wert || "").normalize("NFKC").trim().toLowerCase();
+  const absenderId = kennung ? normal(kennung).replace(/\s/g,"") : JSON.stringify([aussteller, land, plz].map(normal));
+  return {meta:{nr, typ, am, aussteller, empfaenger, absenderId, waehrung, brutto, bezuege, cii}, text, positionen, steuer, anschriftV, anschriftK, lieferung, von, bis, faellig, netto, zahlbar, bezugDetails, notizen};
+}
+
+async function archivDb() {
+  return new Promise((ok, fehl) => {
+    const r = indexedDB.open("e-rechnung-belegarchiv", 1);
+    r.onupgradeneeded = () => {
+      const index = r.result.createObjectStore("belege", {keyPath:"key", autoIncrement:true});
+      index.createIndex("nummer", ["absenderId", "nr"]);
+      r.result.createObjectStore("xml");
+    };
+    r.onsuccess = () => { const db = r.result; db.onversionchange = () => db.close(); ok(db); };
+    r.onerror = () => fehl(r.error);
+  });
+}
+async function archivAnfrage(laden, key) {
+  const db = await archivDb();
+  try {
+    return await new Promise((ok, fehl) => {
+      const t = db.transaction(laden, "readonly"), s = t.objectStore(laden);
+      const r = key == null ? s.getAll() : s.get(key);
+      r.onsuccess = () => ok(r.result);
+      r.onerror = () => fehl(r.error);
+    });
+  } finally { db.close(); }
+}
+async function archivAblegen(bytes, dateiname) {
+  const {meta} = leseArchivXml(bytes);
+  const db = await archivDb();
+  try {
+    return await new Promise((ok, fehl) => {
+      const t = db.transaction(["belege", "xml"], "readwrite");
+      const index = t.objectStore("belege"), xml = t.objectStore("xml");
+      const r = index.index("nummer").getAllKeys([meta.absenderId, meta.nr]);
+      let key, doppelt = false, andereFassung = false;
+      t.oncomplete = () => ok({key, doppelt, andereFassung});
+      t.onabort = () => fehl(t.error || Error(tr("Speichern abgebrochen.", "Saving cancelled.")));
+      r.onsuccess = () => {
+        const keys = r.result;
+        // Bytevergleich unter derselben Schreibsperre wie die Einfügung, auch für parallele Tabs.
+        function weiter(i) {
+          if (i === keys.length) {
+            andereFassung = i > 0;
+            const put = index.add({...meta, dateiname, folge:i+1, gespeichert:Date.now()});
+            put.onsuccess = () => { key = put.result; xml.add(bytes, key); };
+            return;
+          }
+          const get = xml.get(keys[i]);
+          get.onsuccess = () => {
+            const alt = get.result;
+            if (alt?.length === bytes.length && bytes.every((b, n) => b === alt[n])) { key = keys[i]; doppelt = true; }
+            else weiter(i+1);
+          };
+        }
+        weiter(0);
+      };
+    });
+  } finally { db.close(); }
+}
+async function archivKonflikt(nummer, originalNummer, originalXmlBytes) {
+  const sender = leseArchivXml(originalXmlBytes).meta.absenderId;
+  const zeilen = (await archivAnfrage("belege")).filter(row => row.absenderId === sender);
+  if (zeilen.some(row => row.nr === nummer)) return tr("Diese Belegnummer steht bereits im Archiv.", "This document number is already in the archive.");
+  if (zeilen.some(row => row.typ === "381" && row.bezuege.includes(originalNummer))) return tr("Für diese Rechnung ist bereits eine Stornorechnung archiviert.", "A credit note for this invoice is already in the archive.");
+  return "";
+}
+
+let archivEintraege = [], archivPromptKette = Promise.resolve();
+const archivSpeicherfehler = () => tr("Der Browserspeicher ist nicht verfügbar oder voll. Sichern Sie die Original-XML als Datei.", "Browser storage is unavailable or full. Download the original XML to keep a copy.");
+function archivName(name) {
+  const sicher = String(name || "").split(/[/\\]/).pop().replace(/[\x00-\x1f<>:"|?*]/g, "_").trim();
+  return /\.xml$/i.test(sicher) ? sicher : (sicher || "Rechnung") + ".xml";
+}
+async function archivDownload(bytes, name, status) {
+  const r = await speichere(archivName(name), bytes, "application/xml", true);
+  status.textContent = r.ok ? tr("XML zum Download übergeben.", "XML sent to downloads.") : r.text;
+}
+function angebotArchiv(xml, name) {
+  const bytes = typeof xml === "string" ? new TextEncoder().encode(xml) : new Uint8Array(xml), dateiname = archivName(name);
+  const frage = () => new Promise(resolve => {
+    const dialog = $("archivFrage"), ja = $("archivJa"), nein = $("archivNein"), status = $("archivFrageStatus");
+    $("archivFrageDatei").textContent = dateiname;
+    status.textContent = "";
+    ja.disabled = nein.disabled = false;
+    dialog.oncancel = ev => { if (ja.disabled) ev.preventDefault(); };
+    nein.onclick = () => dialog.close();
+    $("archivKopie").onclick = () => archivDownload(bytes, dateiname, status);
+    ja.onclick = async () => {
+      ja.disabled = nein.disabled = true;
+      try {
+        const r = await archivAblegen(bytes, dateiname);
+        const p = document.createElement("p");
+        p.textContent = r.doppelt ? tr("Diese Original-XML ist bereits archiviert.", "This exact XML is already archived.")
+          : r.andereFassung ? tr("Weitere Fassung im Archiv gespeichert. Die frühere Fassung ist weiter verfügbar.", "Another version was archived. The previous version is still available.")
+          : tr("Original-XML in der Rechnungsübersicht gespeichert.", "Original XML saved in the invoice archive.");
+        $("erg").append(p);
+        dialog.close();
+      } catch { status.textContent = archivSpeicherfehler(); }
+      finally { ja.disabled = nein.disabled = false; }
+    };
+    dialog.onclose = () => {
+      ja.onclick = nein.onclick = $("archivKopie").onclick = dialog.oncancel = dialog.onclose = null;
+      resolve();
+    };
+    dialog.showModal();
+  });
+  const result = archivPromptKette.then(frage);
+  archivPromptKette = result.catch(() => {});
+  return result;
+}
+
+function archivBelegart(m) {
+  return m.typ === "381" ? tr("Stornorechnung", "Credit note") : m.typ === "380" ? tr("Rechnung", "Invoice") : tr("Beleg ", "Document ") + m.typ;
+}
+function archivZeilen(beleg) {
+  const m = beleg.meta, zeilen = [];
+  const absatz = (text, fett = false, abstand = 0) => { if (text) zeilen.push({text, fett, abstand}); };
+  const datum = (de, en, wert) => { if (wert) absatz(tr(de, en) + " · " + wert); };
+  const betrag = (de, en, wert, fett = false) => { if (wert) absatz(tr(de, en) + " · " + [wert, m.waehrung].filter(Boolean).join(" "), fett); };
+  absatz(archivBelegart(m) + " " + m.nr, true);
+  datum("Ausgestellt", "Issued", m.am);
+  datum("Bezug", "Original invoice", beleg.bezugDetails.join(", "));
+  absatz(tr("Aussteller", "Seller"), true, 1); absatz(m.aussteller); absatz(beleg.anschriftV);
+  absatz(tr("Empfänger", "Buyer"), true, 1); absatz(m.empfaenger); absatz(beleg.anschriftK);
+  datum("Leistungsdatum", "Date of supply", beleg.lieferung);
+  datum("Leistungszeitraum", "Service period", [beleg.von, beleg.bis].filter(Boolean).join(" – "));
+  for (const n of beleg.notizen) absatz(n);
+  if (beleg.positionen.length) absatz(tr("Positionen", "Invoice items"), true, 1);
+  for (const [i, [name, menge, wert]] of beleg.positionen.entries()) {
+    absatz((i+1) + ". " + name);
+    absatz([menge, [wert, m.waehrung].filter(Boolean).join(" ")].filter(Boolean).join(" · "));
+  }
+  betrag("Netto", "Net total", beleg.netto, true);
+  for (const [code, satz, wert, grund, befreiungscode] of beleg.steuer) {
+    const details = [code, satz && satz + "%"].filter(Boolean).join(" · ");
+    betrag("USt " + details, "VAT " + details, wert);
+    if (grund || befreiungscode) absatz(tr("Steuerbefreiung", "VAT exemption") + " · " + [grund, befreiungscode].filter(Boolean).join(" · "));
+  }
+  betrag("Gesamt", "Gross total", m.brutto, true);
+  if (m.typ === "381") betrag("Stornobetrag", "Amount credited", beleg.zahlbar, true);
+  else {
+    betrag("Zahlbetrag", "Amount payable", beleg.zahlbar);
+    datum("Fällig", "Due", beleg.faellig);
+  }
+  return zeilen;
+}
+const archivAktiv = () => archivEintraege.find(z => z.key === Number($("archivListe").value));
+function archivAuswahl() {
+  const m = archivAktiv();
+  for (const id of ["archivAnsicht","archivXml","archivPdf","archivWord"]) $(id).disabled = !m;
+  $("archivStorno").disabled = !m?.cii || m.typ !== "380";
+  $("archivDetail").replaceChildren(); $("archivDetail").hidden = true;
+}
+function archivListe(gewaehlt) {
+  const f = $("archivSuche").value.trim().toLocaleLowerCase(), liste = $("archivListe");
+  const vorher = gewaehlt || Number(liste.value);
+  const optionen = [];
+  for (const row of archivEintraege) {
+    const titel = [row.am, archivBelegart(row) + " " + row.nr, row.aussteller, row.empfaenger, row.brutto && [row.brutto,row.waehrung].join(" "),
+      row.bezuege.join(", "), row.folge > 1 && tr("Fassung ", "Version ") + row.folge].filter(Boolean).join(" · ");
+    if (titel.toLocaleLowerCase().includes(f)) optionen.push(new Option(titel, String(row.key)));
+  }
+  liste.replaceChildren(...optionen);
+  if (optionen.some(o => o.value === String(vorher))) liste.value = String(vorher);
+  else if (optionen.length) liste.selectedIndex = 0;
+  archivAuswahl();
+  $("archivStatus").textContent = optionen.length ? tr("Angezeigte Belege: ", "Documents shown: ") + optionen.length
+    : tr("Keine passenden Belege.", "No matching documents.");
+}
+async function archivLaden(gewaehlt) {
+  archivEintraege = (await archivAnfrage("belege")).sort((a,b) => b.am.localeCompare(a.am) || b.key-a.key);
+  archivListe(gewaehlt);
+}
+$("archivOeffnen").onclick = async () => {
+  $("archivDialog").showModal(); $("archivSuche").value = "";
+  archivEintraege = []; archivListe();
+  try { await archivLaden(); } catch { $("archivStatus").textContent = archivSpeicherfehler(); }
+};
+$("archivZu").onclick = () => $("archivDialog").close();
+$("archivDialog").onclose = () => { archivEintraege = []; $("archivListe").replaceChildren(); archivAuswahl(); };
+$("archivDialog").addEventListener("input", e => e.stopPropagation());
+$("archivSuche").oninput = () => archivListe();
+$("archivListe").onchange = archivAuswahl;
+async function archivAktion(aktion) {
+  const m = archivAktiv(), status = $("archivStatus");
+  if (!m) return;
+  let bytes;
+  try { bytes = await archivAnfrage("xml", m.key); }
+  catch { status.textContent = archivSpeicherfehler(); return; }
+  if (!bytes || archivAktiv()?.key !== m.key) return;
+  try {
+    if (aktion === "xml") return await archivDownload(bytes, m.dateiname, status);
+    if (aktion === "storno") {
+      // Das Stornofenster prüft zusätzlich Originalprofil, Steuerbeträge und unterstützte Strukturen.
+      if (await stornoAusArchiv(bytes)) $("archivDialog").close();
+      return;
+    }
+    const beleg = leseArchivXml(bytes), zeilen = archivZeilen(beleg), titel = tr("Leseansicht der Original-XML", "Reading copy of the original XML");
+    if (aktion === "ansicht") {
+      const box = $("archivDetail");
+      const heading = document.createElement("h3"); heading.textContent = titel; box.replaceChildren(heading);
+      for (const {text, fett} of zeilen) {
+        const p = document.createElement("p");
+        if (fett) { const b = document.createElement("b"); b.textContent = text; p.append(b); }
+        else p.textContent = text;
+        box.append(p);
+      }
+      const details = document.createElement("details"), summary = document.createElement("summary"), pre = document.createElement("pre");
+      summary.textContent = tr("Vollständige XML anzeigen", "View full XML"); pre.textContent = beleg.text;
+      details.append(summary, pre); box.append(details); box.hidden = false;
+      return;
+    }
+    const out = await ERechnung.briefdatei({titel, autor:m.aussteller, sprache, schrift:$("schrift").value, zeilen}, ladeMittel(), aktion);
+    const name = archivName(m.dateiname).slice(0,-4) + tr("-Leseansicht.", "-Reading-copy.") + aktion;
+    const r = await speichere(name, out, aktion === "pdf" ? "application/pdf" : "application/vnd.openxmlformats-officedocument.wordprocessingml.document", true);
+    status.textContent = r.ok ? tr("Leseansicht zum Download übergeben.", "Reading copy sent to downloads.") : r.text;
+  } catch (x) { status.textContent = x.message; }
+}
+for (const [id, aktion] of [["archivAnsicht","ansicht"],["archivXml","xml"],["archivStorno","storno"],["archivPdf","pdf"],["archivWord","docx"]]) {
+  $(id).onclick = () => archivAktion(aktion);
+}
+$("archivImportWahl").onclick = () => $("archivImport").click();
+$("archivImport").onchange = async () => {
+  const dateien = [...$("archivImport").files];
+  $("archivImport").value = "";
+  let neu = 0, doppelt = 0, fassungen = 0, key;
+  const meldungen = [];
+  for (const d of dateien) {
+    try {
+      const r = await archivAblegen(new Uint8Array(await d.arrayBuffer()), archivName(d.name));
+      key = r.key;
+      if (r.doppelt) doppelt++;
+      else { neu++; if (r.andereFassung) fassungen++; }
+    } catch (x) { meldungen.push(d.name + " · " + (x.name === "Error" ? x.message : archivSpeicherfehler())); }
+  }
+  if (neu || doppelt) {
+    $("archivSuche").value = "";
+    try { await archivLaden(key); } catch { meldungen.push(archivSpeicherfehler()); }
+  }
+  $("archivStatus").textContent = [tr("Neu: ", "New: ") + neu, tr("Bereits vorhanden: ", "Already archived: ") + doppelt,
+    fassungen && tr("Zusätzliche Fassungen: ", "Additional versions: ") + fassungen, ...meldungen].filter(Boolean).join(" · ");
+};
+
+async function erzeugen(bestaetigt, auswahl) {
+  const nurRechnungsXML = auswahl === "xml", nurPDF = auswahl === "pdf";
   if (halbGetippt()) return;
   zeige(karte("", tr("Rechnung wird erzeugt …", "Creating invoice …")));
   const nrVorher = $("nr").value;
@@ -5448,7 +5941,7 @@ async function erzeugen(bestaetigt, nurRechnungsXML) {
   }
   const e = lies();
   let a;
-  try { a = await ERechnung.erzeuge(e, nurRechnungsXML ? null : ladeMittel(), new Date(), nurRechnungsXML); }
+  try { a = await ERechnung.erzeuge(e, nurRechnungsXML ? null : ladeMittel(), new Date(), nurRechnungsXML, nurPDF); }
   catch (x) { zeige(karte("fehl", tr("Die Rechnung konnte nicht erzeugt werden.", "The invoice could not be created."), [String(x && x.message || x)], entwurfsKnoepfe())); return; }
   entmarke();                                              // der Kern hat geantwortet: alte Marken weg, bei Fehlern setzt markiere() die neuen
   if (!a.ok) {
@@ -5465,7 +5958,7 @@ async function erzeugen(bestaetigt, nurRechnungsXML) {
   // Eine Bestätigung („noch einmal speichern“, „Ersetzen“) gilt nur für genau diese Nummer und diese Dateien – nicht mehr, wenn danach etwas geändert wurde
   await zielBereit;
   const ordner = browserOrdner, dateien = ausgabedateien(a);
-  if (e.lehrerklaerung && !a.nurRechnungsXML) {
+  if (e.lehrerklaerung && !a.nurRechnungsXML && !nurPDF) {
     try { dateien.push(await lehrDatei(e, "pdf")); }
     catch (x) {
       zeige(karte("fehl", tr("Bitte die Erklärung prüfen.", "Check the declaration."), [x.message]));
@@ -5476,11 +5969,11 @@ async function erzeugen(bestaetigt, nurRechnungsXML) {
   const namen = dateien.map(d => d.name);
   if (kannOrdner && !downloadsGewaehlt && (!ordner || await ordner.queryPermission({mode: "readwrite"}) !== "granted")) {
     zeige(karte("", tr("Wo möchten Sie die Rechnung speichern?", "Where would you like to save the invoice?"),
-      [nurRechnungsXML ? tr("Die Rechnungs-XML wird im gewählten Ordner gespeichert.", "The invoice XML will be saved in the selected folder.") : a.nurXML ? tr("XML, Word und Excel werden zusammen im gewählten Ordner abgelegt.", "The XML, Word and Excel files will be saved together in the selected folder.")
+      [nurPDF ? tr("Die PDF mit eingebetteter Rechnungs-XML wird im gewählten Ordner gespeichert.", "The PDF with embedded invoice XML will be saved in the selected folder.") : nurRechnungsXML ? tr("Die Rechnungs-XML wird im gewählten Ordner gespeichert.", "The invoice XML will be saved in the selected folder.") : a.nurXML ? tr("XML, Word und Excel werden zusammen im gewählten Ordner abgelegt.", "The XML, Word and Excel files will be saved together in the selected folder.")
         : tr("PDF, Word, Excel und XML werden zusammen im gewählten Ordner abgelegt.", "The PDF, Word, Excel and XML files will be saved together in the selected folder.")],
       [[ordner ? tr("Ordner freigeben", "Allow folder access") : tr("Ordner wählen …", "Choose folder…"),
-        async () => { if (await waehleZiel(true)) await speichern(undefined, undefined, nurRechnungsXML); }],
-       [tr("Browser-Downloads verwenden", "Use browser downloads"), async () => { await setzeBrowserZiel(null); await speichern(undefined, undefined, nurRechnungsXML); }]]));
+        async () => { if (await waehleZiel(true)) await speichern(undefined, undefined, auswahl); }],
+       [tr("Browser-Downloads verwenden", "Use browser downloads"), async () => { await setzeBrowserZiel(null); await speichern(undefined, undefined, auswahl); }]]));
     return;
   }
   let ziel = ordner, da = [], ausweich = false;
@@ -5503,8 +5996,8 @@ async function erzeugen(bestaetigt, nurRechnungsXML) {
   const fragen = bestaetigt !== kenn, schon = fragen ? vergeben(a.nummer) : null;
   if (schon) {                                             // nichts speichern, erst fragen: eine Nummer darf es nur einmal geben
     const frei = freie(), wann = /^\d{4}-\d\d-\d\d$/.test(schon.am) ? tr(" am " + schon.am.split("-").reverse().join("."), " on " + schon.am) : "";
-    const k = [[tr(`Dieselbe Rechnung noch einmal als ${a.nummer} speichern`, `Save the same invoice again as ${a.nummer}`), () => speichern(kenn, undefined, nurRechnungsXML)]];
-    if (frei) k.unshift([tr(`Als neue Rechnung ${frei} speichern`, `Save as new invoice ${frei}`), () => { $("nr").value = nummerEingabe(frei); speichern(undefined, undefined, nurRechnungsXML); }]);
+    const k = [[tr(`Dieselbe Rechnung noch einmal als ${a.nummer} speichern`, `Save the same invoice again as ${a.nummer}`), () => speichern(kenn, undefined, auswahl)]];
+    if (frei) k.unshift([tr(`Als neue Rechnung ${frei} speichern`, `Save as new invoice ${frei}`), () => { $("nr").value = nummerEingabe(frei); speichern(undefined, undefined, auswahl); }]);
     k.push([tr("Abbrechen", "Cancel"), () => $("erg").replaceChildren()]);
     zeige(karte("warn", tr(`Die Rechnungsnummer ${a.nummer} ist schon vergeben`, `Invoice number ${a.nummer} has already been used`),
       [...ordnerHinweis, tr(`Unter dieser Nummer wurde${wann} eine Rechnung an ${schon.an || "einen Empfänger"} gespeichert. Jede Rechnung braucht eine eigene Nummer.`, `An invoice for ${schon.an || "a recipient"} was saved under this number${wann}. Each invoice needs its own number.`),
@@ -5516,7 +6009,7 @@ async function erzeugen(bestaetigt, nurRechnungsXML) {
   if (fragen && da.length) {
     zeige(karte("warn", tr(`Zur Rechnung ${a.nummer} liegt schon etwas im Ordner`, `The folder already contains files for invoice ${a.nummer}`),
       [...ordnerHinweis, ...da.map(n => tr("Vorhanden: ", "Already exists: ") + n), tr("Ersetzen passt, solange die bisherige Fassung noch nicht verschickt ist. Sonst bitte eine neue Rechnungsnummer vergeben.", "Replace the invoice only if you have not sent it yet. Otherwise, use a new invoice number.")],
-      [[tr("Ersetzen", "Replace"), () => speichern(kenn, undefined, nurRechnungsXML)], [tr("Abbrechen", "Cancel"), () => $("erg").replaceChildren()]]));
+      [[tr("Ersetzen", "Replace"), () => speichern(kenn, undefined, auswahl)], [tr("Abbrechen", "Cancel"), () => $("erg").replaceChildren()]]));
     return;
   }
   // Die Nummer gilt erst als vergeben, wenn die Rechnung die Seite verlassen hat (gespeichert oder kopiert) – sonst entstünde eine
@@ -5529,7 +6022,7 @@ async function erzeugen(bestaetigt, nurRechnungsXML) {
     });
   };
   await lager.aendere(() => {
-    if (!musterBrief) merk.empfaenger = [e.empfaenger, ...merk.empfaenger.filter(k => (k.name || "").trim() !== e.empfaenger.name.trim())].slice(0, 40);
+    if (!musterBrief) adressEintragen(e.empfaenger);
     if (merk.standardsMerken && !beispielAbsender) merk.absender = lies().absender;
   });
   fuelleBekannt();
@@ -5564,7 +6057,10 @@ async function erzeugen(bestaetigt, nurRechnungsXML) {
     for (const d of dateien) knoepfe.push([tr(d.typ + " speichern", "Save " + d.typ), async () => {
       const r = await speichere(d.name, d.bytes, d.mime, true);
       status.textContent = r.ok ? tr("Zum Download übergeben: ", "Sent to downloads: ") + d.name : r.text;
-      if (r.ok && (d.typ === "PDF" || d.typ === "XML")) await vergib();
+      if (r.ok && (d.typ === "PDF" || d.typ === "XML")) {
+        await vergib();
+        if (d.bytes === a.pdf || a.nurXML) await angebotArchiv(a.xml, a.namen.xml);
+      }
     }, "fassung"]);
     if (hatClaude && gerahmt) knoepfe.push([tr("XML kopieren", "Copy XML"), async ev => {
       try { await navigator.clipboard.writeText(a.xmlText); ev.target.textContent = tr("XML kopiert", "XML copied"); await vergib(); }
@@ -5579,6 +6075,10 @@ async function erzeugen(bestaetigt, nurRechnungsXML) {
       }
     }, "fassung"]);
   }
+  if (nurPDF) knoepfe.push([tr("XML speichern", "Save XML"), async () => {
+    const aus = await speichere(a.namen.xml, a.xml, "application/xml", true);
+    status.textContent = aus.ok ? tr("Zum Download übergeben: ", "Sent to downloads: ") + a.namen.xml : aus.text;
+  }, "fassung"]);
   if (a.pdf && !gerahmt) knoepfe.push([tr("PDF zum Drucken öffnen", "Open PDF to print"), () => {
     const url = URL.createObjectURL(new Blob([a.pdf], {type: "application/pdf"}));
     window.open(url, "_blank", "noopener,noreferrer");
@@ -5601,12 +6101,13 @@ async function erzeugen(bestaetigt, nurRechnungsXML) {
   fertig = {karte: k, hinweis, art, nurRechnungsXML, signatur: e.signatur || null, stand: JSON.stringify({...e, signatur: undefined})};
   zeige(k);
   rechne();
+  if (gespeichert.includes(a.pdf ? a.namen.pdf : a.namen.xml)) await angebotArchiv(a.xml, a.namen.xml);
 }
 let laeuft = false;                                         // ein Lauf zur Zeit
-async function speichern(bestaetigt, ev, nurRechnungsXML = false) {
+async function speichern(bestaetigt, ev, auswahl = "paket") {
   if (laeuft || (ev && ev.detail > 1)) return;              // der zweite Klick eines Doppelklicks zählt nicht
   laeuft = true;
-  try { await erzeugen(bestaetigt, nurRechnungsXML); }
+  try { await erzeugen(bestaetigt, auswahl); }
   catch (x) { zeige(karte("fehl", tr("Die Rechnung konnte nicht gespeichert werden.", "The invoice could not be saved."), [String(x && x.message || x)])); }
   finally { laeuft = false; }
 }
@@ -5621,14 +6122,225 @@ function naechste(n) {
 }
 
 $("an").placeholder = ERechnung.standard(sprache).anrede;           // leer gelassen steht diese Anrede im Brief – wie „Honorar“, „DE“ und die Tage des Zahlungsziels
+// Anschriften sind eigenständige Kontakte. Eine Korrektur berührt keine erstellte Rechnung.
+const adressFelder = Object.values(E_FELDER);
+const postFelder = ["name", "zusatz", "strasse", "plz", "ort", "land"];
+const adressText = s => typeof s === "string" ? s.trim().normalize("NFC") : "";
+function adressDaten(quelle) {
+  const a = Object.fromEntries(adressFelder.map(f => [f, adressText(quelle?.[f])]));
+  a.land = ERechnung.landKuerzel(a.land) || "DE";
+  if ("endpunktschema" in a && !a.endpunktschema) a.endpunktschema = "EM";
+  return a;
+}
+const adressBrauchbar = a => postFelder.some(f => f !== "land" && a[f]);
+const adressVergleich = s => s.toLowerCase().replace(/\s+/g, " ").trim();
+const adressKey = a => JSON.stringify(postFelder.map(f => adressVergleich(a[f])));
+const adressExakt = (a,b) => a && b && adressFelder.every(f => a[f] === b[f]);
+const adressTitel = a => [a.name, a.zusatz, a.strasse, [a.plz,a.ort].filter(Boolean).join(" "), a.land].filter(Boolean).join(" · ");
+function adressEintragen(quelle) {
+  const a = adressDaten(quelle);
+  if (!adressBrauchbar(a)) return;
+  const alt = merk.empfaenger.find(row => adressKey(row) === adressKey(a));
+  if (!alt) { merk.empfaenger.push(a); return a; }
+  for (const f of adressFelder) if (a[f]) alt[f] = a[f];
+  return alt;
+}
+let adressGeaendert = false, adressVorher = null, adressFolge = 0, adressBearbeitet = null;
+function adressSpurZurueck() {
+  adressGeaendert = false;
+  adressVorher = null;
+  adressFolge++;
+}
+function adressForm() {
+  return adressDaten(Object.fromEntries(Object.entries(E_FELDER).map(([id,f]) => [f, $(id).value])));
+}
+function adressMeldung(id,de,en) {
+  const el = $(id);
+  el.removeAttribute("data-en");
+  el.textContent = tr(de,en);
+}
+function adressGesichert(id) {
+  if (lager.geht) adressMeldung(id,"Anschrift gespeichert.","Address saved.");
+  else adressMeldung(id,"Der Browser konnte die Änderung nicht dauerhaft speichern. Sichern Sie Ihr Adressbuch als Datei.","The browser could not persist the change. Download an address book backup.");
+}
+function adressErgaenzung(vorher, jetzt) {
+  // Ein zuerst nur mit Straße oder Name erfasster Kontakt kann vervollständigt werden.
+  return vorher && ["name","strasse","ort","plz"].some(f => !vorher[f]) &&
+    postFelder.every(f => !vorher[f] || adressVergleich(vorher[f]) === adressVergleich(jetzt[f]));
+}
+async function adressSpeichern(manuell=false, absender=false) {
+  if (!bereit || (!manuell && (!adressGeaendert || beispielBrief))) return;
+  if (absender && beispielAbsender) {
+    adressMeldung("adressAutoStatus","Bitte zuerst eigene Absenderdaten eintragen.","Enter your own sender details first.");
+    return;
+  }
+  const a = absender ? adressDaten(lies().absender) : adressForm();
+  if (!absender) adressGeaendert = false;
+  if (!adressBrauchbar(a)) {
+    if (manuell) adressMeldung("adressAutoStatus","Bitte einen Namen oder eine Anschrift eintragen.","Enter a name or a postal address.");
+    return;
+  }
+  const folge = adressFolge;
+  await lager.aendere(() => {
+    if (!absender && folge === adressFolge && adressErgaenzung(adressVorher,a)) {
+      const i = merk.empfaenger.findIndex(x => adressExakt(x,adressVorher));
+      if (i >= 0) merk.empfaenger.splice(i,1);
+    }
+    const row = adressEintragen(a);
+    if (!absender && folge === adressFolge) adressVorher = {...row};
+  });
+  fuelleBekannt();
+  adressGesichert("adressAutoStatus");
+}
+for (const id of Object.keys(E_FELDER)) {
+  const el=$(id);
+  for (const evt of ["input","change"]) el.addEventListener(evt,()=>{ adressGeaendert = true; });
+  el.addEventListener("focusout", ev => {
+    if (!Object.hasOwn(E_FELDER,ev.relatedTarget?.id || "")) adressSpeichern();
+  });
+}
+$("adresseMerken").onclick = () => adressSpeichern(true);
+$("absenderInsBuch").onclick = () => adressSpeichern(true,true);
+
+function adressAuswahl() {
+  return merk.empfaenger.find(a => adressKey(a) === $("adressListe").value);
+}
+function adressListeZeigen() {
+  const liste = $("adressListe"), vorher = liste.value;
+  const suche = adressVergleich($("adressSuche").value).split(" ").filter(Boolean);
+  const zeilen = merk.empfaenger.filter(a => {
+    const text = adressVergleich(adressFelder.map(f => a[f]).join(" "));
+    return suche.every(s => text.includes(s));
+  }).sort((a,b) => adressTitel(a).localeCompare(adressTitel(b),sprache));
+  liste.replaceChildren(...zeilen.map(a => new Option(adressTitel(a),adressKey(a))));
+  if (zeilen.some(a => adressKey(a) === vorher)) liste.value = vorher;
+  else liste.selectedIndex = zeilen.length ? 0 : -1;
+  for (const id of ["adressUebernehmen","adressBearbeiten","adressLoeschen"]) $(id).disabled = !zeilen.length;
+}
+function adressEditorZu() {
+  adressBearbeitet = null;
+  $("adressFrage").hidden = $("adressEditor").hidden = true;
+}
+$("adressbuchOeffnen").onclick = async () => {
+  await lager.aendere();
+  adressEditorZu();
+  $("adressStatus").textContent = "";
+  $("adressSuche").value = "";
+  adressListeZeigen();
+  $("adressDialog").showModal();
+  $("adressSuche").focus();
+};
+$("adressSchliessen").onclick = () => $("adressDialog").close();
+$("adressSuche").oninput = () => { adressEditorZu(); adressListeZeigen(); };
+$("adressListe").onchange = adressEditorZu;
+for (const evt of ["input","change","beforeinput"]) $("adressDialog").addEventListener(evt,e => e.stopPropagation());
+$("adressUebernehmen").onclick = () => {
+  const a = adressAuswahl(); if (!a) return;
+  for (const [id,f] of Object.entries(E_FELDER)) { $(id).value = a[f]; $(id).removeAttribute("aria-invalid"); }
+  refAuto = ERechnung.istLeitweg(a.referenz) ? a.referenz : "";
+  beispielBrief = false;
+  adressSpurZurueck(); adressVorher = {...a};
+  $("adressDialog").close();
+  rechne();
+};
+const adressBezeichnungen = {
+  name:["Name oder Firma","Name or company"],zusatz:["Adresszusatz","Additional address line"],
+  strasse:["Straße und Hausnummer","Street and house number"],plz:["PLZ","Postcode"],
+  ort:["Ort","Town or city"],land:["Land (Länderkürzel)","Country (two-letter code)"],
+  email:["E-Mail","Email"],telefon:["Telefon","Telephone"],referenz:["Käuferreferenz","Buyer reference"],
+  endpunktschema:["Schema der elektronischen Adresse","Electronic address scheme"],lieferantennummer:["Lieferantennummer","Supplier number"]
+};
+function adressBearbeiten(loeschen) {
+  adressEditorZu();
+  const a = adressAuswahl(); if (!a) return;
+  adressBearbeitet = {...a};
+  if (loeschen) {
+    $("adressOpfer").textContent = adressTitel(a);
+    $("adressFrage").hidden = false; $("adressLassen").focus();
+    return;
+  }
+  const gruppe = $("adressEingaben");
+  gruppe.replaceChildren();
+  for (const [id,f] of Object.entries(E_FELDER)) {
+    const label = document.createElement("label");
+    label.textContent = tr(...(adressBezeichnungen[f] || [f,f]));
+    const original = $(id);
+    const feld = document.createElement(original.tagName === "SELECT" ? "select" : "input");
+    if (feld.tagName === "SELECT") for (const opt of original.options) feld.add(new Option(opt.text,opt.value));
+    feld.dataset.adressfeld = f; feld.value = a[f];
+    label.append(feld); gruppe.append(label);
+  }
+  $("adressEditor").hidden = false; gruppe.querySelector("input").focus();
+}
+$("adressBearbeiten").onclick = () => adressBearbeiten(false);
+$("adressLoeschen").onclick = () => adressBearbeiten(true);
+$("adressLassen").onclick = $("adressAbbruch").onclick = adressEditorZu;
+async function adressAendern(loeschen) {
+  const alt = adressBearbeitet; if (!alt) return;
+  const felder = [...$("adressEingaben").querySelectorAll("[data-adressfeld]")];
+  const neu = adressDaten(Object.fromEntries(felder.map(el => [el.dataset.adressfeld,el.value])));
+  if (!loeschen && !adressBrauchbar(neu)) {
+    adressMeldung("adressStatus","Bitte einen Namen oder eine Anschrift eintragen.","Enter a name or a postal address."); return;
+  }
+  let erfolgt = false;
+  await lager.aendere(() => {
+    const i = merk.empfaenger.findIndex(a => adressExakt(a,alt));
+    if (i < 0 || (!loeschen && merk.empfaenger.some((a,j) => i !== j && adressKey(a) === adressKey(neu)))) return;
+    if (loeschen) merk.empfaenger.splice(i,1); else merk.empfaenger[i] = neu;
+    erfolgt = true;
+  });
+  if (!erfolgt) {
+    adressMeldung("adressStatus","Der Kontakt wurde zwischenzeitlich geändert oder die Zielanschrift existiert schon. Bitte die Liste erneut prüfen.","The contact has changed or the new address already exists. Please check the list again.");
+  } else {
+    if (adressExakt(adressForm(),alt)) {
+      if (!loeschen) for (const [id,f] of Object.entries(E_FELDER)) $(id).value = neu[f];
+      adressSpurZurueck();
+      if (!loeschen) adressVorher = {...neu};
+      rechne();
+    }
+    if (loeschen && lager.geht) adressMeldung("adressStatus","Anschrift gelöscht.","Address deleted.");
+    else adressGesichert("adressStatus");
+  }
+  adressEditorZu(); fuelleBekannt(); $("adressListe").focus();
+}
+$("adressAnwenden").onclick = () => adressAendern(false);
+$("adressEndgueltig").onclick = () => adressAendern(true);
+$("adressSichern").onclick = async () => {
+  await lager.aendere();
+  const daten = {format:"e-rechnung-adressbuch",version:1,empfaenger:merk.empfaenger.map(adressDaten)};
+  const aus = await speichere("E-Rechnung-Adressbuch.json",new TextEncoder().encode(JSON.stringify(daten,null,2)),"application/json",true);
+  $("adressStatus").textContent = aus.ok ? tr("Adressbuchdatei erstellt.","Address book file created.") : aus.text;
+};
+$("adressLaden").onclick = () => $("adressDatei").click();
+$("adressDatei").onchange = async () => {
+  const datei = $("adressDatei").files[0]; $("adressDatei").value = "";
+  if (!datei) return;
+  try {
+    if (datei.size > 16 * 1024 * 1024) throw Error();
+    const daten = JSON.parse(await datei.text());
+    if (!Array.isArray(daten?.empfaenger)) throw Error();
+    const zeilen = daten.empfaenger.map(adressDaten);
+    if (!zeilen.length || !zeilen.every(adressBrauchbar)) throw Error();
+    await lager.aendere(() => { for (const a of zeilen) adressEintragen(a); });
+    fuelleBekannt();
+    if (lager.geht) adressMeldung("adressStatus","Anschriften aus Datei übernommen: "+zeilen.length+".","Addresses merged from file: "+zeilen.length+".");
+    else adressGesichert("adressStatus");
+  } catch { adressMeldung("adressStatus","Die Datei enthält kein lesbares Adressbuch (JSON, bis 16 MB).","This file does not contain a readable address book (JSON, up to 16 MB)."); }
+};
+
 function fuelleBekannt() {
-  $("bekannt").replaceChildren(...merk.empfaenger.filter(k => k && k.name).map(k => { const o = document.createElement("option"); o.value = k.name; return o; }));
+  const namen=[...new Set(merk.empfaenger.map(a=>a.name).filter(Boolean))].sort((a,b)=>a.localeCompare(b,sprache));
+  $("bekannt").replaceChildren(...namen.map(name=>new Option(name,name)));
+  if ($("adressDialog").open) adressListeZeigen();
 }
 function leere() {
+  adressSpurZurueck();
   erklaerungZuruecksetzen();
   layoutPositionen = {}; layoutMeldung(true);
   setzeSignatur();
-  for (const id of ["en", "ez", "es", "ep", "eo", "em", "et", "re", "le", "lv", "lb", "bestellnummer"]) $(id).value = "";
+  for (const id of ["en", "ez", "es", "ep", "eo", "em", "et", "re", "le", "lv", "lb", "bestellnummer", "lieferantennummer"]) $(id).value = "";
+  $("endpunktschema").value = "EM";
+  $("steuergrund").value = "";
   entmarke();
   $("el").value = "DE";
   $("da").value = heuteISO();
@@ -5653,10 +6365,14 @@ function beispielEin() {                                    // nur solange kein 
   beispielAbsender = true;
 }
 function beispiel() {
+  adressSpurZurueck();
   erklaerungZuruecksetzen();
   layoutPositionen = {}; layoutMeldung(true);
   setzeSignatur();
   $("et").value = "";
+  $("endpunktschema").value = "EM";
+  $("steuergrund").value = "";
+  $("lieferantennummer").value = "";
   $("bestellnummer").value = "";
   beispielEin();
   const h = heuteISO();
@@ -5696,8 +6412,8 @@ function ordne(d) {
   // Ältere Fassungen speicherten ohne Schalter: ein bereits gespeichertes Profil weiterverwenden.
   const standardsMerken = d?.standardsMerken === true || (d?.standardsMerken === undefined && Object.keys(absender).length > 0);
   const m = {standardsMerken, absender: standardsMerken ? absender : {}, letzte: typeof d?.letzte === "string" ? d.letzte : "",
-    empfaenger: (Array.isArray(d?.empfaenger) ? d.empfaenger : []).filter(k => ding(k) && typeof k.name === "string" && k.name.trim()).slice(0, 40).map(k => text(k, Object.values(E_FELDER))),
-    nummern: (Array.isArray(d?.nummern) ? d.nummern : []).filter(x => ding(x) && typeof x.nr === "string").map(x => text(x, ["nr", "an", "am"]))};
+    empfaenger: (Array.isArray(d?.empfaenger) ? d.empfaenger : []).filter(ding).map(adressDaten).filter(adressBrauchbar),
+    nummern: (Array.isArray(d?.nummern) ? d.nummern : []).filter(x => ding(x) && typeof x.nr === "string").map(x => text(x, ["nr", "an", "am", "stornoBezug", "stornoAussteller"]))};
   m.sprache = d?.sprache === "en" ? "en" : "de";
   if (typeof d?.geleert === "number") m.geleert = d.geleert;
   return m;
@@ -5716,6 +6432,7 @@ function zeigeAngaben(a, standard) {
   beispielAbsender = false;
 }
 async function abgleich() {                                // Gemerktes neu lesen; was sich anderswo geändert hat, gilt auch hier
+  if (!inApp && !lager.geht) return; // Ungesicherte Änderungen für einen Dateiexport erhalten.
   const neu = await lager.lade();
   if (!ding(neu) || !Object.keys(neu).length) return;      // nichts gemerkt oder Speicher nicht erreichbar: eigenen Stand behalten
   const alt = merk, vorschlag = freie(), stand = ordne(neu), weg = (stand.geleert || 0) - (alt.geleert || 0);
@@ -5800,7 +6517,7 @@ async function angabenSichern() {
 }
 async function angabenLaden(datei) {
   let roh = null;
-  try { if (datei.size <= 1 << 20) roh = JSON.parse(await datei.text()); } catch { /* keine Datei des Formulars */ }
+  try { if (datei.size <= 16 * 1024 * 1024) roh = JSON.parse(await datei.text()); } catch { /* keine Datei des Formulars */ }
   const neu = ordne(roh), hatProfil = Object.keys(neu.absender).length > 0;
   if (!brauchbar(neu)) { zeige(karte("fehl", tr("Diese Datei enthält keine Angaben des E-Rechnung-Formulars.", "This file contains no saved e-invoice form details."))); return; }
   await lager.aendere(() => {                              // erst abgleichen, dann einfügen: der angefangene Brief bleibt, wie er ist
@@ -5808,7 +6525,7 @@ async function angabenLaden(datei) {
     if (hatProfil && typeof neu.absender.stundensatz === "string")
       neu.absender.stundensatz = ERechnung.zahlWechseln(neu.absender.stundensatz, neu.sprache, sprache);
     if (hatProfil) { zeigeAngaben(neu.absender, true); if (merk.standardsMerken) merk.absender = lies().absender; }   // die Datei ersetzt „Meine Angaben“ ganz, damit nichts Altes oder Beispielhaftes untergemischt bleibt
-    merk.empfaenger = [...neu.empfaenger, ...merk.empfaenger.filter(k => !neu.empfaenger.some(n => n.name.trim() === (k.name || "").trim()))].slice(0, 40);
+    for (const anschrift of neu.empfaenger) adressEintragen(anschrift);
     const da = new Set(merk.nummern.map(x => x.nr));         // vergebene Nummern beider Seiten bleiben vergeben
     merk.nummern = [...neu.nummern.filter(x => !da.has(x.nr)), ...merk.nummern].slice(-500);
     if (neu.letzte) merk.letzte = neu.letzte;
@@ -5958,9 +6675,10 @@ $("el").addEventListener("change", () => { $("el").value = ERechnung.landKuerzel
 $("el").addEventListener("focus", () => $("el").select());
 let refAuto = "";                                           // zuletzt selbst eingesetzte Leitweg-ID
 $("en").addEventListener("change", () => {
-  const k = merk.empfaenger.find(x => x && x.name === $("en").value);
+  const treffer=merk.empfaenger.filter(x=>x.name===$("en").value);
+  const k=treffer.length===1 ? treffer[0] : null;
   if (!k) return;
-  for (const [id, f] of Object.entries(E_FELDER)) if (id !== "en" && id !== "re") { $(id).value = k[f] || (f === "land" ? "DE" : ""); $(id).removeAttribute("aria-invalid"); }
+  for (const [id, f] of Object.entries(E_FELDER)) if (id !== "en" && id !== "re") { $(id).value = f === "endpunktschema" ? (k[f] === "0204" ? "0204" : "EM") : k[f] || (f === "land" ? "DE" : ""); $(id).removeAttribute("aria-invalid"); }
   // Eine Bestellnummer gilt für eine Rechnung, nur eine Leitweg-ID gehört zum Empfänger; Eigenes im Feld bleibt stehen
   const re = $("re"), kr = String(k.referenz || "").trim(), lw = ERechnung.istLeitweg(kr) ? kr : "";
   if (!re.value.trim() || re.value === refAuto) re.value = refAuto = lw;
@@ -5994,6 +6712,265 @@ $("sprache").addEventListener("change", () => {
     }
   });
 });
+// Eine Vollstornierung übernimmt die CII-Positionen und deren Steuerbeträge aus der Ursprungsrechnung.
+const stornoWerkzeug = (() => {
+  const basis = "urn:un:unece:uncefact:data:standard:";
+  const ns = {rsm:basis+"CrossIndustryInvoice:100",ram:basis+"ReusableAggregateBusinessInformationEntity:100",
+    udt:basis+"UnqualifiedDataType:100",qdt:basis+"QualifiedDataType:100"};
+  const profile = new Map([
+    ["urn:cen.eu:en16931:2017","en16931"],
+    ["urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0","xrechnung"]
+  ]);
+  const kinder = (k, name, nsName="ram") => Array.from(k?.children || []).filter(e => e.localName === name && e.namespaceURI === ns[nsName]);
+  const knoten = (k, ...pfad) => pfad.reduce((p,name) => kinder(p,name)[0],k);
+  const wert = (k, ...pfad) => knoten(k,...pfad)?.textContent.trim() || "";
+  const datum = k => {
+    const n = kinder(k,"DateTimeString","udt")[0], s = n?.textContent.trim() || "";
+    if (n?.getAttribute("format") !== "102" || !/^\d{8}$/.test(s)) return "";
+    const iso = s.slice(0,4)+"-"+s.slice(4,6)+"-"+s.slice(6);
+    return gueltigesDatum(iso) ? iso : "";
+  };
+  function gueltigesDatum(s) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+    const d = new Date(s+"T00:00:00Z");
+    return !Number.isNaN(d.getTime()) && d.toISOString().slice(0,10) === s;
+  }
+  function cent(s) {
+    if (!/^\d{1,15}(?:\.\d{1,2})?$/.test(s)) throw new Error(tr("Ungültiger Geldbetrag in der Ursprungsrechnung.","Invalid amount in the original invoice."));
+    const [e,c=""] = s.split(".");
+    return BigInt(e)*100n+BigInt(c.padEnd(2,"0"));
+  }
+  function partei(p) {
+    const ad = knoten(p,"PostalTradeAddress"), kontakt = knoten(p,"DefinedTradeContact");
+    const id = knoten(p,"URIUniversalCommunication","URIID");
+    const steuer = kinder(p,"SpecifiedTaxRegistration").map(n => knoten(n,"ID")).filter(Boolean).map(n => [n.getAttribute("schemeID"),n.textContent.trim()]);
+    return {name:wert(p,"Name"),adresse:[wert(ad,"LineOne"),wert(ad,"LineTwo"),wert(ad,"LineThree"),
+      [wert(ad,"PostcodeCode"),wert(ad,"CityName")].filter(Boolean).join(" "),wert(ad,"CountryID")].filter(Boolean),
+      steuer, kennung:wert(p,"ID"), email:wert(kontakt,"EmailURIUniversalCommunication","URIID") || (id?.getAttribute("schemeID") === "EM" ? id.textContent.trim() : "")};
+  }
+  function lese(bytes) {
+    const xml = new TextDecoder("utf-8",{fatal:true}).decode(bytes);
+    if (bytes.length > 4e6 || /<!DOCTYPE/i.test(xml)) throw new Error(tr("Diese XML-Datei wird nicht unterstützt.","Unsupported XML file."));
+    const d = new DOMParser().parseFromString(xml,"application/xml"), root = d.documentElement;
+    const header = kinder(root,"ExchangedDocument","rsm")[0], ctx = kinder(root,"ExchangedDocumentContext","rsm")[0];
+    const tx = kinder(root,"SupplyChainTradeTransaction","rsm")[0], ag = knoten(tx,"ApplicableHeaderTradeAgreement");
+    const st = knoten(tx,"ApplicableHeaderTradeSettlement"), sum = knoten(st,"SpecifiedTradeSettlementHeaderMonetarySummation");
+    const profil = profile.get(wert(ctx,"GuidelineSpecifiedDocumentContextParameter","ID"));
+    const ursprung = wert(header,"ID"), tag = datum(knoten(header,"IssueDateTime"));
+    const fehler = () => { throw new Error(tr("Vollstorno unterstützt eigene CII-Rechnungen (380) in EUR mit einem deutschen Umsatzsteuersatz, vollständigen Positionen und ohne Zu-/Abschläge, Vorauszahlungen oder frühere Korrekturen.",
+      "Full cancellation supports your own CII invoices (380) in EUR with one German VAT rate, complete lines and no allowances, charges, prepayments or earlier corrections.")); };
+    if (root.namespaceURI !== ns.rsm || root.localName !== "CrossIndustryInvoice" || !profil || wert(header,"TypeCode") !== "380" || !ursprung || !tag ||
+      wert(st,"InvoiceCurrencyCode") !== "EUR" || !sum || kinder(sum,"TaxTotalAmount").length !== 1 ||
+      knoten(sum,"TaxTotalAmount").getAttribute("currencyID") !== "EUR" || knoten(st,"InvoiceReferencedDocument") || knoten(st,"TaxCurrencyCode") ||
+      knoten(st,"SpecifiedTradeAllowanceCharge") || knoten(st,"PayeeTradeParty") || knoten(st,"ReceivableSpecifiedTradeAccountingAccount") ||
+      knoten(st,"SpecifiedLogisticsServiceCharge") || knoten(st,"SpecifiedTradeSettlementFinancialCard") ||
+      ["TotalPrepaidAmount","ChargeTotalAmount","AllowanceTotalAmount","RoundingAmount"].some(k => knoten(sum,k) && cent(wert(sum,k))!==0n)) fehler();
+    const A = partei(knoten(ag,"SellerTradeParty")), E = partei(knoten(ag,"BuyerTradeParty"));
+    const steuern = kinder(st,"ApplicableTradeTax"), t = steuern[0];
+    const rate = wert(t,"RateApplicablePercent"), kategorie = wert(t,"CategoryCode"), steuergrund = wert(t,"ExemptionReason");
+    if (!A.name || !A.adresse.length || !A.steuer.length || !E.name || !E.adresse.length || steuern.length !== 1 ||
+      wert(t,"TypeCode") !== "VAT" || !["S","Z","E"].includes(kategorie) || !/^\d{1,3}(?:\.\d{1,4})?$/.test(rate) || Number(rate)>100 ||
+      (kategorie === "S" ? Number(rate)<=0 : Number(rate)!==0) || (kategorie === "E" && !steuergrund)) fehler();
+    const netto = cent(wert(sum,"TaxBasisTotalAmount")), ust = cent(wert(sum,"TaxTotalAmount")), brutto = cent(wert(sum,"GrandTotalAmount"));
+    const [v,z=""] = rate.split("."), r = BigInt(v+z.padEnd(4,"0"));
+    if (!netto || netto+ust !== brutto || cent(wert(sum,"LineTotalAmount")) !== netto || cent(wert(sum,"DuePayableAmount")) !== brutto ||
+      cent(wert(t,"BasisAmount")) !== netto || cent(wert(t,"CalculatedAmount")) !== ust || (netto*r+500000n)/1000000n !== ust) fehler();
+    const positionen = kinder(tx,"IncludedSupplyChainTradeLineItem").map(li => {
+      const preis = knoten(li,"SpecifiedLineTradeAgreement","NetPriceProductTradePrice");
+      const menge = knoten(li,"SpecifiedLineTradeDelivery","BilledQuantity"), st = knoten(li,"SpecifiedLineTradeSettlement");
+      const tax = knoten(st,"ApplicableTradeTax");
+      const pos = {nr:wert(li,"AssociatedDocumentLineDocument","LineID"), name:wert(li,"SpecifiedTradeProduct","Name"),
+        beschreibung:wert(li,"SpecifiedTradeProduct","Description"), preis:wert(preis,"ChargeAmount"),
+        menge:menge?.textContent.trim(), einheit:menge?.getAttribute("unitCode"), netto:cent(wert(st,"SpecifiedTradeSettlementLineMonetarySummation","LineTotalAmount"))};
+      const dez = /^\d{1,15}(?:\.\d{1,6})?$/;
+      if (!pos.nr || !pos.name || !dez.test(pos.preis) || !dez.test(pos.menge) || !pos.einheit || !pos.netto ||
+        knoten(preis,"BasisQuantity") || knoten(st,"SpecifiedTradeAllowanceCharge") || kinder(st,"ApplicableTradeTax").length !== 1 ||
+        wert(tax,"TypeCode") !== "VAT" || wert(tax,"CategoryCode") !== kategorie || Number(wert(tax,"RateApplicablePercent")) !== Number(rate)) fehler();
+      const fix = s => { const [v,z=""] = s.split("."); return BigInt(v+z.padEnd(6,"0")); };
+      if ((fix(pos.preis)*fix(pos.menge)+5000000000n)/10000000000n !== pos.netto) fehler();
+      return pos;
+    });
+    if (!positionen.length || positionen.reduce((a,p)=>a+p.netto,0n)!==netto || new Set(positionen.map(p=>p.nr)).size!==positionen.length) fehler();
+    const leistung = datum(knoten(tx,"ApplicableHeaderTradeDelivery","ActualDeliverySupplyChainEvent","OccurrenceDateTime"));
+    const von = datum(knoten(st,"BillingSpecifiedPeriod","StartDateTime")), bis = datum(knoten(st,"BillingSpecifiedPeriod","EndDateTime"));
+    if (!leistung && !(von && bis)) fehler();
+    return {d,header,st,sum,A,E,ursprung,tag,profil,netto,ust,brutto,rate,kategorie,steuergrund,positionen,leistung,von,bis,
+      referenz:wert(ag,"BuyerReference"),bestellung:wert(ag,"BuyerOrderReferencedDocument","IssuerAssignedID")};
+  }
+  function baue(original, nr, tag, grund, lang, schrift) {
+    const o = lese(original), en = lang === "en", t = (de,eng) => en ? eng : de;
+    if (!nr || nr.toLowerCase()===o.ursprung.toLowerCase() || /[\u0000-\u001F]/.test(nr)) throw new Error(t("Bitte eine neue, eindeutige Stornonummer eingeben.","Enter a new, unique credit note number."));
+    if (!gueltigesDatum(tag) || tag<o.tag) throw new Error(t("Das Stornodatum darf nicht vor dem ursprünglichen Rechnungsdatum liegen.","The credit note date must be on or after the original invoice date."));
+    const art=t("Stornorechnung","Credit note"), title=art+" "+nr;
+    const druckDatum = s => new Intl.DateTimeFormat(en?"en-GB":"de-DE",{dateStyle:"long",timeZone:"UTC"}).format(new Date(s+"T00:00:00Z"));
+    const ruecknahme=t("Hiermit wird die Rechnung "+o.ursprung+" vom "+druckDatum(o.tag)+" vollständig storniert.",
+      "This credit note cancels invoice "+o.ursprung+" dated "+druckDatum(o.tag)+" in full.");
+    const anweisung=t("Eine Zahlung an den Aussteller wird nicht angefordert.","No payment to the issuer is requested.");
+    function neu(prefix, name, text) {
+      const k=o.d.createElementNS(ns[prefix],prefix+":"+name);
+      if (text !== undefined) k.textContent=text;
+      return k;
+    }
+    knoten(o.header,"ID").textContent=nr;
+    knoten(o.header,"TypeCode").textContent="381";
+    kinder(knoten(o.header,"IssueDateTime"),"DateTimeString","udt")[0].textContent=tag.replace(/-/g,"");
+    // Zahlungs- und Rechtshinweise des Ursprungsbelegs bleiben nachvollziehbar.
+    // Eine frühere Zahlungsaufforderung ist nur als Zitat Bestandteil des Stornos.
+    const notizen=[];
+    for (const note of kinder(o.header,"IncludedNote")) {
+      for (const content of kinder(note,"Content")) {
+        const originaltext=content.textContent.trim();
+        if (!originaltext) continue;
+        const zitat=t("Vermerk der Ursprungsrechnung: „"+originaltext+"“","Note on the original invoice: “"+originaltext+"”");
+        content.textContent=zitat;
+        notizen.push(zitat);
+      }
+    }
+    const note=neu("ram","IncludedNote");
+    note.append(neu("ram","Content",ruecknahme+(grund?" "+grund:"")));
+    const alt=kinder(o.header,"IncludedNote")[0];
+    if (alt) o.header.insertBefore(note,alt); else o.header.append(note);
+    for (const name of ["PaymentReference","SpecifiedTradeSettlementPaymentMeans","SpecifiedTradePaymentTerms"]) for (const k of kinder(o.st,name)) k.remove();
+    const mittel=neu("ram","SpecifiedTradeSettlementPaymentMeans"); mittel.append(neu("ram","TypeCode","1"));
+    o.st.insertBefore(mittel,knoten(o.st,"ApplicableTradeTax"));
+    const terms=neu("ram","SpecifiedTradePaymentTerms"); terms.append(neu("ram","Description",anweisung)); o.st.insertBefore(terms,o.sum);
+    const ref=neu("ram","InvoiceReferencedDocument"); ref.append(neu("ram","IssuerAssignedID",o.ursprung));
+    const zeit=neu("ram","FormattedIssueDateTime"), dt=neu("qdt","DateTimeString",o.tag.replace(/-/g,""));
+    dt.setAttribute("format","102"); zeit.append(dt); ref.append(zeit); o.sum.after(ref);
+    const xml=new TextEncoder().encode('<?xml version="1.0" encoding="UTF-8"?>\n'+new XMLSerializer().serializeToString(o.d.documentElement));
+    const zeilen=[], text=(s,opt={})=>{ if(s) zeilen.push({text:s,...opt}); };
+    const f=(de,eng,w,opt) => {if(w) text(t(de,eng)+": "+w,opt);};
+    const geld=c => "EUR "+ERechnung.geld(c,lang);
+    text(o.A.name,{fett:true}); text(o.A.adresse.join(", "));
+    for (const [schluessel,n] of o.A.steuer) f(schluessel==="VA"?"USt-IdNr.":"Steuernummer",schluessel==="VA"?"VAT ID":"Tax number",n);
+    text(t("An","To"),{abstand:.7}); text(o.E.name,{fett:true}); text(o.E.adresse.join("\n"));
+    f("Stornodatum","Credit note date",druckDatum(tag),{rechts:true});
+    f("Käuferreferenz","Buyer reference",o.referenz); f("Bestellnummer","Order number",o.bestellung);
+    if (o.A.kennung && !o.A.steuer.some(([,n])=>n===o.A.kennung)) f("Lieferantennummer","Supplier number",o.A.kennung);
+    text(ruecknahme,{abstand:.8}); if (grund) f("Begründung","Reason",grund);
+    if (o.von && o.bis) f("Leistungszeitraum","Service period",druckDatum(o.von)+" – "+druckDatum(o.bis));
+    else f("Leistungsdatum","Date of service",druckDatum(o.leistung));
+    const gemeinsameBeschreibung=o.positionen[0].beschreibung && o.positionen.every(p=>p.beschreibung===o.positionen[0].beschreibung);
+    if (gemeinsameBeschreibung) text(o.positionen[0].beschreibung,{abstand:.6});
+    const dez=s=>en?s:s.replace(".",",");
+    for (const p of o.positionen) {
+      text(p.nr+". "+p.name,{fett:true,abstand:.4});
+      if (p.beschreibung && !gemeinsameBeschreibung) text(p.beschreibung);
+      const einheit=({HUR:t("Std.","hours"),LS:t("Pauschale","lump sum"),C62:t("Stück","units")})[p.einheit]||p.einheit;
+      text(dez(p.menge)+" "+einheit+" × EUR "+dez(p.preis)+" = "+geld(p.netto),{rechts:true});
+    }
+    f("Netto","Net",geld(o.netto),{rechts:true,abstand:.7});
+    f("Umsatzsteuer "+dez(o.rate)+" %","VAT "+o.rate+"%",geld(o.ust),{rechts:true});
+    f("Stornobetrag","Total credited",geld(o.brutto),{fett:true,rechts:true});
+    if (o.steuergrund) f("Steuerbefreiung","VAT exemption",o.steuergrund);
+    for (const zitat of notizen) text(zitat,{abstand:.5});
+    text(anweisung,{abstand:.8});
+    const kopf={A:o.A,E:o.E,datum:new Date(tag+"T00:00:00Z"),dokumentart:art,nummer:nr};
+    return {o,nr,tag,lang,title,art,grund,ruecknahme,xml,kopf,d:{titel:title,autor:o.A.name,sprache:lang,schrift,zeilen},
+      stamm:(en?"Credit-note-":"Stornorechnung-")+nr.replace(/[^\p{L}\p{N}_.-]+/gu,"-").slice(0,120), druckDatum};
+  }
+  return {lese,baue,gueltigesDatum};
+})();
+const stornoDialog=$("creditDialog"), stornoVergeben=new Map(), stornoUrspruenge=new Map();
+let stornoQuelle=null, stornoLaeuft=false, stornoAnhang="pdf";
+function zeigeStorno(original=null) {
+  const e=lies(), o=original ? stornoWerkzeug.lese(original) : null;
+  if (o) {
+    const a=e.absender, norm=s=>String(s||"").normalize("NFKC").replace(/[^\p{L}\p{N}]+/gu,"").toLowerCase();
+    const ids=o.A.steuer.map(([,v])=>norm(v)), eigene=[a.ustid,a.steuernummer].filter(x=>x?.trim()).map(norm);
+    if ((eigene.length && !eigene.some(id=>ids.includes(id))) || (!eigene.length && a.name.trim() && norm(a.name)!==norm(o.A.name)))
+      throw new Error(tr("Der Aussteller der Ursprungsrechnung stimmt nicht mit „Meine Angaben“ überein.","The original invoice issuer does not match My details."));
+    if (!eigene.length && !a.name.trim() && !window.confirm(tr("Die Ursprungsrechnung wurde ausgestellt von "+o.A.name+". Stellen Sie die Stornorechnung für diesen Aussteller aus?",
+      "The original invoice was issued by "+o.A.name+". Are you issuing this credit note on that issuer’s behalf?"))) return false;
+  }
+  stornoQuelle=original ? original.slice() : null; stornoAnhang=e.format==="xml"?"xml":"pdf";
+  $("creditOriginalNumber").value=o?o.ursprung:e.nummer;
+  $("creditOriginalDate").value=o?o.tag:e.datum;
+  $("creditOriginalNumber").readOnly=$("creditOriginalDate").readOnly=!!o;
+  $("creditNumber").value=""; $("creditDate").value=heuteISO(); $("creditLang").value=sprache;
+  $("creditReason").value=""; $("creditStatus").textContent="";
+  $("creditSource").textContent=o?
+    tr("Ursprungsrechnung aus dem Archiv: ","Archived original invoice: ")+o.A.name+" → "+o.E.name+" · EUR "+ERechnung.geld(o.brutto,sprache)
+    :tr("Tragen Sie die ursprünglichen Adressen, Leistungen und Beträge im Rechnungsformular ein. Hier geben Sie den Ursprungsbeleg und die neue Stornonummer an.",
+      "Enter the original parties, services and amounts on the invoice form. Identify the original invoice and enter a new credit note number here.");
+  stornoDialog.showModal(); $("creditNumber").focus();
+  return true;
+}
+async function stornoAusArchiv(xmlBytes) { return zeigeStorno(xmlBytes); }
+$("creditOpen").addEventListener("click",()=>zeigeStorno());
+$("creditClose").addEventListener("click",()=>stornoDialog.close());
+stornoDialog.addEventListener("input",ev=>ev.stopPropagation());
+stornoDialog.addEventListener("change",ev=>ev.stopPropagation());
+stornoDialog.addEventListener("cancel",ev=>{if(stornoLaeuft) ev.preventDefault();});
+stornoDialog.addEventListener("close",()=>{stornoQuelle=null;});
+async function stornoAusgabe(format) {
+  if (stornoLaeuft) return;
+  const status=$("creditStatus"), e=lies(), lang=$("creditLang").value, en=lang==="en", t=(de,eng)=>en?eng:de;
+  const nr=$("creditNumber").value.trim(), tag=$("creditDate").value, grund=$("creditReason").value.trim();
+  const originalNr=$("creditOriginalNumber").value.trim(), originalTag=$("creditOriginalDate").value;
+  const knoepfe=[...stornoDialog.querySelectorAll("button")];
+  stornoLaeuft=true; for(const b of knoepfe)b.disabled=true;
+  status.textContent="";
+  try {
+    let source=stornoQuelle;
+    if (!source) {
+      if (!originalNr || !stornoWerkzeug.gueltigesDatum(originalTag)) throw new Error(t("Nummer und Datum der Ursprungsrechnung fehlen.","Enter the original invoice number and date."));
+      // Dezimalwerte und Standardtexte in der Eingabesprache lesen, auch wenn der Stornobeleg anderssprachig sein soll.
+      const orig=await ERechnung.erzeuge({...e,nummer:originalNr,datum:originalTag},null,new Date(),true);
+      if (!orig.ok) throw new Error(orig.fehlerText.join("\n"));
+      source=orig.xml;
+    }
+    const a=stornoWerkzeug.baue(source,nr,tag,grund,lang,e.schrift), original=a.o.ursprung;
+    const aussteller=a.o.A.steuer.map(([typ,v])=>typ+"="+v).sort().join("/"), key=JSON.stringify([aussteller,nr]), refKey=JSON.stringify([aussteller,original]);
+    const inhalt=new TextDecoder().decode(a.xml), schon=stornoVergeben.get(key);
+    if (schon && schon!==inhalt || (stornoUrspruenge.has(refKey) && stornoUrspruenge.get(refKey)!==nr))
+      throw new Error(t("Für diese Nummer oder diesen Ursprungsbeleg wurde bereits eine andere Stornorechnung erstellt.","A different credit note has already been created for this number or original invoice."));
+    if (!schon && vergeben(nr)) throw new Error(t("Diese Belegnummer ist bereits vergeben.","This document number has already been used."));
+    if (format==="mail") {
+      const anrede= !stornoQuelle && e.sprache===lang && e.anrede?.trim() ? e.anrede.trim() : t("Sehr geehrte Damen und Herren,","Dear Sir or Madam:");
+      const anhang=a.stamm+"."+stornoAnhang;
+      const beilage=stornoAnhang==="xml"?t("Die XML-Datei enthält die Stornorechnung.","The credit note is attached as an XML file."):
+        stornoAnhang==="docx"?t("Anbei erhalten Sie die Word-Fassung der Stornorechnung.","Please find the Word copy attached."):
+        t("Die PDF enthält die Stornorechnung mit eingebettetem XML.","The PDF contains the credit note with embedded XML.");
+      $("mailAn").value=a.o.E.email;
+      $("mailBetreff").value=a.title+t(" zu Rechnung "," for invoice ")+original;
+      $("mailText").value=[en?anrede.replace(/[\s,:;.!?]+$/u,"")+":":anrede,
+        t("anbei übersende ich Ihnen die Stornorechnung vom ","Please find attached the credit note dated ")+a.druckDatum(tag)+". "+a.ruecknahme+" "+beilage,
+        t("Mit freundlichen Grüßen","Best regards,")+"\n"+a.o.A.name].join("\n\n");
+      $("mailAnhang").textContent=anhang; aktualisiereMail(); mailDialog.showModal();
+      return;
+    }
+    // Nummer und Ursprungsbezug unter einer gemeinsamen Sperre für parallele Formularfenster prüfen.
+    const speichern = async () => {
+      await lager.aendere();
+      if (!schon && (vergeben(nr) || merk.nummern.some(v=>v.stornoBezug===original && v.stornoAussteller===aussteller)))
+        throw new Error(t("Diese Nummer oder diese Ursprungsrechnung wurde bereits verwendet.","This number or original invoice has already been used."));
+      if (!schon) {
+        let konflikt;
+        try { konflikt=await archivKonflikt(nr,original,source); }
+        catch { if (!window.confirm(t("Das lokale Archiv ist nicht verfügbar. Haben Sie die Stornonummer und den Ursprungsbeleg selbst auf Doppelvergabe geprüft und möchten fortfahren?",
+          "The local archive is unavailable. Have you checked the credit note number and original invoice for duplicates and wish to continue?"))) return false; }
+        if (konflikt) throw new Error(konflikt);
+      }
+      const bytes=format==="xml"?a.xml:await ERechnung.briefdatei(a.d,ladeMittel(),format,{kopf:a.kopf,xml:a.xml,profil:a.o.profil});
+      const mime={xml:"application/xml",pdf:"application/pdf",docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"}[format];
+      const out=await speichere(a.stamm+"."+format,bytes,mime,false,browserOrdner);
+      if (!out.ok) throw new Error(out.text);
+      stornoAnhang=format; stornoVergeben.set(key,inhalt); stornoUrspruenge.set(refKey,nr);
+      status.textContent=t("Zum Speichern übergeben: ","Sent to save: ")+a.stamm+"."+format;
+      if (!schon && !beispielBrief) await lager.aendere(()=> {
+        if (!vergeben(nr)) merk.nummern=[...merk.nummern,{nr,an:a.o.E.name,am:heuteISO(),stornoBezug:original,stornoAussteller:aussteller}].slice(-500);
+      });
+      return true;
+    };
+    const abgelegt=navigator.locks?.request ? await navigator.locks.request(SCHLUESSEL+".storno",speichern) : await speichern();
+    if (abgelegt && format==="pdf") await angebotArchiv(a.xml,a.stamm+".xml");
+  } catch (x) { status.textContent=String(x.message||x); }
+  finally {stornoLaeuft=false; for(const b of knoepfe)b.disabled=false;}
+}
+for (const [id,format] of [["creditPdf","pdf"],["creditWord","docx"],["creditXml","xml"],["creditMail","mail"]])
+  $(id).addEventListener("click",()=>stornoAusgabe(format));
+
 const mailDialog = $("mailDialog");
 function aktualisiereMail() {
   const an = $("mailAn"), text = $("mailText").value, link = $("mailOeffnen");
@@ -6048,7 +7025,8 @@ $("mailKopieren").addEventListener("click", async () => {
   }
 });
 
-$("nurXML").addEventListener("click", ev => speichern(undefined, ev, true));
+$("nurXML").addEventListener("click", ev => speichern(undefined, ev, "xml"));
+$("nurPDF").addEventListener("click", ev => speichern(undefined, ev, "pdf"));
 $("go").addEventListener("click", ev => speichern(undefined, ev));
 $("go").addEventListener("keydown", ev => { if (ev.repeat) ev.preventDefault(); });   // eine gehaltene Eingabetaste löst nur einmal aus
 $("pp").addEventListener("click", () => { zeile(); rechne(); });
