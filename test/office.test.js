@@ -126,3 +126,21 @@ test("Word übernimmt Schriftwahl und verschobene Felder als editierbaren Text a
     }
   }
 });
+
+test("Override: unvollständige Angaben exportieren einen Entwurf ohne Rechnungs-XML", async () => {
+  const e = eingabe({sprache: "en", nummer: "", empfaenger: {name: "Example Studio"},
+    positionen: [{text: "Design consultation", betrag: "TBD"}]});
+  const rechnung = await E.erzeuge(e, mittel, JETZT);
+  assert.equal(rechnung.ok, false);
+
+  const entwurf = E.rechnungsentwurf(e);
+  const pdf = Buffer.from(await E.briefdatei(entwurf, mittel, "pdf"));
+  assert.equal(pdf.toString("ascii", 0, 5), "%PDF-");
+  assert.doesNotMatch(pdf.toString("latin1"), /\/EmbeddedFiles\b|\bfactur-x\.xml\b|\bxrechnung\.xml\b/i);
+  const word = paket(await E.briefdatei(entwurf, mittel, "docx"));
+  const text = word.get("word/document.xml").toString("utf8");
+  assert.match(text, /draft/i);
+  assert.match(text, /Example Studio/);
+  assert.match(text, /Design consultation/);
+  assert.match(text, /TBD/);
+});

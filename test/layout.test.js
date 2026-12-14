@@ -59,7 +59,7 @@ test("Zwei getauschte Felder behalten ihre Position auch nach dem erneuten Öffn
 test("Längerer Leistungstext behält alle Seitenfragmente und setzt nur unpassende Wünsche zurück", () => {
   const e = eingabe(), erst = E.briefLayout(e, mittel, JETZT);
   assert.ok(E.layoutZiel(erst, "leistung", 11, -7));
-  const neu = E.briefLayout({...e, leistung: "Analyse ".repeat(450),
+  const neu = E.briefLayout({...e, leistung: "Analyse ".repeat(500),
     layoutPositionen: {leistung: {dx: 11, dy: -7}, brutto: {dx: 11, dy: 0}}}, mittel, JETZT);
   assert.ok(neu.passt);
   const fragmente = neu.pages.flatMap(s => s.blocks.filter(b => b.id === "leistung"));

@@ -1,16 +1,32 @@
 # E-Rechnung
 
-**Dieses Formular ist ein Experiment für die lokale Nutzung.** Bitte prüfen Sie jede Rechnung vor dem Versand.
+**Dieses Formular ist ein Experiment für die lokale Nutzung. Alle Angaben ohne Gewähr.** Der E-Rechnungsgenerator richtet sich insbesondere an Solo-Selbstständige, die ihre Leistungen auf Deutsch oder Englisch abrechnen. Bitte prüfen Sie jede Rechnung vor dem Versand.
 
-## Im Browser
+## Herunterladen und starten
 
 **[HTML-Datei herunterladen](https://github.com/Klotzkette/E-Rechnung/releases/latest/download/E-Rechnung.html)**
 
-1. Speichern Sie `E-Rechnung.html` auf dem Desktop.
-2. Öffnen Sie die Datei mit einem Doppelklick. Das Formular läuft im Browser, auch ohne Internet.
-3. Tragen Sie Absender, Empfänger und Leistung ein. Prüfen Sie die Vorschau und klicken Sie auf **„PDF, Word und Excel speichern“**.
+1. Speichern Sie `E-Rechnung.html` auf dem Desktop und öffnen Sie die Datei mit einem Doppelklick. Das Formular läuft lokal im Browser, auch ohne Internet.
+2. Tragen Sie unter **Meine Angaben** Ihre Absenderdaten ein. Ergänzen Sie Empfänger, Rechnungsdatum, Leistungsbeschreibung und Honorar. Für längere Beschreibungen können Sie mehrere Absätze verwenden. Die Vorschau zeigt den Umbruch auf bis zu drei Rechnungsseiten.
+3. Prüfen Sie die Vorschau. Mit **PDF, Word und Excel speichern** erhalten Sie die Rechnung als ZUGFeRD-PDF mit eingebetteter XML sowie eine Word- und eine Excel-Datei.
 
-Das Formular erzeugt ein ZUGFeRD-PDF mit eingebetteter Rechnungs-XML. Sind die Zusatzangaben vollständig, unterstützt es auch XRechnung. Sprache und Datumsformat lassen sich zwischen Deutsch und Englisch wechseln.
+### Rechnungsformat und Übersendungs-E-Mail
+
+In der Voreinstellung verwendet das Formular das ZUGFeRD-Profil EN 16931. Sind auch die Zusatzangaben für XRechnung vollständig, bettet es die XRechnungs-XML in die PDF ein. Das aktive Profil steht oben im Formular. Mit **Nur XML speichern** können Sie die Rechnungsdaten auch einzeln herunterladen. Verlangt der Empfänger ausdrücklich eine XRechnung, wählen Sie **Nur XRechnung (XML)**. In dieser Einstellung prüft das Formular die erforderlichen Zusatzangaben vor der Ausgabe.
+
+Mit **Übersendungs-E-Mail** erstellen Sie einen Nachrichtentext in der Rechnungssprache. Er übernimmt die Anrede, das Rechnungsdatum, das Format und, falls vorhanden, die Empfängeradresse. Prüfen und bearbeiten Sie den Text, kopieren Sie ihn oder öffnen Sie ihn im E-Mail-Programm. Hängen Sie dort die angegebene PDF- oder XML-Datei an und senden Sie die Nachricht selbst.
+
+### Entwurf bei fehlenden Angaben
+
+Über **Override** können Sie eine unvollständige Rechnung als gekennzeichneten Entwurf in PDF oder Word ausgeben. Der Entwurf enthält die bisherigen Eingaben und keine eingebettete Rechnungs-XML. Für die endgültige E-Rechnung ergänzen Sie die Angaben und verwenden die reguläre Ausgabe.
+
+### Erklärung für Lehrtätigkeiten nach § 127 SGB IV
+
+Öffnen Sie **Erklärung nach § 127 SGB IV**, wenn Sie als Lehrkraft eine Zustimmung für die dort geregelte Übergangszeit abgeben möchten. Prüfen Sie, ob die Voraussetzungen auf Ihr Vertragsverhältnis zutreffen. Die Erklärung übernimmt Absender, Empfänger und Leistungszeitraum aus dem Formular. Bei Bedarf können Sie die Lehrperson gesondert eintragen.
+
+Die Erklärung enthält eine Namenszeile. Ein eigenes Unterschriftsbild können Sie unter **Unterschrift** laden und für die Erklärung gesondert auswählen.
+
+Mit **Nur Erklärung als PDF** oder **Nur Erklärung als Word** laden Sie die Erklärung auch ohne vollständige Rechnung herunter. Wenn Sie **Beim Speichern der Rechnung als separate PDF beilegen** wählen, erhalten Sie zwei eigenständige Dokumente. [Gesetzestext zu § 127 SGB IV](https://www.gesetze-im-internet.de/sgb_4/__127.html)
 
 ### Schrift und Anordnung
 
@@ -25,7 +41,7 @@ Nach dem Speichern finden Sie den ELSTER-Link direkt bei den erzeugten Dateien. 
 <details>
 <summary>Anwendungsbereich und technische Prüfung</summary>
 
-Das Formular ist für Rechnungen mit einem deutschen Umsatzsteuersatz von 19 % oder 7 % ausgelegt. Für steuerfreie Umsätze, Reverse Charge, Gutschriften und Anzahlungen sind andere Angaben erforderlich. Eine Gewähr für die Richtigkeit gibt es nicht.
+Das Formular ist für Rechnungen mit einem deutschen Umsatzsteuersatz von 19 % oder 7 % ausgelegt. Für steuerfreie Umsätze, Reverse Charge, Gutschriften und Anzahlungen sind andere Angaben erforderlich.
 
 Für eine technische Prüfung eignen sich der KoSIT-Validator für XRechnung, Mustangproject für ZUGFeRD und veraPDF für PDF/A-3.
 

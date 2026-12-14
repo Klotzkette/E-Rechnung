@@ -244,8 +244,8 @@ LICENSE-APACHE
 -->
 <style>
 :root {
-  --bg:#f4f6f2; --paper:#fff; --ink:#172a2c; --muted:#526563; --line:#cbd6d1;
-  --teal:#115457; --deep:#103f42; --pale:#eaf1ed; --err:#922d21;
+  --bg:#f6f5f0; --paper:#fff; --ink:#1d302d; --muted:#51625b; --line:#ced7cf;
+  --teal:#24594c; --deep:#193d35; --pale:#edf3ee; --err:#922d21;
   --serif:Georgia,"Times New Roman",serif; --sans:"Segoe UI",system-ui,sans-serif;
   color-scheme:light; font:15px/1.48 var(--sans); color:var(--ink); background:var(--bg)
 }
@@ -263,20 +263,23 @@ button,summary,select,input[type=file],input[type=checkbox]{cursor:pointer}
 .sprachwahl{display:flex;align-items:center;gap:9px;font-size:.9rem}
 .sprachwahl select{color:#fff;background:var(--deep);border:1px solid #83a6a2;border-radius:4px;padding:4px 8px}
 .kopfhinweis{margin:20px 0 0;color:var(--muted);max-width:94ch;font-size:.9rem}
-.seitentitel{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin:12px 0 24px}
+.seitentitel{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin:14px 0 clamp(22px,2.4vw,36px)}
 h1{font:normal clamp(35px,4vw,52px)/1.08 var(--serif);letter-spacing:-1.6px;margin:0}
 h2{font-size:1.04rem;line-height:1.4;margin:0 0 14px}
 .marke{font-weight:650;font-size:.82rem;color:#1b534d;border:1px solid #b2cac2;background:#e1ece5;border-radius:20px;padding:4px 11px}
 .arbeitsplatz{display:grid;grid-template-columns:minmax(320px,.91fr) minmax(380px,1.09fr);gap:clamp(20px,3.6vw,57px);align-items:start}
 .eingaben,.ausgabe,.vorschaukarte{min-width:0}
 .eingaben,.exportkarte,.vorschaukarte,#buchung,.karte{border:1px solid var(--line);border-radius:8px;background:var(--paper)}
-.eingaben>section,.angaben>summary,.angaben>div,.exportkarte,.vorschaukarte,#buchung{padding:18px clamp(15px,2.1vw,30px)}
+.eingaben>section,.angaben>summary,.angaben>div,.exportkarte,.vorschaukarte,#buchung{padding:clamp(18px,1.8vw,26px) clamp(16px,2.1vw,30px)}
+.eingaben>section>h2,.vorschaukante h2{color:var(--deep);font:400 clamp(1.25rem,1.6vw,1.55rem)/1.2 var(--serif);letter-spacing:-.02em}
+.eingaben>section>h2{margin-bottom:17px}
+#le{line-height:1.55}
 .eingaben>section+section,.eingaben>details+section,.eingaben>section+details,.angaben[open]>summary{border-top:1px solid var(--line)}
 .angaben>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;font-weight:650;list-style-position:inside}
 .angaben>summary::before{content:"▸";font-size:.85em}
 .angaben[open]>summary::before{content:"▾"}
 #angabenstand{margin-left:auto;font-size:.8rem;font-weight:500;color:var(--muted)}
-.raster,.felder{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+.raster,.felder{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}
 .breit,.raster h2{grid-column:1/-1}
 .raster h2{font-size:.9rem;border-top:1px solid var(--line);padding-top:13px;margin:4px 0 0}
 .raster label,.felder label,.formatwahl,.eingabefeld{display:flex;flex-direction:column;gap:4px;font-size:.86rem;font-weight:600;min-width:0}
@@ -303,19 +306,25 @@ label.merkoption,.wahl{display:flex;flex-direction:row;align-items:center;gap:8p
 .kalendertage span{font-size:.75rem}
 .signaturwahl,.leiste,.positionskopf{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
 #po>div{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
-#po>div:first-child{border:0}
+#po>div:first-child{border:0;margin-top:5px}
 .posfelder{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(95px,1fr);gap:10px}
 .zeit{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:7px 0 10px;font-size:.81rem;color:var(--muted)}
 .zeit input.b{width:5.25rem;min-height:29px;font-size:.86rem;padding:4px 7px}
 .zusatz .felder{margin-top:12px}
-.summen{display:grid;grid-template-columns:1fr auto;gap:5px 14px;margin-top:16px;background:#f0f5f0;padding:13px 15px;border-radius:4px;font-size:.91rem}
+.summen{display:grid;grid-template-columns:1fr auto;gap:5px 0;margin-top:18px;background:var(--pale);padding:13px 15px;border-radius:4px;font-size:.91rem}
 .summen output{font-variant-numeric:tabular-nums;text-align:right}
-.summen .gesamt{font-weight:700}
+.summen .gesamt{border-top:1px solid #c1d0c5;margin-top:3px;padding-top:7px;font-weight:700}
 button{color:var(--teal);background:white;border:1px solid #aebfb7;border-radius:4px;padding:6px 10px;font-size:.85rem;font-weight:600}
 button:hover{background:var(--pale)}button:disabled{opacity:.5;cursor:default}
 button.haupt{font-size:.96rem;padding:10px 15px;background:var(--teal);border-color:var(--teal);color:white}
 button.haupt:hover{background:var(--deep)}
 .exportkarte,.vorschaukarte,#buchung{margin-bottom:14px}
+#rechnungswerkzeuge{margin-top:8px}
+#mailDialog{width:min(35rem,94vw);max-height:90vh;overflow:auto;border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:clamp(16px,3vw,30px)}
+#mailDialog::backdrop{background:rgb(17 33 32 / 45%)}
+#mailDialog h2{margin-top:0}#mailDialog textarea{min-height:8rem}
+#mailDialog .hinweis{overflow-wrap:anywhere}#mailOeffnen[aria-disabled=true]{opacity:.55}
+#mailStatus:empty{display:none}
 #erg{display:grid;gap:8px}
 #erg:not(:empty),#zielzeile:not([hidden]){margin-top:12px}
 .karte{padding:10px 12px;overflow-wrap:anywhere;border-left:3px solid var(--teal)}
@@ -366,7 +375,7 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
   </div>
 </header>
 <main class="spalte">
-  <p class="kopfhinweis" data-en="This form is experimental. Use it locally on your own computer and check each invoice before sending it.">Dieses Formular ist ein Experiment. Bitte verwenden Sie es lokal auf Ihrem eigenen Rechner und prüfen Sie jede Rechnung vor dem Versand.</p>
+  <p class="kopfhinweis" data-en="Experimental form for self-employed professionals. Use it locally and check every invoice before sending. All information is provided without warranty.">Experimentelles Formular für Solo-Selbstständige. Bitte lokal verwenden und jede Rechnung vor dem Versand prüfen. Alle Angaben ohne Gewähr.</p>
   <div class="seitentitel"><h1 data-en="Create invoice">Rechnung erstellen</h1>
     <span class="marke" id="marke" title="Welches Profil die XML erhält" data-en-title="Which profile the XML uses">ZUGFeRD · EN 16931</span>
   </div>
@@ -419,7 +428,7 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
   </div>
 </section>
 <section>
-  <h2 data-en="Bill to">An</h2>
+  <h2 data-en="Invoice recipient">Rechnungsempfänger</h2>
   <div class="felder">
     <label class="breit"><span data-en="Name or company">Name oder Firma</span><input id="en" list="bekannt" autocomplete="off"></label>
     <datalist id="bekannt"></datalist>
@@ -433,7 +442,7 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
 </section>
 <section>
   <h2 data-en="Services and fees">Leistung und Honorar</h2>
-  <label class="eingabefeld"><span data-en="Description of services">Leistungsbeschreibung</span><textarea id="le" rows="3"></textarea></label>
+  <label class="eingabefeld"><span data-en="Description of services">Leistungsbeschreibung</span><textarea id="le" rows="6"></textarea></label>
   <div id="po"></div>
   <button type="button" class="still" id="pp" data-en="+ Line item">+ Position</button>
   <div class="summen">
@@ -458,6 +467,28 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
   </div>
 </section>
 <section>
+  <details id="lehrerklaerung">
+    <summary data-en="Declaration under section 127 SGB IV">Erklärung nach § 127 SGB IV</summary>
+    <p class="hinweis" data-en="For a teaching engagement. The declaration uses the sender, recipient and service dates above. The invoice date is the date of the declaration.">Für einen Lehrauftrag. Die Erklärung übernimmt Absender, Empfänger und Leistungszeitraum aus dem Formular. Das Rechnungsdatum ist das Datum der Erklärung.</p>
+    <div class="felder">
+      <label class="breit"><span data-en="Teacher’s full name (if different from the sender)">Name der Lehrperson (falls abweichend vom Absender)</span><input id="lehrperson" maxlength="160" autocomplete="off"></label>
+      <label class="breit"><span data-en="Course or topic (optional)">Veranstaltung oder Thema (optional)</span><input id="lehrthema" maxlength="220"></label>
+    </div>
+    <div id="lehrwortlaut">
+      <p data-en="When the contract was concluded, my contracting party and I both understood that I would carry out the teaching activity on a self-employed basis.">Mein Vertragspartner und ich sind bei Vertragsschluss übereinstimmend davon ausgegangen, dass ich die Lehrtätigkeit selbständig ausübe.</p>
+      <p data-en="I hereby give my consent to my contracting party to the application of the transitional provision in section 127(1) of Book IV of the German Social Code (SGB IV) to the teaching activity specified in this declaration.">Gegenüber meinem Vertragspartner stimme ich der Anwendung der Übergangsregelung nach § 127 Absatz 1 SGB IV auf die in dieser Erklärung bezeichnete Lehrtätigkeit zu.</p>
+    </div>
+    <p class="hinweis"><span data-en="Check that the statement and the statutory conditions apply to your engagement.">Prüfen Sie, ob diese Erklärung und die gesetzlichen Voraussetzungen zu Ihrem Lehrauftrag passen.</span> <a href="https://www.gesetze-im-internet.de/sgb_4/__127.html" target="_blank" rel="noopener noreferrer" data-en="Read section 127 SGB IV (German)">§ 127 SGB IV lesen</a></p>
+    <label class="wahl" id="lehrsignaturWahl" hidden><input id="lehrsignatur" type="checkbox"><span data-en="Use the selected signature image in the declaration">Gewähltes Unterschriftsbild in die Erklärung einfügen</span></label>
+    <label class="wahl"><input id="erklaerungBeilegen" type="checkbox"><span data-en="Include a separate declaration PDF when saving the invoice">Beim Speichern der Rechnung als separate PDF beilegen</span></label>
+    <div class="leiste">
+      <button type="button" class="still" id="erklaerungPdf" data-en="Declaration only (PDF)">Nur Erklärung als PDF</button>
+      <button type="button" class="still" id="erklaerungWord" data-en="Declaration only (Word)">Nur Erklärung als Word</button>
+    </div>
+    <p id="erklaerungStatus" role="status" aria-live="polite"></p>
+  </details>
+</section>
+<section>
   <h2 data-en="Signature">Unterschrift</h2>
   <div class="signaturwahl"><label class="eingabefeld" for="signaturDatei" data-en="Local image (PNG or JPEG, optional)">Lokale Bilddatei (PNG oder JPEG, optional)</label>
   <input id="signaturDatei" type="file" accept="image/png,image/jpeg" hidden>
@@ -470,8 +501,13 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
   <section class="exportkarte">
     <div class="leiste">
       <button type="button" class="haupt" id="go">PDF, Word und Excel speichern</button>
+      <button type="button" class="still" id="entwurf" data-en="Override · Download a draft…">Override · Entwurf ausgeben …</button>
       <button type="button" id="bsp" data-en="Load example">Beispiel einsetzen</button>
       <button type="button" id="leer" data-en="Clear form">Formular leeren</button>
+    </div>
+    <div class="leiste" id="rechnungswerkzeuge">
+      <button type="button" class="still" id="nurXML" data-en="Save XML only">Nur XML speichern</button>
+      <button type="button" class="still" id="mailVorschau" aria-controls="mailDialog" aria-haspopup="dialog" data-en="Invoice cover email …">Übersendungs-E-Mail …</button>
     </div>
     <div class="leiste" id="zielzeile" hidden>
       <button type="button" class="still" id="zielwahl" data-en="Choose save folder…">Speicherordner wählen …</button>
@@ -539,6 +575,22 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
 <p id="elsterHinweis" class="pruefhinweis"><a href="https://www.elster.de/eportal/e-rechnung" target="_blank" rel="noopener noreferrer" data-en="View the invoice in the ELSTER viewer">Rechnung im ELSTER-Checker ansehen</a>.
   <span data-en="For a visual check, choose your saved invoice XML file there at your own discretion.">Für eine Sichtprüfung wählen Sie dort auf eigene Verantwortung Ihre gespeicherte Rechnungs-XML aus.</span></p>
 </main>
+<dialog id="mailDialog" aria-labelledby="mailTitel">
+  <h2 id="mailTitel" data-en="Invoice cover email">Übersendungs-E-Mail</h2>
+  <div class="felder">
+    <label class="breit"><span data-en="To (optional)">An (optional)</span><input id="mailAn" type="email" autocomplete="off"></label>
+    <label class="breit"><span data-en="Subject">Betreff</span><input id="mailBetreff"></label>
+    <label class="breit"><span data-en="Message">Nachricht</span><textarea id="mailText" rows="8"></textarea></label>
+  </div>
+  <p class="hinweis"><span data-en="Attach this file in your email app:">Diese Datei im E-Mail-Programm anhängen:</span> <bdi id="mailAnhang"></bdi></p>
+  <div class="leiste">
+    <a id="mailOeffnen" data-en="Open email app">E-Mail-Programm öffnen</a>
+    <button id="mailKopieren" type="button" data-en="Copy message">Text kopieren</button>
+    <button id="mailSchliessen" type="button" data-en="Close">Schließen</button>
+  </div>
+  <p role="status" id="mailStatus"></p>
+</dialog>
+
 
 <footer class="spalte">
   <p data-en="Your invoice is created entirely on this device. Nothing is uploaded.">Die Rechnung entsteht vollständig auf diesem Gerät. Es wird nichts hochgeladen. <span id="merkt">Ihre Absender- und Standardangaben werden auf Wunsch gespeichert. Dieser Browser merkt sich außerdem die zuletzt verwendeten Empfänger und die vergebenen Rechnungsnummern – solange er die Daten dieser Seite behält. In privaten Fenstern, beim Löschen der Website-Daten und in manchen Browsern nach längerer Pause gehen sie verloren; unter „Meine Angaben“ lassen sie sich deshalb als Datei sichern.</span> <button type="button" class="still" id="vergiss" data-en="Delete saved details">Gemerktes löschen</button></p>
@@ -2715,7 +2767,7 @@ WFlaIAAAAAAAACSfAAAPhAAAtsNYWVogAAAAAAAAYpcAALeHAAAY2XBhcmEAAAAAAAMAAAACZmYAAPKn
    PDF/A-3b mit eingebetteter XML. Keine fremden Bibliotheken; läuft im Browser und in Node. */
 const ERechnung = (() => {
 "use strict";
-const VERSION = "2.3.1";
+const VERSION = "2.4";
 const MONATE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const LAENDER = {AT: "Österreich", CH: "Schweiz", FR: "Frankreich", NL: "Niederlande", BE: "Belgien", LU: "Luxemburg", IT: "Italien",
@@ -3383,9 +3435,9 @@ class TTF {
 }
 
 // ------------------------------------------------------------------------------------------------ PDF/A-3b
-const SEITE_B = 595.28, SEITE_H = 841.89, LINKS = 70.8, RECHTS = 527.2, OBEN = 72.0, UNTEN = 780.0, ZH = 12.65, GR = 11;
+const SEITE_B = 595.28, SEITE_H = 841.89, LINKS = 60, RECHTS = SEITE_B - LINKS, OBEN = 64, UNTEN = 786, ZH = 12.65, GR = 11;
 const MAX_SEITEN = 3, FUSS = 36;
-const X_POS = 142.8, X_BETRAG = 359.2, X_WERT = 325.0, ABSATZ = 10.0, X_BANK = LINKS + 35.4;
+const X_POS = LINKS + 48, X_BETRAG = RECHTS - 62, X_WERT = LINKS + 245, ABSATZ = 12, X_BANK = LINKS + 45;
 
 function lat(s) { const a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; }
 function zusammen(teile) {
@@ -3444,7 +3496,8 @@ function layoutZiel(layout, id, dx, dy) {
 }
 
 class Satz {
-  constructor(reg, fett, {pdf = false, layout = false} = {}) {
+  constructor(reg, fett, {pdf = false, layout = false, maxSeiten = MAX_SEITEN} = {}) {
+    this.maxSeiten = maxSeiten;
     this.reg = reg; this.fett = fett; this.pdf = pdf;
     this.gr = reg.arial ? 10 : GR;
     this.zh = reg.arial ? 11.5 : ZH;
@@ -3456,7 +3509,7 @@ class Satz {
   // Kurze zusammengehörige Blöcke gemeinsam umbrechen. Lange Blöcke setzen sich zeilenweise fort.
   platz(zeilen = 1) {
     if (this.y + zeilen * this.zh <= UNTEN) return;
-    if (this.seiten.length === MAX_SEITEN) { this.passt = false; return; }
+    if (this.seiten.length === this.maxSeiten) { this.passt = false; return; }
     this.seiten.push("");
     if (this.pdfTeile) this.pdfTeile.push([]);
     if (this.layout) this.layout.pages.push({lines: []});
@@ -3600,12 +3653,14 @@ class Satz {
     // Auch die sonst einzeiligen Angaben umbrechen: Überlanges liefe über den Rand oder verlöre links den Zeilenanfang.
     // Der Abstand nach der letzten Zeile bleibt ein Schritt – vor(2) und zweimal vor() runden in der letzten Stelle verschieden.
     const zeilen = (teile, setze, danach) => teile.forEach((z, i) => { setze(z); this.vor(i < teile.length - 1 ? 1 : danach); });
-    zeilen(this.umbrechen(t.ortdatum, RECHTS - LINKS), z => this.rechts(RECHTS, z), 2);
-    this.platz(3);  // Titel, Abstand und erste Kopfzeile
+    this.vor(1.25);
+    this.platz(4);  // Titel, Datum und Rechnungsnummer möglichst zusammenhalten
     this.links((LINKS + RECHTS - this.breite(t.titel, true)) / 2, t.titel, true);
-    this.vor(2);
-    t.kopf.forEach((k, i) => zeilen(this.umbrechen(k, RECHTS - LINKS), z => i ? this.links(LINKS, z) : this.rechts(RECHTS, z), 1));
-    this.vor();
+    this.vor(1.7);
+    for (const k of [t.ortdatum, ...t.kopf]) {
+      zeilen(this.umbrechen(k, RECHTS - LINKS), z => this.rechts(RECHTS, z), 1);
+    }
+    this.vor(1.2);
     zeilen(this.umbrechen(t.anrede, RECHTS - LINKS), z => this.links(LINKS, z), 2);
     this.nachAnrede = {seite: this.seiten.length - 1, y: this.y - this.zh};
     this.y += ABSATZ;
@@ -3640,7 +3695,8 @@ class Satz {
         this.vor();
       });
     });
-    this.platz(t.summen.length + 1);
+    if (t.positionen.length > 1) this.vor(0.55);
+    this.platz(t.summen.length + 1.4);
     for (const [i, p] of t.summen.entries()) {
       this.block = i === t.summen.length - 1 ? "steuer" : "netto";
       this.links(X_POS, p[0]);
@@ -3648,6 +3704,7 @@ class Satz {
       this.rechts(xb, p[1]);
       this.vor();
     }
+    this.vor(0.4);
     this.block = "brutto";
     this.links(X_POS, t.gesamt[0], true);
     this.links(xEur, "EUR", true);
@@ -3681,15 +3738,16 @@ class Satz {
     this.vorGruss = {seite: this.seiten.length - 1, y: this.y};
     this.links(LINKS, t.gruss);
     this.vor(2);
-    if (signatur) {
-      this.platz(bildhoehe / this.zh + 0.5);
-      const width = signatur.width * faktor;
-      if (this.layout) this.layout.pages[this.seiten.length - 1].signature = {x: LINKS, y: this.y, width, height: bildhoehe};
-      this.schreib(`q ${z2(width)} 0 0 ${z2(bildhoehe)} ${z2(LINKS)} ${z2(SEITE_H - this.y - bildhoehe)} cm /Signatur Do Q\n`);
-      this.y += bildhoehe + this.zh / 2;
-    }
+    if (signatur) this.signaturBild(signatur, faktor, bildhoehe);
     zeilen(unterz, z => this.links(LINKS, z), 2);
     for (const teil of absender) { this.links(LINKS, teil); this.vor(); }
+  }
+  signaturBild(signatur, faktor, bildhoehe) {
+    this.platz(bildhoehe / this.zh + 0.5);
+    const width = signatur.width * faktor;
+    if (this.layout) this.layout.pages[this.seiten.length - 1].signature = {x: LINKS, y: this.y, width, height: bildhoehe};
+    this.schreib(`q ${z2(width)} 0 0 ${z2(bildhoehe)} ${z2(LINKS)} ${z2(SEITE_H - this.y - bildhoehe)} cm /Signatur Do Q\n`);
+    this.y += bildhoehe + this.zh / 2;
   }
   // Aus den tatsächlich gesetzten Zeilen entstehen die Greifflächen und die festen
   // Hindernisse. Es gibt keine zweite, angenäherte Berechnung im Browser oder in Word.
@@ -3748,7 +3806,7 @@ class Satz {
     if (n > 1) this.seiten.forEach((_, i) => {
       const en = r.sprache === "en";
       const folio = en ? `Page ${i + 1} of ${n}` : `Seite ${i + 1} von ${n}`;
-      const mitNummer = (en ? "Invoice " : "Rechnung ") + r.nummer + " – " + folio;
+      const mitNummer = (r.seitentitel || (en ? "Invoice " : "Rechnung ") + r.nummer) + " – " + folio;
       const text = this.breite(mitNummer) <= RECHTS - LINKS ? mitNummer : folio;
       const x = RECHTS - this.breite(text);
       this.textteil(x, text, false, false, SEITE_H - FUSS, i);
@@ -3758,7 +3816,7 @@ class Satz {
       if (this.layout) for (const p of this.layout.pages) p.blocks = [];
       return;
     }
-    const position = this.layout ? this.felderAnordnen(positionen) : {};
+    const position = this.layout && this.nachAnrede ? this.felderAnordnen(positionen) : {};
     if (this.pdf) this.seiten = this.pdfTeile.map(teile => teile.map(({block, text}) => {
       const p = position[block];
       return p ? `q 1 0 0 1 ${z2(p.dx)} ${z2(-p.dy)} cm\n${text}Q\n` : text;
@@ -3849,17 +3907,25 @@ async function pdfBauen(r, satz, xml, reg, fett, icc, jetzt) {
   const lokal = `${jetzt.getFullYear()}${zwei(jetzt.getMonth() + 1)}${zwei(jetzt.getDate())}${zwei(jetzt.getHours())}${zwei(jetzt.getMinutes())}${zwei(jetzt.getSeconds())}`;
   const pdfZeit = `D:${lokal}${vz}${zwei(Math.floor(ao / 60))}'${zwei(ao % 60)}'`;
   const xmpZeit = `${jetzt.getFullYear()}-${zwei(jetzt.getMonth() + 1)}-${zwei(jetzt.getDate())}T${zwei(jetzt.getHours())}:${zwei(jetzt.getMinutes())}:${zwei(jetzt.getSeconds())}${vz}${zwei(Math.floor(ao / 60))}:${zwei(ao % 60)}`;
-  const prof = r.profil, titel = art + " " + r.nummer, autor = r.A.name;
-  const betreff = en ? `Invoice ${r.nummer} dated ${iso(r.datum)} for ${r.E.name}` : `Rechnung ${r.nummer} vom ${iso(r.datum)} an ${r.E.name}`, werkzeug = "E-Rechnung-Formular " + VERSION;
-  const ef = obj(await strom(`/Type /EmbeddedFile /Subtype /text#2Fxml /Params << /CreationDate (${pdfZeit}) /ModDate (${pdfZeit}) /Size ${xml.length} >>`, xml));
-  const fs = obj(`<< /Type /Filespec /F (${prof.datei}) /UF (${prof.datei}) /Desc (${en ? "Invoice data according to" : "Rechnungsdaten nach"} EN 16931 \\(ZUGFeRD/Factur-X, CII\\)) ` +
-    `/AFRelationship /Alternative /EF << /F ${ef} 0 R /UF ${ef} 0 R >> >>`);
-  const oi = obj(`<< /Type /OutputIntent /S /GTS_PDFA1 /OutputConditionIdentifier (sRGB IEC61966-2.1) /Info (sRGB IEC61966-2.1) /DestOutputProfile ${iccO} 0 R >>`);
-  const md = obj(await strom("/Type /Metadata /Subtype /XML", xmpPaket(prof, titel, autor, betreff, werkzeug, xmpZeit), false));
+  const werkzeug = "E-Rechnung-Formular " + VERSION;
+  const titel = xml ? art + " " + r.nummer : r.titel;
+  const autor = xml ? r.A.name : r.autor;
+  let betreff = titel;
+  if (xml) {
+    const prof = r.profil;
+    betreff = en ? `Invoice ${r.nummer} dated ${iso(r.datum)} for ${r.E.name}` : `Rechnung ${r.nummer} vom ${iso(r.datum)} an ${r.E.name}`;
+    const ef = obj(await strom(`/Type /EmbeddedFile /Subtype /text#2Fxml /Params << /CreationDate (${pdfZeit}) /ModDate (${pdfZeit}) /Size ${xml.length} >>`, xml));
+    const fs = obj(`<< /Type /Filespec /F (${prof.datei}) /UF (${prof.datei}) /Desc (${en ? "Invoice data according to" : "Rechnungsdaten nach"} EN 16931 \\(ZUGFeRD/Factur-X, CII\\)) ` +
+      `/AFRelationship /Alternative /EF << /F ${ef} 0 R /UF ${ef} 0 R >> >>`);
+    const oi = obj(`<< /Type /OutputIntent /S /GTS_PDFA1 /OutputConditionIdentifier (sRGB IEC61966-2.1) /Info (sRGB IEC61966-2.1) /DestOutputProfile ${iccO} 0 R >>`);
+    const md = obj(await strom("/Type /Metadata /Subtype /XML", xmpPaket(prof, titel, autor, betreff, werkzeug, xmpZeit), false));
+    setze(root, `<< /Type /Catalog /Pages ${pages} 0 R /Lang (${en ? "en-GB" : "de-DE"}) /PageLayout /OneColumn /Metadata ${md} 0 R /OutputIntents [${oi} 0 R] ` +
+      `/Names << /EmbeddedFiles << /Names [(${prof.datei}) ${fs} 0 R] >> >> /AF [${fs} 0 R] >>`);
+  } else {
+    setze(root, `<< /Type /Catalog /Pages ${pages} 0 R /Lang (${en ? "en-GB" : "de-DE"}) >>`);
+  }
   const info = obj(`<< /Title ${pdfText(titel)} /Author ${pdfText(autor)} /Subject ${pdfText(betreff)} /Creator ${pdfText(werkzeug)} /Producer ${pdfText(werkzeug)} ` +
     `/CreationDate (${pdfZeit}) /ModDate (${pdfZeit}) >>`);
-  setze(root, `<< /Type /Catalog /Pages ${pages} 0 R /Lang (${en ? "en-GB" : "de-DE"}) /PageLayout /OneColumn /Metadata ${md} 0 R /OutputIntents [${oi} 0 R] ` +
-    `/Names << /EmbeddedFiles << /Names [(${prof.datei}) ${fs} 0 R] >> >> /AF [${fs} 0 R] >>`);
   // Datei zusammensetzen
   const teile = [lat("%PDF-1.7\n%\xE2\xE3\xCF\xD3\n")], offs = [];
   let pos = teile[0].length;
@@ -3883,6 +3949,21 @@ async function pdfBauen(r, satz, xml, reg, fett, icc, jetzt) {
 
 // ------------------------------------------------------------------------------------------------ Ablauf
 const sicher = s => String(s).replace(/[\\/:*?"<>|\x00-\x1f]+/g, " ").replace(/\s+/g, " ").replace(/^[ .]+|[ .]+$/g, "");
+function begleitmail(r, xml) {
+  const en = r.sprache === "en";
+  const anrede = en ? r.anrede.replace(/[\s,:;.!?]+$/u, "") + ":" : r.anrede;
+  const datum = lang(r.datum, r.sprache);
+  const betreff = (en ? "Invoice " : "Rechnung ") + r.nummer;
+  const profil = r.profil.name === "xrechnung" ? "XRechnung" : "ZUGFeRD (EN 16931)";
+  const einleitung = en ? 'Please find attached our invoice dated ' + datum + '.'
+    : (anrede.endsWith(",") ? "anbei" : "Anbei") + " erhalten Sie unsere Rechnung vom " + datum + ".";
+  const format = xml
+    ? (en ? "The attached XML file contains the invoice data (" + profil + ")." : "Die angehängte XML-Datei enthält die Rechnungsdaten (" + profil + ").")
+    : (en ? "The PDF contains the invoice data as embedded XML (" + profil + ")." : "Die PDF enthält die Rechnungsdaten als eingebettete XML (" + profil + ").");
+  const gruss = (en ? "Best regards," : "Mit freundlichen Grüßen") + "\n" + r.A.name;
+  return {an:r.E.email, betreff, text:[anrede, einleitung + " " + format, gruss].join("\n\n"), anhang:dateinamen(r)[xml ? "xml" : "pdf"]};
+}
+
 function dateinamen(r) {
   const kurz = /^(\d+) ?\/ ?20\d\d$/.exec(r.nummer);   // „17/2026“ → 17; jede andere Nummer bleibt ganz, sonst hießen 2026/001 und 2026/002 gleich
   const nnn = Array.from(sicher(kurz ? kurz[1] : r.nummer.replace(/[\\/]+/g, "-"))).slice(0, 40).join("").trim() || "Rechnung";
@@ -4222,10 +4303,18 @@ function officeDocx(r, scene) {
 
 /* erzeuge(eingabe, {normal, fett, icc}, jetzt) → {ok:false, fehler, hinweise[, zeichen: nicht druckbare Zeichen]} oder
    {ok:true, pdf:Uint8Array|null, xml:Uint8Array, docx:Uint8Array, xlsx:Uint8Array, xmlText, profil, profilText, namen:{pdf, xml}, summen, seiten, hinweise} */
-async function erzeuge(e, mittel, jetzt = new Date()) {
+async function erzeuge(e, mittel, jetzt = new Date(), nurRechnungsXML = false) {
   if (umfangZuGross(e)) return {ok: false, fehler: [seitenmeldung("de")], fehlerText: [seitenmeldung(e?.sprache)], hinweise: [], hinweisText: []};
   const {r, fehler, fehlerText, hinweise, hinweisText} = aufbereiten(e, jetzt);
   if (fehler.length) return {ok: false, fehler, fehlerText, hinweise, hinweisText};
+  const xmlText = xmlBauen(r), xml = new TextEncoder().encode(xmlText);
+  const ergebnis = {ok: true, nurXML: nurRechnungsXML || e.format === "xml", xml, xmlText, profil: r.profil.name, profilText: e.format === "xml" ? "XRechnung (XML)" : r.sprache === "en" ? "ZUGFeRD " + r.profil.xmp + " profile" : r.profil.text, namen: dateinamen(r), hinweise, hinweisText,
+    summen: {netto: geld(r.netto, r.sprache), steuer: geld(r.steuer, r.sprache), brutto: geld(r.brutto, r.sprache), satz: zahl(r.satz, r.sprache)},
+    nummer: r.nummer, empfaenger: r.E.name, faellig: lang(r.faellig, r.sprache)};
+  if (nurRechnungsXML) {
+    ergebnis.profilText = r.profil.name === "xrechnung" ? "XRechnung (XML)" : "EN 16931 (XML)";
+    return {...ergebnis, nurRechnungsXML:true};
+  }
   const t = textbausteine(r);
   const [reg, fett] = rechnungsschriften(mittel, e.schrift);
   const fremd = new Map();                                 // Text → [Fundstelle, Zeichen, die die Schrift nicht hat]
@@ -4250,12 +4339,99 @@ async function erzeuge(e, mittel, jetzt = new Date()) {
   satz.brief(t, r.signatur);
   satz.abschliessen(r, e.layoutPositionen);
   if (!satz.passt) return {ok: false, fehler: [seitenmeldung("de")], fehlerText: [seitenmeldung(r.sprache)], hinweise, hinweisText};
-  const xmlText = xmlBauen(r), xml = new TextEncoder().encode(xmlText);
   const {pdf, seiten} = e.format === "xml" ? {pdf: null, seiten: satz.seiten.length} : await pdfBauen(r, satz, xml, reg, fett, mittel.icc, jetzt);
   const docx = officeDocx(r, satz.layout), xlsx = officeXlsx(r);
-  return {ok: true, docx, xlsx, layout: satz.layout, nurXML: e.format === "xml", pdf, xml, xmlText, profil: r.profil.name, profilText: e.format === "xml" ? "XRechnung (XML)" : r.sprache === "en" ? "ZUGFeRD " + r.profil.xmp + " profile" : r.profil.text, namen: dateinamen(r), seiten, hinweise, hinweisText,
-    summen: {netto: geld(r.netto, r.sprache), steuer: geld(r.steuer, r.sprache), brutto: geld(r.brutto, r.sprache), satz: zahl(r.satz, r.sprache)},
-    nummer: r.nummer, empfaenger: r.E.name, faellig: lang(r.faellig, r.sprache)};
+  return {...ergebnis, docx, xlsx, layout: satz.layout, pdf, seiten};
+}
+
+// Freie Begleitdokumente nutzen dieselben Schriften und Seitenmaße wie die Rechnung.
+// Ein normaler PDF-Brief enthält weder Rechnungs-XML noch ZUGFeRD-Metadaten.
+async function briefdatei(d, mittel, format) {
+  const pdf = format === "pdf";
+  if (!pdf && format !== "docx") throw new Error("Unbekanntes Dateiformat");
+  const [reg, fett] = rechnungsschriften(mittel, d.schrift);
+  const satz = new Satz(reg, fett, {pdf, layout: true, maxSeiten: Infinity});
+  function absatz(p) {
+    if (p.signatur && d.signatur) {
+      const faktor = Math.min(196 / d.signatur.width, 40 / d.signatur.height);
+      satz.signaturBild(d.signatur, faktor, d.signatur.height * faktor);
+    }
+    if (!p.text) return;
+    satz.vor(p.abstand || 0);
+    for (const text of String(p.text).normalize("NFC").split(/\r\n?|\n/)) {
+      // Bei einem Zeichen außerhalb der lokalen PDF-Schrift bleibt der
+      // Unicode-Wert lesbar. In Word bleibt der Text selbst unverändert.
+      const font = p.fett ? fett : reg;
+      const unicode = ch => font.kann(ch.codePointAt(0)) ? ch : "[U+" + ch.codePointAt(0).toString(16).toUpperCase().padStart(4,"0") + "]";
+      const zeile = text.replace(/[\x00-\x1f]/g," ");
+      const druck = pdf ? Array.from(zeile, unicode).join("") : zeile;
+      for (const teil of satz.umbrechen(druck, RECHTS - LINKS, p.fett)) {
+        if (p.rechts) satz.rechts(RECHTS, teil, p.fett);
+        else satz.links(LINKS, teil, p.fett);
+        satz.vor();
+      }
+    }
+  }
+  absatz({text: d.titel, fett: true});
+  satz.vor();
+  for (const p of d.zeilen) absatz(p);
+  satz.abschliessen({...d, seitentitel: d.titel});
+  if (!pdf) return officeDocx(d, satz.layout);
+  return (await pdfBauen(d, satz, null, reg, fett, mittel.icc, new Date())).pdf;
+}
+
+// Rohwerte bleiben auch dann verfügbar, wenn einzelne Pflichtfelder, Daten oder Preise fehlen.
+function rechnungsentwurf(e) {
+  const en = e.sprache === "en", t = (de, eng) => en ? eng : de;
+  const a = e.absender || {}, k = e.empfaenger || {};
+  const zeilen = [];
+  const text = (wert, opt = {}) => { if (sauber(wert)) zeilen.push({text: String(wert), ...opt}); };
+  const feld = (label, wert, opt) => { if (sauber(wert)) text(label + ": " + wert, opt); };
+  function adresse(ueberschrift, adr) {
+    text(ueberschrift, {fett: true, abstand: .7});
+    for (const s of [adr.name || t("[Name offen]","[Name pending]"), adr.zusatz, adr.strasse,
+      [adr.plz,adr.ort].filter(Boolean).join(" "), adr.land]) text(s);
+    if (e.format !== "zugferd") for (const s of [adr.kontakt,adr.email,adr.telefon]) text(s);
+  }
+  adresse(t("Von","From"),a);
+  adresse(t("An","To"),k);
+  feld(t("Rechnungsnummer","Invoice number"), e.nummer, {rechts:true, abstand:.8});
+  feld(t("Datum","Date"), e.datumsText || e.datum, {rechts:true});
+  feld(t("Käuferreferenz","Buyer reference"), k.referenz);
+  feld(t("Bestellnummer","Order number"), e.bestellnummer);
+  text(e.anrede,{abstand:1});
+  text(e.leistung,{abstand:.6});
+  feld(t("Leistung vom","Service from"),e.vonText || e.leistung_von);
+  feld(t("Bis","Until"),e.bisText || e.leistung_bis);
+  const pos = e.positionen || [];
+  for (const [i,p] of pos.entries()) {
+    if (![p.text,p.betrag,p.stunden,p.satz].some(v=>sauber(v))) continue;
+    text((i+1) + ". " + (p.text || t("Position","Line item")), {fett:true,abstand:.5});
+    feld(t("Stunden","Hours"),p.stunden);
+    feld(t("Stundensatz (EUR)","Hourly rate (EUR)"),p.satz);
+    feld(t("Netto (EUR)","Net (EUR)"),p.betrag);
+  }
+  // Nur vollständig eingegebene Preise und Steuersätze ergeben eine Summe.
+  const {r} = aufbereiten(e);
+  let satz = null;
+  try { satz = dez(a.ustsatz,"","",e.sprache); } catch { /* noch offen */ }
+  if (pos.length && pos.length === r.pos.length && satz === r.satz) {
+    text(t("Netto","Net") + ": EUR " + geld(r.netto,e.sprache), {abstand:.8});
+    text(t("Umsatzsteuer","VAT") + " (" + zahl(satz,e.sprache) + " %): EUR " + geld(r.steuer,e.sprache));
+    text(t("Gesamt","Total") + ": EUR " + geld(r.brutto,e.sprache), {fett:true});
+  } else feld(t("Umsatzsteuersatz (%)","VAT rate (%)"), a.ustsatz);
+  feld(t("Zahlungsziel in Tagen","Payment term in days"),e.zahlungsziel_tage || a.zahlungsziel,{abstand:.8});
+  feld(t("Kontoinhaber","Account holder"),a.kontoinhaber);
+  feld(t("Bank","Bank"),a.bank);
+  feld("IBAN",a.iban);
+  feld("BIC",a.bic);
+  feld(t("Steuernummer","Tax number"),a.steuernummer);
+  feld(t("USt-IdNr.","VAT ID"),a.ustid);
+  if (e.signatur) {
+    zeilen.push({signatur:true});
+    text(a.name);
+  }
+  return {signatur:e.signatur, titel:t("Rechnung · Entwurf","Invoice · Draft"), autor:a.name || "", sprache:e.sprache, schrift:e.schrift, zeilen};
 }
 
 // Vorschau für die Oberfläche: Summen und Profil ohne PDF
@@ -4265,7 +4441,7 @@ function vorschau(e) {
     posNetto: r.pos.map(p => geld(p.netto, r.sprache)), tage: r.tage, faellig: lang(r.faellig, r.sprache)};
 }
 
-return {VERSION, STANDARD, WORTLAUT, lokaleArial, briefLayout, layoutZiel, passtAufSeite, seitenmeldung, standard, wortlaut, erzeuge, vorschau, aufbereiten, xmlBauen, textbausteine, geld, dez, zahlWechseln, ibanGueltig, ibanSchoen, landKuerzel, istLeitweg};
+return {VERSION, STANDARD, WORTLAUT, begleitmail, rechnungsentwurf, briefdatei, lokaleArial, briefLayout, layoutZiel, passtAufSeite, seitenmeldung, standard, wortlaut, erzeuge, vorschau, aufbereiten, xmlBauen, textbausteine, geld, dez, zahlWechseln, ibanGueltig, ibanSchoen, landKuerzel, istLeitweg};
 })();
 if (typeof module !== "undefined") module.exports = ERechnung;
 </script>
@@ -4544,6 +4720,8 @@ function setzeSignatur(bild = null, url = "") {
   signatur = bild;
   signaturURL = url;
   $("signaturWeg").hidden = !bild;
+  $("lehrsignaturWahl").hidden = !bild;
+  $("lehrsignatur").checked = false;
   $("signaturMeldung").textContent = "";
 }
 async function signaturLaden(datei) {
@@ -4772,6 +4950,7 @@ function lies() {
   for (const f of A_FELDER) e.absender[f] = $("a_" + f).value;
   for (const [id, f] of Object.entries(B_FELDER)) e[f] = $(id).value;
   for (const [id, f] of Object.entries(E_FELDER)) e.empfaenger[f] = $(id).value;
+  if ($("erklaerungBeilegen").checked) e.lehrerklaerung = erklaerungsangaben();
   if (e.schrift === "arial" && mittel?.arial?.psNormal) e.arialStand = arialStand;
   if (signatur) e.signatur = signatur;
   if ($("nummerMitJahr").checked && /^\d+$/.test(e.nummer.trim()) && e.datum) e.nummer = e.nummer.trim() + "/" + e.datum.slice(0,4);
@@ -5019,8 +5198,87 @@ async function inBrowserOrdner(ordner, name, bytes, ersetzen) {
 }
 
 // Alle Fassungen verwenden dieselben geprüften Rechnungsdaten. Im Ordner liegt die XML auch beim PDF separat.
+function erklaerungsangaben() {
+  return {
+    person: $("lehrperson").value.trim(), thema: $("lehrthema").value.trim(),
+    mitSignatur: $("lehrsignatur").checked,
+    wortlaut: [...$("lehrwortlaut").querySelectorAll("p")].map(p => p.textContent.trim())
+  };
+}
+
+function erklaerungZuruecksetzen() {
+  $("erklaerungBeilegen").checked = false;
+  $("lehrperson").value = "";
+  $("lehrthema").value = "";
+  $("erklaerungStatus").textContent = "";
+}
+
+async function lehrDatei(e, format) {
+  const en = e.sprache === "en", t = (de, englisch) => en ? englisch : de;
+  const a = e.absender, b = e.empfaenger, angaben = e.lehrerklaerung;
+  const person = angaben.person || a.name.trim();
+  if (!person || !b.name.trim()) throw Error(t("Bitte den Namen der Lehrperson und den des Empfängers eintragen.", "Enter the teacher’s name and the recipient’s name."));
+  if (!e.datum || !e.leistung_von || [e.datum, e.leistung_von, e.leistung_bis].some(d => d && !/^(?:20\d\d)-\d\d-\d\d$/.test(d))) {
+    throw Error(t("Bitte Rechnungsdatum und Leistungsdatum vollständig eintragen.", "Enter the invoice date and the service date in full."));
+  }
+  if (e.leistung_bis && e.leistung_bis < e.leistung_von) throw Error(t("Das Ende des Leistungszeitraums liegt vor dem Beginn.", "The end of the service period precedes its start."));
+  const df = new Intl.DateTimeFormat(en ? "en-GB" : "de-DE", {dateStyle:"long", timeZone:"UTC"});
+  const datum = iso => df.format(new Date(iso + "T00:00:00Z"));
+  const zeitraum = datum(e.leistung_von) + (e.leistung_bis && e.leistung_bis !== e.leistung_von ? " – " + datum(e.leistung_bis) : "");
+  const titel = t("Zustimmung nach § 127 SGB IV", "Consent under section 127 SGB IV");
+  const ort = partei => [partei.plz, partei.ort].filter(Boolean).join(" ");
+  const zeilen = [];
+  function absatz(text, optionen = {}) {
+    if (text) zeilen.push({text, ...optionen});
+  }
+  absatz(t("Lehrperson", "Teacher"), {fett:true});
+  absatz(person);
+  if (a.name.trim() !== person) absatz(a.name);
+  absatz(a.strasse);
+  absatz(ort(a));
+  absatz(t("An", "To"), {fett:true, abstand:1});
+  absatz(b.name);
+  absatz(b.zusatz);
+  absatz(b.strasse);
+  absatz(ort(b));
+  if (b.land && b.land.toUpperCase() !== "DE") absatz(b.land);
+  absatz([a.ort, datum(e.datum)].filter(Boolean).join(", "), {rechts:true, abstand:1});
+  absatz(t("Lehrtätigkeit", "Teaching engagement") + " · " + zeitraum, {fett:true, abstand:1});
+  absatz(angaben.thema);
+  for (const text of angaben.wortlaut) absatz(text, {abstand:1});
+  if (angaben.mitSignatur && e.signatur) zeilen.push({signatur:true, abstand:1});
+  absatz(person, {abstand:angaben.mitSignatur && e.signatur ? 0 : 2});
+  const bytes = await ERechnung.briefdatei({titel, autor:person, sprache:e.sprache, schrift:e.schrift, signatur:angaben.mitSignatur ? e.signatur : null, zeilen}, ladeMittel(), format);
+  const teil = s => Array.from(s.trim().normalize("NFC").replace(/[^\p{L}\p{N} -]+/gu, "-")).slice(0,32).join("").trim();
+  const name = [t("Erklaerung-127", "Declaration-127"), e.datum, teil(b.name), teil(e.nummer || "")].filter(Boolean).join("-") + "." + format;
+  return {typ:t("Erklärung (PDF)", "Declaration (PDF)"), name, bytes,
+    mime:format === "docx" ? "application/vnd.openxmlformats-officedocument.wordprocessingml.document" : "application/pdf"};
+}
+
+async function nurErklaerung(format) {
+  const status = $("erklaerungStatus");
+  const knoepfe = [$("erklaerungPdf"), $("erklaerungWord")];
+  knoepfe.forEach(b => { b.disabled = true; });
+  try {
+    if (datumsfelder.some(f => ["da","lv","lb"].includes(f.quelle.id) && f.unvollstaendig())) {
+      throw Error(tr("Bitte die Datumsangaben vervollständigen.", "Complete the date fields."));
+    }
+    const e = lies();
+    e.lehrerklaerung = erklaerungsangaben();
+    const d = await lehrDatei(e, format);
+    await zielBereit;
+    const r = await speichere(d.name, d.bytes, d.mime, false, browserOrdner);
+    status.textContent = r.ok ? (r.wo ? tr("Gespeichert in ", "Saved in ") + r.wo : tr("Zum Download übergeben", "Sent to downloads")) + " · " + d.name : r.text;
+  } catch (x) { status.textContent = x.message; }
+  finally { knoepfe.forEach(b => { b.disabled = false; }); }
+}
+
+$("erklaerungPdf").addEventListener("click", () => nurErklaerung("pdf"));
+$("erklaerungWord").addEventListener("click", () => nurErklaerung("docx"));
+
 function ausgabedateien(a) {
   const xml = {typ: "XML", name: a.namen.xml, bytes: a.xml, mime: "application/xml"};
+  if (a.nurRechnungsXML) return [xml];
   const basis = a.namen.pdf.slice(0, -4);
   const dateien = [a.nurXML ? xml : {typ: "PDF", name: a.namen.pdf, bytes: a.pdf, mime: "application/pdf"},
     {typ: "Word", name: basis + ".docx", bytes: a.docx, mime: "application/vnd.openxmlformats-officedocument.wordprocessingml.document"},
@@ -5125,6 +5383,48 @@ function freie() {                                         // nächste Nummer, d
 // Nie still wie ein leeres Feld behandeln – sonst stünde im Brief etwas anderes als am Bildschirm.
 const HALB = {da: ["Rechnungsdatum", "Invoice date"], lv: ["Leistung vom", "Service start date"], lb: ["Leistung bis", "Service end date"],
   zt: ["Zahlungsziel in Tagen", "Payment term in days"], a_zahlungsziel: ["Meine Angaben: Zahlungsziel in Tagen", "My details: payment term in days"]};
+// Ein Entwurf reserviert keine Rechnungsnummer, schreibt keine Rechnungsliste
+// und verändert weder die Formulareingaben noch einen vorhandenen Rechnungsstand.
+function entwurfsKnoepfe(erstes) {
+  return [
+    [tr("Angaben ergänzen","Complete details"), () => {
+      $("erg").replaceChildren();
+      const feld = erstes || document.querySelector('[aria-invalid="true"]') || $("nr");
+      if (feld.closest("#angaben")) $("angaben").open = true;
+      feld.focus();
+    }],
+    [tr("Entwurf als PDF","Draft PDF"), () => entwurfSpeichern("pdf")],
+    [tr("Entwurf als Word","Draft Word"), () => entwurfSpeichern("docx")]
+  ];
+}
+function entwurfWahl() {
+  zeige(karte("warn", tr("Entwurf ausgeben","Download a draft"),
+    [tr("Der Entwurf übernimmt den aktuellen Eingabestand und enthält keine Rechnungs-XML.",
+        "The draft preserves your current entries and contains no invoice XML.")], entwurfsKnoepfe()));
+}
+$("entwurf").onclick = entwurfWahl;
+async function entwurfSpeichern(format) {
+  if (laeuft) return;
+  laeuft = true;
+  try {
+    const e = lies();
+    e.datumsText = $("daText").value;
+    e.vonText = $("lvText").value;
+    e.bisText = $("lbText").value;
+    const d = ERechnung.rechnungsentwurf(e);
+    const bytes = await ERechnung.briefdatei(d, ladeMittel(), format);
+    const nr = e.nummer.replace(/[^\p{L}\p{N}_.-]+/gu,"-").slice(0,64);
+    const name = tr("Entwurf","Draft") + (nr ? "-" + nr : "") + "." + format;
+    const mime = format === "pdf" ? "application/pdf" : "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+    const aus = await speichere(name, bytes, mime, true);
+    zeige(karte(aus.ok ? "" : "fehl", aus.ok ? tr("Entwurf zum Download bereit","Draft ready to download") : aus.text,
+      aus.ok ? [name] : [], entwurfsKnoepfe()));
+  } catch (x) {
+    zeige(karte("fehl", tr("Entwurf konnte nicht gespeichert werden","Could not save draft"),
+      [String(x.message || x)], entwurfsKnoepfe()));
+  } finally { laeuft = false; }
+}
+
 function halbGetippt() {
   const halb = Object.keys(HALB).filter(id => $(id).validity?.badInput || datumsfelder.some(f => f.quelle.id === id && f.unvollstaendig()));
   if (!halb.length) return false;
@@ -5132,12 +5432,12 @@ function halbGetippt() {
   for (const id of halb) ($(id + "Text") || $(id)).setAttribute("aria-invalid", "true");
   if (halb.some(id => id.startsWith("a_"))) $("angaben").open = true;
   zeige(karte("fehl", halb.length === 1 ? tr("Eine Angabe ist unvollständig", "One entry is incomplete") : tr(`${halb.length} Angaben sind unvollständig`, `${halb.length} entries are incomplete`),
-    halb.map(id => tr(`${tr(...HALB[id])}: bitte vollständig eintragen oder das Feld leeren.`, `${tr(...HALB[id])}: complete or clear this field.`))));
+    halb.map(id => tr(`${tr(...HALB[id])}: bitte vollständig eintragen oder das Feld leeren.`, `${tr(...HALB[id])}: complete or clear this field.`)), entwurfsKnoepfe($(halb[0] + "Text") || $(halb[0]))));
   ($(halb[0] + "Text") || $(halb[0])).focus({preventScroll: true});
   return true;
 }
 
-async function erzeugen(bestaetigt) {
+async function erzeugen(bestaetigt, nurRechnungsXML) {
   if (halbGetippt()) return;
   zeige(karte("", tr("Rechnung wird erzeugt …", "Creating invoice …")));
   const nrVorher = $("nr").value;
@@ -5148,8 +5448,8 @@ async function erzeugen(bestaetigt) {
   }
   const e = lies();
   let a;
-  try { a = await ERechnung.erzeuge(e, ladeMittel(), new Date()); }
-  catch (x) { zeige(karte("fehl", tr("Die Rechnung konnte nicht erzeugt werden.", "The invoice could not be created."), [String(x && x.message || x)])); return; }
+  try { a = await ERechnung.erzeuge(e, nurRechnungsXML ? null : ladeMittel(), new Date(), nurRechnungsXML); }
+  catch (x) { zeige(karte("fehl", tr("Die Rechnung konnte nicht erzeugt werden.", "The invoice could not be created."), [String(x && x.message || x)], entwurfsKnoepfe())); return; }
   entmarke();                                              // der Kern hat geantwortet: alte Marken weg, bei Fehlern setzt markiere() die neuen
   if (!a.ok) {
     let erstes = markiere(e, a.fehler);
@@ -5158,20 +5458,29 @@ async function erzeugen(bestaetigt) {
     if (a.fehler.some(f => f.startsWith("Meine Angaben")) || erstes?.id.startsWith("a_")) $("angaben").open = true;
     const fehlt = !a.zeichen && a.fehler.every(f => f.includes("fehlt"));   // „fehlt noch“ nur, wenn wirklich nur etwas fehlt
     zeige(karte("fehl", a.fehler.length === 1 ? (fehlt ? tr("Eine Angabe fehlt noch", "One required field is missing") : tr("Eine Angabe bitte noch berichtigen", "Please check one entry"))
-      : tr(`${a.fehler.length} Angaben ${fehlt ? "fehlen noch" : "bitte noch ergänzen oder berichtigen"}`, fehlt ? `${a.fehler.length} required fields are missing` : `Please check ${a.fehler.length} entries`), a.fehlerText));
+      : tr(`${a.fehler.length} Angaben ${fehlt ? "fehlen noch" : "bitte noch ergänzen oder berichtigen"}`, fehlt ? `${a.fehler.length} required fields are missing` : `Please check ${a.fehler.length} entries`), a.fehlerText, entwurfsKnoepfe(erstes)));
     if (erstes) erstes.focus({preventScroll: true});
     return;
   }
   // Eine Bestätigung („noch einmal speichern“, „Ersetzen“) gilt nur für genau diese Nummer und diese Dateien – nicht mehr, wenn danach etwas geändert wurde
   await zielBereit;
-  const ordner = browserOrdner, dateien = ausgabedateien(a), namen = dateien.map(d => d.name);
+  const ordner = browserOrdner, dateien = ausgabedateien(a);
+  if (e.lehrerklaerung && !a.nurRechnungsXML) {
+    try { dateien.push(await lehrDatei(e, "pdf")); }
+    catch (x) {
+      zeige(karte("fehl", tr("Bitte die Erklärung prüfen.", "Check the declaration."), [x.message]));
+      $("lehrerklaerung").open = true;
+      return;
+    }
+  }
+  const namen = dateien.map(d => d.name);
   if (kannOrdner && !downloadsGewaehlt && (!ordner || await ordner.queryPermission({mode: "readwrite"}) !== "granted")) {
     zeige(karte("", tr("Wo möchten Sie die Rechnung speichern?", "Where would you like to save the invoice?"),
-      [a.nurXML ? tr("XML, Word und Excel werden zusammen im gewählten Ordner abgelegt.", "The XML, Word and Excel files will be saved together in the selected folder.")
+      [nurRechnungsXML ? tr("Die Rechnungs-XML wird im gewählten Ordner gespeichert.", "The invoice XML will be saved in the selected folder.") : a.nurXML ? tr("XML, Word und Excel werden zusammen im gewählten Ordner abgelegt.", "The XML, Word and Excel files will be saved together in the selected folder.")
         : tr("PDF, Word, Excel und XML werden zusammen im gewählten Ordner abgelegt.", "The PDF, Word, Excel and XML files will be saved together in the selected folder.")],
       [[ordner ? tr("Ordner freigeben", "Allow folder access") : tr("Ordner wählen …", "Choose folder…"),
-        async () => { if (await waehleZiel(true)) await speichern(); }],
-       [tr("Browser-Downloads verwenden", "Use browser downloads"), async () => { await setzeBrowserZiel(null); await speichern(); }]]));
+        async () => { if (await waehleZiel(true)) await speichern(undefined, undefined, nurRechnungsXML); }],
+       [tr("Browser-Downloads verwenden", "Use browser downloads"), async () => { await setzeBrowserZiel(null); await speichern(undefined, undefined, nurRechnungsXML); }]]));
     return;
   }
   let ziel = ordner, da = [], ausweich = false;
@@ -5194,8 +5503,8 @@ async function erzeugen(bestaetigt) {
   const fragen = bestaetigt !== kenn, schon = fragen ? vergeben(a.nummer) : null;
   if (schon) {                                             // nichts speichern, erst fragen: eine Nummer darf es nur einmal geben
     const frei = freie(), wann = /^\d{4}-\d\d-\d\d$/.test(schon.am) ? tr(" am " + schon.am.split("-").reverse().join("."), " on " + schon.am) : "";
-    const k = [[tr(`Dieselbe Rechnung noch einmal als ${a.nummer} speichern`, `Save the same invoice again as ${a.nummer}`), () => speichern(kenn)]];
-    if (frei) k.unshift([tr(`Als neue Rechnung ${frei} speichern`, `Save as new invoice ${frei}`), () => { $("nr").value = nummerEingabe(frei); speichern(); }]);
+    const k = [[tr(`Dieselbe Rechnung noch einmal als ${a.nummer} speichern`, `Save the same invoice again as ${a.nummer}`), () => speichern(kenn, undefined, nurRechnungsXML)]];
+    if (frei) k.unshift([tr(`Als neue Rechnung ${frei} speichern`, `Save as new invoice ${frei}`), () => { $("nr").value = nummerEingabe(frei); speichern(undefined, undefined, nurRechnungsXML); }]);
     k.push([tr("Abbrechen", "Cancel"), () => $("erg").replaceChildren()]);
     zeige(karte("warn", tr(`Die Rechnungsnummer ${a.nummer} ist schon vergeben`, `Invoice number ${a.nummer} has already been used`),
       [...ordnerHinweis, tr(`Unter dieser Nummer wurde${wann} eine Rechnung an ${schon.an || "einen Empfänger"} gespeichert. Jede Rechnung braucht eine eigene Nummer.`, `An invoice for ${schon.an || "a recipient"} was saved under this number${wann}. Each invoice needs its own number.`),
@@ -5207,7 +5516,7 @@ async function erzeugen(bestaetigt) {
   if (fragen && da.length) {
     zeige(karte("warn", tr(`Zur Rechnung ${a.nummer} liegt schon etwas im Ordner`, `The folder already contains files for invoice ${a.nummer}`),
       [...ordnerHinweis, ...da.map(n => tr("Vorhanden: ", "Already exists: ") + n), tr("Ersetzen passt, solange die bisherige Fassung noch nicht verschickt ist. Sonst bitte eine neue Rechnungsnummer vergeben.", "Replace the invoice only if you have not sent it yet. Otherwise, use a new invoice number.")],
-      [[tr("Ersetzen", "Replace"), () => speichern(kenn)], [tr("Abbrechen", "Cancel"), () => $("erg").replaceChildren()]]));
+      [[tr("Ersetzen", "Replace"), () => speichern(kenn, undefined, nurRechnungsXML)], [tr("Abbrechen", "Cancel"), () => $("erg").replaceChildren()]]));
     return;
   }
   // Die Nummer gilt erst als vergeben, wenn die Rechnung die Seite verlassen hat (gespeichert oder kopiert) – sonst entstünde eine
@@ -5289,15 +5598,15 @@ async function erzeugen(bestaetigt) {
   if (!gespeichert.includes(a.namen.xml)) elsterHinweis.prepend(tr(
     "Für die Sichtprüfung zuerst „XML speichern“ wählen. ", "For the visual check, select “Save XML” first. "));
   k.appendChild(elsterHinweis);
-  fertig = {karte: k, hinweis, art, signatur: e.signatur || null, stand: JSON.stringify({...e, signatur: undefined})};
+  fertig = {karte: k, hinweis, art, nurRechnungsXML, signatur: e.signatur || null, stand: JSON.stringify({...e, signatur: undefined})};
   zeige(k);
   rechne();
 }
 let laeuft = false;                                         // ein Lauf zur Zeit
-async function speichern(bestaetigt, ev) {
+async function speichern(bestaetigt, ev, nurRechnungsXML = false) {
   if (laeuft || (ev && ev.detail > 1)) return;              // der zweite Klick eines Doppelklicks zählt nicht
   laeuft = true;
-  try { await erzeugen(bestaetigt); }
+  try { await erzeugen(bestaetigt, nurRechnungsXML); }
   catch (x) { zeige(karte("fehl", tr("Die Rechnung konnte nicht gespeichert werden.", "The invoice could not be saved."), [String(x && x.message || x)])); }
   finally { laeuft = false; }
 }
@@ -5316,6 +5625,7 @@ function fuelleBekannt() {
   $("bekannt").replaceChildren(...merk.empfaenger.filter(k => k && k.name).map(k => { const o = document.createElement("option"); o.value = k.name; return o; }));
 }
 function leere() {
+  erklaerungZuruecksetzen();
   layoutPositionen = {}; layoutMeldung(true);
   setzeSignatur();
   for (const id of ["en", "ez", "es", "ep", "eo", "em", "et", "re", "le", "lv", "lb", "bestellnummer"]) $(id).value = "";
@@ -5343,6 +5653,7 @@ function beispielEin() {                                    // nur solange kein 
   beispielAbsender = true;
 }
 function beispiel() {
+  erklaerungZuruecksetzen();
   layoutPositionen = {}; layoutMeldung(true);
   setzeSignatur();
   $("et").value = "";
@@ -5374,7 +5685,8 @@ function beispiel() {
 function zustand() {                                       // für das Weiterlaufen nach einer neuen Seitenfassung
   const f = {};
   for (const id of ["rechnungsformat", ...Object.keys(B_FELDER), ...Object.keys(E_FELDER), ...A_FELDER.map(x => "a_" + x)]) f[id] = $(id).value;
-  return {f, sprache, nummerMitJahr: $("nummerMitJahr").checked, positionen: lies().positionen, beispielAbsender, beispielBrief, layoutPositionen};
+  return {f, sprache, lehrperson:$("lehrperson").value, lehrthema:$("lehrthema").value,
+    lehrAnlage:$("erklaerungBeilegen").checked, lehrsignatur:$("lehrsignatur").checked, nummerMitJahr: $("nummerMitJahr").checked, positionen: lies().positionen, beispielAbsender, beispielBrief, layoutPositionen};
 }
 const ding = v => !!v && typeof v === "object" && !Array.isArray(v);
 // Gemerktes nur in der erwarteten Form übernehmen – beim Start, beim Abgleich und aus einer geladenen Datei: nichts als bekannte Textfelder
@@ -5441,6 +5753,9 @@ function setze(alt, nurBrief) {
     $(id).value = id === "a_stundensatz" ? ERechnung.zahlWechseln(w, von, sprache) : w;
   }
   if (Array.isArray(alt.positionen) && alt.positionen.length) { po.replaceChildren(); alt.positionen.forEach(p => zeile(positionszahlen(p, von, sprache))); }
+  $("lehrperson").value = typeof alt.lehrperson === "string" ? alt.lehrperson : "";
+  $("lehrthema").value = typeof alt.lehrthema === "string" ? alt.lehrthema : "";
+  $("erklaerungBeilegen").checked = alt.lehrAnlage === true;
   $("nummerMitJahr").checked = alt.nummerMitJahr === true;
   synchronisiereDaten(true);
   beispielBrief = alt.beispielBrief === true;
@@ -5455,6 +5770,7 @@ function mitRueckweg(titel, tun) {
     if (beispielAbsender && !alt.beispielAbsender) beispielAus();
     setze(alt, true);
     setzeSignatur(altesBild, alteBildURL);
+    $("lehrsignatur").checked = !!altesBild && alt.lehrsignatur === true;
     if (alt.beispielAbsender) beispielEin();
     for (const el of document.querySelectorAll(".bad")) el.classList.remove("bad");
     $("erg").replaceChildren();
@@ -5678,6 +5994,61 @@ $("sprache").addEventListener("change", () => {
     }
   });
 });
+const mailDialog = $("mailDialog");
+function aktualisiereMail() {
+  const an = $("mailAn"), text = $("mailText").value, link = $("mailOeffnen");
+  const gueltig = an.validity.valid && !!text.trim();
+  an.setAttribute("aria-invalid", String(!an.validity.valid));
+  $("mailKopieren").disabled = !text.trim();
+  $("mailStatus").textContent = an.validity.valid ? "" : tr("Bitte eine gültige E-Mail-Adresse eingeben oder das Feld leeren.", "Enter a valid email address or leave the field blank.");
+  link.setAttribute("aria-disabled", String(!gueltig));
+  if (gueltig) {
+    link.href = "mailto:" + encodeURIComponent(an.value.trim()).replace(/%40/g, "@")
+      + "?subject=" + encodeURIComponent($("mailBetreff").value)
+      + "&body=" + encodeURIComponent(text.replace(/\r?\n/g, "\r\n"));
+  } else link.removeAttribute("href");
+}
+function zeigeMail() {
+  if (halbGetippt()) return;
+  const e = lies(), {r, fehler, fehlerText} = ERechnung.aufbereiten(e);
+  if (fehler.length) {
+    entmarke();
+    const erstes = markiere(e, fehler);
+    if (fehler.some(f => f.startsWith("Meine Angaben"))) $("angaben").open = true;
+    zeige(karte("fehl", tr("Bitte die Rechnungsangaben ergänzen", "Please complete the invoice details"), fehlerText));
+    erstes?.focus({preventScroll:true});
+    return;
+  }
+  const stand = JSON.stringify({...e, signatur:undefined});
+  const xml = e.format === "xml" || (fertig?.nurRechnungsXML && fertig.stand === stand);
+  const mail = ERechnung.begleitmail(r, xml);
+  $("mailAn").value = mail.an;
+  $("mailBetreff").value = mail.betreff;
+  $("mailText").value = mail.text;
+  $("mailAnhang").textContent = mail.anhang;
+  aktualisiereMail();
+  mailDialog.showModal();
+}
+$("mailVorschau").addEventListener("click", zeigeMail);
+mailDialog.addEventListener("input", ev => { ev.stopPropagation(); aktualisiereMail(); });
+$("mailSchliessen").addEventListener("click", () => mailDialog.close());
+mailDialog.addEventListener("close", () => {
+  for (const id of ["mailAn","mailBetreff","mailText"]) $(id).value = "";
+  $("mailAnhang").textContent = "";
+  $("mailOeffnen").removeAttribute("href");
+});
+$("mailKopieren").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText($("mailText").value);
+    $("mailStatus").textContent = tr("Nachricht kopiert.", "Message copied.");
+  } catch {
+    $("mailText").focus();
+    $("mailText").select();
+    $("mailStatus").textContent = tr("Die Nachricht ist markiert. Bitte über die Kopierfunktion des Geräts kopieren.", "The message is selected. Use your device’s copy command.");
+  }
+});
+
+$("nurXML").addEventListener("click", ev => speichern(undefined, ev, true));
 $("go").addEventListener("click", ev => speichern(undefined, ev));
 $("go").addEventListener("keydown", ev => { if (ev.repeat) ev.preventDefault(); });   // eine gehaltene Eingabetaste löst nur einmal aus
 $("pp").addEventListener("click", () => { zeile(); rechne(); });

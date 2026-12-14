@@ -553,3 +553,25 @@ test("Bestellnummer und Käuferreferenz bleiben unabhängig, das Käufertelefon 
   assert.equal(kinder(agr2, "ram:BuyerOrderReferencedDocument").length, 0);
   assert.equal(kinder(kind(agr2, "ram:BuyerTradeParty"), "ram:DefinedTradeContact").length, 0);
 });
+
+test("Separater XML-Export behält dasselbe Profil und dieselben Bytes wie die PDF-Rechnung", async () => {
+  for (const [sprache, format, profil] of [["de", "zugferd", "en16931"], ["en", "hybrid", "xrechnung"]]) {
+    const e = eingabe({sprache, format, absender: {kontakt: "Buchhaltung"}, empfaenger: {referenz: "REF-007"}});
+    const komplett = await E.erzeuge(e, mittel, JETZT);
+    const einzeln = await E.erzeuge(e, null, JETZT, true);
+    assert.ok(komplett.ok && einzeln.ok);
+    assert.equal(einzeln.profil, profil);
+    assert.deepEqual(einzeln.xml, komplett.xml);
+    assert.equal(einzeln.pdf, undefined);
+    const {r} = E.aufbereiten(e, JETZT);
+    for (const alsXML of [false, true]) {
+      const mail = E.begleitmail(r, alsXML);
+      assert.equal(mail.an, format === "zugferd" ? "" : e.empfaenger.email);
+      assert.equal(mail.anhang, komplett.namen[alsXML ? "xml" : "pdf"]);
+      assert.ok(mail.betreff.includes(e.nummer));
+      assert.ok(mail.text.includes(sprache === "en" ? "2 December 2026" : "2. Dezember 2026"));
+      assert.ok(mail.text.includes(profil === "xrechnung" ? "XRechnung" : "EN 16931"));
+      assert.ok(mail.text.endsWith(e.absender.name));
+    }
+  }
+});
