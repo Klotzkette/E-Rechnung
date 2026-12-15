@@ -6,10 +6,22 @@
 
 **[HTML-Datei herunterladen](https://github.com/Klotzkette/E-Rechnung/releases/latest/download/E-Rechnung.html)**
 
-1. Speichern Sie `E-Rechnung.html` auf dem Desktop und öffnen Sie die Datei mit einem Doppelklick. Das Formular läuft lokal im Browser, auch ohne Internet.
+1. Legen Sie auf dem Desktop einen eigenen Ordner an. Speichern Sie `E-Rechnung.html` darin und öffnen Sie die Datei per Doppelklick. Das Formular läuft lokal im Browser, auch ohne Internet.
 2. Tragen Sie unter **Meine Angaben** Ihre Absenderdaten ein. Ergänzen Sie Empfänger, Rechnungsdatum, Leistungsbeschreibung und Honorar. Für längere Beschreibungen können Sie mehrere Absätze verwenden. Die Vorschau zeigt den Umbruch auf bis zu drei Rechnungsseiten.
 3. Prüfen Sie den Brief über **Vergrößern** in der Vorschau. Auf dem Handy wechseln Sie oben mit **Formular**, **Vorschau** und **Ausgabe** zwischen den Ansichten.
 4. Mit **Nur PDF speichern** erhalten Sie die fertige Rechnung mit eingebetteter XML. Mit **PDF, Word und Excel speichern** erhalten Sie die Rechnung als ZUGFeRD-PDF mit eingebetteter XML sowie eine Word- und eine Excel-Datei.
+
+### Rechnungen und Adressen im Unterordner speichern
+
+Öffnen Sie die HTML-Datei in Chrome oder Edge auf dem Computer. Klicken Sie bei der ersten Ausgabe auf **Formularordner wählen** und wählen Sie den Ordner, in dem die HTML-Datei liegt. Der Browser verlangt eine ausdrückliche Schreibfreigabe. Verwenden Sie einen privaten Ordner, denn wer darauf Zugriff hat, kann auch die Adressdaten lesen.
+
+Das Formular legt dort den Unterordner `Rechnungen` an. Sie können einen bereits vorhandenen Ordner dieses Namens auch direkt auswählen. Das vollständige Rechnungspaket enthält PDF, Word, Excel und XML. Bei einem Einzelexport wird jeweils das ausgewählte Format gespeichert. Auch die Stornorechnung und die separate Erklärung nach § 127 SGB IV landen in diesem Unterordner.
+
+Das Formular aktualisiert im selben Unterordner die Datei `E-Rechnung-Adressbuch.json`. Beim Verbinden liest es fehlende Kontakte aus dieser Datei ein. Bei Konflikten mit externen Änderungen oder einer beschädigten Datei erscheint ein Hinweis. Sichern Sie in diesem Fall beide Datenstände, bevor Sie erneut speichern. Das XML-Archiv in der Rechnungsübersicht bleibt im Browser.
+
+Je nach Browser müssen Sie beim nächsten Öffnen die Freigabe bestätigen. Über **Browser-Downloads verwenden** trennen Sie die Ordnerverbindung. Bereits gespeicherte Dateien bleiben erhalten.
+
+**Auf dem iPhone und in Browsern ohne Ordnerfreigabe** können Sie nach der Ausgabe **ZIP mit Unterordner „Rechnungen“** wählen. Entpacken Sie die ZIP am gewünschten Ort. Das gesamte Adressbuch können Sie jeweils per Häkchen hinzufügen. Behalten Sie diese ZIP für die eigene Ablage und senden Sie nur die für den Empfänger bestimmten Dokumente.
 
 **Beim Aktualisieren** sichern Sie zuerst Ihre gespeicherten Angaben und Rechnungs-XMLs. Wenn Sie die HTML-Datei verschieben, umbenennen oder in einem anderen Browser öffnen, sehen Sie je nach Browser einen anderen lokalen Datenbestand.
 

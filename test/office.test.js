@@ -27,19 +27,12 @@ function paket(bytes) {
 }
 
 for (const sprache of ["de", "en"]) {
-  test("DOCX/XLSX (" + sprache + "): Brief, Datum, bearbeitbare Positionen und Buchungszeile", async () => {
+  test("DOCX/XLSX (" + sprache + "): Brief, Datum, bearbeitbare Positionen und Rechnungsliste", async () => {
     const en = sprache === "en";
     const e = eingabe({sprache, nummer: "0007/2026", empfaenger: {name: "=1+2 & Partner"},
       positionen: [{text: "=TEST(_x0041_)", stunden: "1.25", satz: "12.1234"}, {text: "<Pauschale>", betrag: "8.77"}]});
     const a = await E.erzeuge(e, mittel, JETZT);
     assert.ok(a.ok, a.fehler?.join("\n"));
-    const ledger = E.vorschau(e).buchung;
-    assert.equal(ledger.number, "0007/2026");
-    assert.equal(ledger.dateISO, "2026-12-02");
-    assert.equal(ledger.dateSerial, 46358);
-    assert.equal(ledger.netCents, 2392n);
-    assert.equal(ledger.vatCents, 454n);
-    assert.equal(ledger.grossCents, 2846n);
     const word = paket(a.docx), excel = paket(a.xlsx);
     assert.ok(word.get("_rels/.rels").includes("word/document.xml"));
     assert.ok(word.get("[Content_Types].xml").includes("wordprocessingml.document.main+xml"));
@@ -54,11 +47,13 @@ for (const sprache of ["de", "en"]) {
     const book = excel.get("xl/workbook.xml").toString();
     assert.ok(book.includes(en ? 'name="Invoice ledger"' : 'name="Rechnungsliste"'));
     const overview = excel.get("xl/worksheets/sheet1.xml").toString();
-    assert.ok(overview.includes(ledger.headers[1]));
+    assert.ok(overview.includes(en ? "Invoice date" : "Rechnungsdatum"));
     assert.match(overview, /r="A2"[^>]*t="inlineStr"[^>]*><is><t[^>]*>0007\/2026</);
     assert.match(overview, /r="B2" s="2"><v>46358<\/v>/);
     assert.match(overview, /r="C2"[^>]*t="inlineStr"[^>]*><is><t[^>]*>=1\+2 &amp; Partner/);
-    assert.match(overview, /r="D2"[^>]*><f>(?:Invoice|Rechnung)!F13<\/f><v>28.46<\/v>/);
+    assert.match(overview, /r="D2"[^>]*><f>(?:Invoice|Rechnung)!F13<\/f><v>28\.46<\/v>/);
+    assert.match(overview, /r="E2"[^>]*><f>(?:Invoice|Rechnung)!F11<\/f><v>23\.92<\/v>/);
+    assert.match(overview, /r="F2"[^>]*><f>(?:Invoice|Rechnung)!F12<\/f><v>4\.54<\/v>/);
     assert.ok(overview.includes('<c r="G2" s="2"/>'));
     assert.match(overview, /<f>ROUND\(D2-E2-F2,2\)<\/f><v>0<\/v>/);
     const details = excel.get("xl/worksheets/sheet2.xml").toString();
@@ -67,7 +62,6 @@ for (const sprache of ["de", "en"]) {
     assert.ok(details.includes('<c r="E9" s="5"><v>12.1234</v>'));
     assert.match(details, /<f>ROUND\(C9\*E9,2\)<\/f><v>15.15<\/v>/);
     assert.match(details, /<f>ROUND\(F11\*E12,2\)<\/f><v>4.54<\/v>/);
-    assert.equal(E.vorschau({...e, nummer: ""}).buchung, null);
   });
 }
 

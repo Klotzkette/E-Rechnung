@@ -269,8 +269,8 @@ h2{font-size:1.04rem;line-height:1.4;margin:0 0 14px}
 .marke{font-weight:650;font-size:.82rem;color:#1b534d;border:1px solid #b2cac2;background:#e1ece5;border-radius:20px;padding:4px 11px}
 .arbeitsplatz{display:grid;grid-template-columns:minmax(320px,.91fr) minmax(380px,1.09fr);gap:clamp(20px,3.6vw,57px);align-items:start}
 .eingaben,.ausgabe,.vorschaukarte{min-width:0}
-.eingaben,.exportkarte,.vorschaukarte,#buchung,.karte{border:1px solid var(--line);border-radius:8px;background:var(--paper)}
-.eingaben>section,.angaben>summary,.angaben>div,.exportkarte,.vorschaukarte,#buchung{padding:clamp(18px,1.8vw,26px) clamp(16px,2.1vw,30px)}
+.eingaben,.exportkarte,.vorschaukarte,.karte{border:1px solid var(--line);border-radius:8px;background:var(--paper)}
+.eingaben>section,.angaben>summary,.angaben>div,.exportkarte,.vorschaukarte{padding:clamp(18px,1.8vw,26px) clamp(16px,2.1vw,30px)}
 .eingaben>section>h2,.vorschaukante h2{color:var(--deep);font:400 clamp(1.25rem,1.6vw,1.55rem)/1.2 var(--serif);letter-spacing:-.02em}
 .eingaben>section>h2{margin-bottom:17px}
 #le{line-height:1.55}
@@ -318,7 +318,7 @@ button{color:var(--teal);background:white;border:1px solid #aebfb7;border-radius
 button:hover{background:var(--pale)}button:disabled{opacity:.5;cursor:default}
 button.haupt{font-size:.96rem;padding:10px 15px;background:var(--teal);border-color:var(--teal);color:white}
 button.haupt:hover{background:var(--deep)}
-.exportkarte,.vorschaukarte,#buchung{margin-bottom:14px}
+.exportkarte,.vorschaukarte{margin-bottom:14px}
 #rechnungswerkzeuge{margin-top:8px}
 #mailDialog,#creditDialog{width:min(35rem,94vw);max-height:90vh;overflow:auto;border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:clamp(16px,3vw,30px)}
 #mailDialog::backdrop,#creditDialog::backdrop{background:rgb(17 33 32 / 45%)}
@@ -363,11 +363,6 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
 @media(max-width:480px){.felder,.raster{gap:10px;grid-template-columns:minmax(0,1fr)}.posfelder{grid-template-columns:1fr}.spalte{padding-inline:13px}}
 @media(pointer:coarse){input,textarea,select{font-size:16px!important}}
 @media print{body>*{display:none!important}body>.druck{display:block!important;font:14pt/1.5 var(--sans);padding:2cm}}
-#buchung summary{font-weight:650;cursor:pointer}
-#buchungTabelle{overflow:auto;max-width:100%;margin:12px 0}
-#buchung table{font-variant-numeric:tabular-nums;font-size:.81rem;border-collapse:collapse}
-#buchung th,#buchung td{padding:7px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
-#buchung th{background:var(--pale)}#buchungKopieren{margin-top:8px}
 #adressDialog{width:min(42rem,94vw);max-height:88vh;overflow:auto;border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:clamp(16px,2.4vw,27px)}
 #adressDialog::backdrop{background:rgb(24 42 37 / 45%)}.adresskopf{display:flex;align-items:center;justify-content:space-between;gap:12px}
 #adressDialog .leiste{margin:12px 0}#adressDialog select,#adressDialog input{max-width:100%}#adressListe{width:100%;margin-bottom:8px}#adressDialog h3{margin:8px 0}
@@ -406,7 +401,7 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
   #creditDialog .felder label,.felder label,.raster label,.field>label {line-height:1.42}
   .raster label:not(.merkoption)>:is(input,select),.felder label:not(.wahl)>:is(input,select,textarea) {margin-top:auto}
   .raster,.felder {row-gap:16px}
-  .eingaben,.exportkarte,.vorschaukarte,.main-form,.export-card,.workspace-setup,.ledger,#buchung {
+  .eingaben,.exportkarte,.vorschaukarte,.main-form,.export-card,.workspace-setup {
     border:1px solid var(--line);border-radius:12px;box-shadow:var(--soft-shadow)
   }
   .grid,.arbeitsplatz {gap:clamp(18px,2vw,30px)}
@@ -584,6 +579,29 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
     #angabenstand {font-size:.76rem}
   }
 }
+@media screen {
+  #zielstand {flex-basis:100%; overflow-wrap:anywhere}
+  #zielzeile #zielFreigeben {padding:6px 9px;background:var(--pale);border:1px solid #bbd1c5}
+  #zielDialog {width:min(94vw,35rem)}
+  #zielDialog h2 {margin-top:0}
+  #zielDialog .leiste {gap:8px;margin-top:18px}
+  #zielDialog .leiste button {flex-grow:1;line-height:1.35}
+  #zielErinnerung {padding:10px 12px;background:var(--pale);border-radius:8px}
+  #zielFehler {color:var(--err);margin-bottom:0}
+  #zielFehler:empty {display:none}
+}
+@media screen {
+  .folder-state {color:var(--muted);font-size:.82rem;line-height:1.45;overflow-wrap:anywhere}
+  .folder-state:not([hidden]) {display:block;margin:6px 0}
+  .folder-state.folder-error {color:var(--err);font-weight:550}
+  .local-zip {margin:12px 0 0;background:#f2f8f5;border:1px solid #cfe1d7;border-radius:8px;padding:12px}
+  .local-zip>strong,.local-zip>span {display:block;font-size:.86rem;line-height:1.45;overflow-wrap:anywhere}
+  .local-zip>span {margin:4px 0;color:var(--muted)}
+  .local-zip label {display:flex;align-items:flex-start;gap:8px;font-size:.85rem;font-weight:500;line-height:1.45;margin:10px 0}
+  .local-zip input[type=checkbox] {flex:none;margin:1px 0 0}
+  .local-zip button,#folderBookRetry {border:1px solid #a8c9bc;border-radius:7px;min-height:37px;padding:6px 12px;color:#0b5b4f;background:#fff;font-size:.85rem;font-weight:600}
+  .local-zip button:hover,#folderBookRetry:hover {background:#e2f1e9}
+}
 </style>
 </head>
 <body>
@@ -758,11 +776,21 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
       <button type="button" class="with-icon still" id="mailVorschau" aria-controls="mailDialog" aria-haspopup="dialog" data-en="Invoice cover email …"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 5h18v14H3z M3 6l9 7 9-7"/></svg>Übersendungs-E-Mail …</button>
     </div>
     <div class="leiste" id="zielzeile" hidden>
-      <button type="button" class="with-icon still" id="zielwahl" data-en="Choose save folder…"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h7l2 2h9v12H3z M3 12h18"/></svg>Speicherordner wählen …</button>
+      <button type="button" id="zielFreigeben" hidden>Ordner freigeben</button>
+      <button type="button" class="with-icon still" id="zielwahl"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h7l2 2h9v12H3z M3 12h18"/></svg><span id="zielwahlText">Formularordner wählen …</span></button>
       <button type="button" class="still" id="zieldownload" data-en="Use browser downloads">Browser-Downloads verwenden</button>
       <small id="zielstand" role="status"></small>
     </div>
-    <div id="erg" role="status" aria-live="polite"></div>
+    <div class="folder-state" id="folderBookState" role="status" hidden></div>
+<button type="button" id="folderBookRetry" hidden></button>
+<div class="local-zip" id="localZip" hidden>
+  <strong id="zipTitle"></strong>
+  <span id="zipContents"></span>
+  <label><input id="zipBook" type="checkbox"><span id="zipBookText"></span></label>
+  <button type="button" id="zipSave"></button>
+  <span id="zipFeedback" role="status"></span>
+</div>
+<div id="erg" role="status" aria-live="polite"></div>
   </section>
   <section class="vorschaukarte">
     <div class="vorschaukante"><h2 data-en="Invoice preview">Rechnungsvorschau</h2><span id="seitenzahl"></span><button type="button" id="openPreview" class="with-icon wide-view" aria-label="Vorschau vergrößern" aria-controls="zoomView" aria-haspopup="dialog" data-en-aria-label="Enlarge preview"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4H4v5 M15 4h5v5 M4 15v5h5 M15 20h5v-5"/></svg><span data-en="Enlarge">Vergrößern</span></button></div>
@@ -807,22 +835,23 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
     <div id="vorschauBrief" class="vorschaurahmen"></div>
     <p class="hinweis" data-en="Up to three A4 pages.">Bis zu drei A4-Seiten.</p>
   </section>
-  <details id="buchung">
-    <summary data-en="Copy a row to your invoice ledger">Buchungszeile für die Rechnungsliste kopieren</summary>
-    <p class="hinweis" data-en="Paste the copied row into column A of your spreadsheet. An Excel workbook is included with every export.">Die kopierte Zeile in Spalte A der eigenen Tabelle einfügen. Eine Excel-Datei ist bei jedem Export dabei.</p>
-    <div class="felder">
-      <label><span data-en="Row in your spreadsheet">Zielzeile in der Tabelle</span><input id="buchungZeile" type="number" min="1" max="1048576" step="1" value="2"></label>
-      <label><span data-en="Spreadsheet locale">Zahlenformat der Tabelle</span><select id="buchungSprache"><option value="" data-en="Invoice language">Rechnungssprache</option><option value="de">Deutsch</option><option value="en">English (UK)</option></select></label>
-    </div>
-    <div id="buchungTabelle" tabindex="0" role="region" aria-label="Buchungszeile" data-en-aria-label="Ledger row" hidden></div>
-    <button id="buchungKopieren" type="button" disabled data-en="Copy row">Zeile kopieren</button>
-    <p id="buchungStatus" class="hinweis" role="status"></p>
-    <textarea id="buchungManuell" aria-label="Buchungszeile zum Kopieren" data-en-aria-label="Ledger row to copy" rows="2" readonly hidden></textarea>
-  </details>
 </aside></div>
 <p id="elsterHinweis" class="pruefhinweis"><a href="https://www.elster.de/eportal/e-rechnung" target="_blank" rel="noopener noreferrer" data-en="View the invoice in the ELSTER viewer">Rechnung im ELSTER-Checker ansehen</a>.
   <span data-en="For a visual check, choose your saved invoice XML file there at your own discretion.">Für eine Sichtprüfung wählen Sie dort auf eigene Verantwortung Ihre gespeicherte Rechnungs-XML aus.</span></p>
 </main>
+<dialog id="zielDialog" class="archivfenster" aria-labelledby="zielTitel" aria-describedby="zielAnleitung">
+  <h2 id="zielTitel" data-en="Where should the form save your files?">Wo soll das Formular Ihre Dateien speichern?</h2>
+  <p id="zielErinnerung" hidden></p>
+  <p id="zielAnleitung" data-en="Choose the folder containing this HTML file and allow write access. Invoices and your address book will be saved in the “Rechnungen” subfolder. You can also select an existing “Rechnungen” folder directly.">Wählen Sie den Ordner dieser HTML-Datei und erlauben Sie das Schreiben. Rechnungen und Adressbuch landen im Unterordner „Rechnungen“. Einen vorhandenen Ordner „Rechnungen“ können Sie auch direkt auswählen.</p>
+  <p class="hinweis" data-en="Use a private folder. Other people with access to it can read your documents and contacts.">Wählen Sie einen privaten Ordner. Wer Zugriff darauf hat, kann Ihre Belege und Adressen lesen.</p>
+  <div class="leiste">
+    <button id="zielErneut" class="haupt" type="button" hidden>Ordner freigeben</button>
+    <button id="zielEinrichten" class="haupt" type="button" data-en="Choose form folder…">Formularordner wählen …</button>
+    <button id="zielNurDownload" type="button" data-en="Use browser downloads">Browser-Downloads verwenden</button>
+    <button id="zielAbbruch" type="button" data-en="Cancel">Abbrechen</button>
+  </div>
+  <p id="zielFehler" role="alert"></p>
+</dialog>
 <dialog id="zoomView" aria-labelledby="zoomTitle">
   <div class="zoom-bar">
     <h2 id="zoomTitle" data-en="Preview">Vorschau</h2>
@@ -3095,7 +3124,7 @@ WFlaIAAAAAAAACSfAAAPhAAAtsNYWVogAAAAAAAAYpcAALeHAAAY2XBhcmEAAAAAAAMAAAACZmYAAPKn
    PDF/A-3b mit eingebetteter XML. Keine fremden Bibliotheken; läuft im Browser und in Node. */
 const ERechnung = (() => {
 "use strict";
-const VERSION = "2.6";
+const VERSION = "2.7";
 const MONATE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const LAENDER = {AT: "Österreich", CH: "Schweiz", FR: "Frankreich", NL: "Niederlande", BE: "Belgien", LU: "Luxemburg", IT: "Italien",
@@ -4499,7 +4528,7 @@ function officeLedger(r) {
     headers: en
       ? ["Invoice number", "Invoice date", "Bill to", "Gross amount (EUR)", "Net amount (excl. VAT) (EUR)", "VAT (EUR)", "Payment received on", "Check sum"]
       : ["Rechnungsnummer", "Rechnungsdatum", "Rechnungsempfänger", "Gesamtbetrag (in EUR)", "Nettobetrag (ohne Umsatzsteuer) (in EUR)", "Umsatzsteuer (in EUR)", "Zahlungseingangsdatum", "Prüfsumme"],
-    number: r.nummer, dateISO: iso(r.datum), dateSerial: r.datum.getTime() / 86400000 + 25569,
+    number: r.nummer, dateSerial: r.datum.getTime() / 86400000 + 25569,
     addressLines, grossCents: r.brutto, netCents: r.netto, vatCents: r.steuer
   };
 }
@@ -4817,11 +4846,11 @@ function rechnungsentwurf(e) {
 // Vorschau für die Oberfläche: Summen und Profil ohne PDF
 function vorschau(e) {
   const {r, fehler, fehlerText, hinweise, hinweisText} = aufbereiten(e);
-  return {fehler, fehlerText, hinweise, hinweisText, buchung: fehler.length ? null : officeLedger(r), profil: r.profil.name, profilHinweis: r.profilHinweis, netto: geld(r.netto, r.sprache), steuer: geld(r.steuer, r.sprache), brutto: geld(r.brutto, r.sprache), satz: zahl(r.satz, r.sprache),
+  return {fehler, fehlerText, hinweise, hinweisText, profil: r.profil.name, profilHinweis: r.profilHinweis, netto: geld(r.netto, r.sprache), steuer: geld(r.steuer, r.sprache), brutto: geld(r.brutto, r.sprache), satz: zahl(r.satz, r.sprache),
     posNetto: r.pos.map(p => geld(p.netto, r.sprache)), tage: r.tage, faellig: lang(r.faellig, r.sprache)};
 }
 
-return {VERSION, STANDARD, WORTLAUT, begleitmail, rechnungsentwurf, briefdatei, lokaleArial, briefLayout, layoutZiel, passtAufSeite, seitenmeldung, standard, wortlaut, erzeuge, vorschau, aufbereiten, xmlBauen, textbausteine, geld, dez, zahlWechseln, ibanGueltig, ibanSchoen, landKuerzel, istLeitweg};
+return {VERSION, STANDARD, WORTLAUT, officeZip, begleitmail, rechnungsentwurf, briefdatei, lokaleArial, briefLayout, layoutZiel, passtAufSeite, seitenmeldung, standard, wortlaut, erzeuge, vorschau, aufbereiten, xmlBauen, textbausteine, geld, dez, zahlWechseln, ibanGueltig, ibanSchoen, landKuerzel, istLeitweg};
 })();
 if (typeof module !== "undefined") module.exports = ERechnung;
 </script>
@@ -5417,7 +5446,6 @@ function rechne() {
   $("jahreszahl").textContent = suffix ? "/" + e.datum.slice(0,4) : "";
   synchronisiereDaten();
   zeichneVorschau(e);
-  aktualisiereBuchungszeile(v.buchung);
   const offen = v.fehler.filter(f => f.startsWith("Meine Angaben")).length;
   $("angabenstand").textContent = beispielAbsender ? tr("Beispielangaben – werden nicht gemerkt", "Example details – not saved")
     : (offen ? tr(`noch ${offen} ${offen === 1 ? "Angabe" : "Angaben"} offen`, `${offen} required ${offen === 1 ? "field" : "fields"} missing`) : tr("vollständig", "complete")) + (lager.geht ? "" : tr(" · wird hier nicht gespeichert", " · not saved on this device"));
@@ -5495,7 +5523,13 @@ async function ordnerMerken(schreiben, wert) {
   const db = await new Promise((ok, fehler) => {
     const anfrage = indexedDB.open("e-rechnung-speicherort", 1);
     anfrage.onupgradeneeded = () => anfrage.result.createObjectStore("auswahl");
-    anfrage.onsuccess = () => ok(anfrage.result);
+    let blockiert = false;
+    anfrage.onblocked = () => { blockiert = true; fehler(new Error("IndexedDB blocked")); };
+    anfrage.onsuccess = () => {
+      if (blockiert) { anfrage.result.close(); return; }
+      anfrage.result.onversionchange = () => anfrage.result.close();
+      ok(anfrage.result);
+    };
     anfrage.onerror = () => fehler(anfrage.error);
   });
   try {
@@ -5509,22 +5543,63 @@ async function ordnerMerken(schreiben, wert) {
   } finally { db.close(); }
 }
 
+const RECHNUNGEN = "Rechnungen";
+const istRechnungsordner = h => h?.kind === "directory" && h.name.toLowerCase() === RECHNUNGEN.toLowerCase();
+const zugriff = {mode:"readwrite"};
+let zielVorgabe = null, zielFluechtig = false, zielInArbeit = false;
+const zielText = ziel => ziel.basis ? ziel.basis.name + " / " + ziel.ordner.name : ziel.ordner.name;
+async function rechnungsordner(basis, create) {
+  return istRechnungsordner(basis) ? basis : basis.getDirectoryHandle(RECHNUNGEN, {create});
+}
+function ordnerAktivieren(ordner) {
+  browserOrdner = ordner;
+  zeigeZiel();
+  if (typeof outputFolderReady === "function") void outputFolderReady(browserOrdner);
+}
+
 function zeigeZiel() {
-  const status = $("zielstand");
+  const status = $("zielstand"), offen = !!zielVorgabe && !browserOrdner;
   $("zielwahl").hidden = !inApp && !kannOrdner;
+  $("zielwahlText").textContent = inApp || browserOrdner || offen ? tr("Ordner wechseln …", "Change folder…")
+    : tr("Formularordner wählen …", "Choose form folder…");
   $("zieldownload").hidden = !kannOrdner || downloadsGewaehlt;
   $("zielzeile").hidden = !inApp && (gerahmt || hatClaude);
-  if (appOrdner || browserOrdner) {
-    status.textContent = tr("Speicherordner: ", "Save folder: ") + (appOrdner || browserOrdner.name);
-  } else if (inApp) {
-    status.textContent = tr("Speicherordner der App", "App save folder");
-  } else if (kannOrdner && !downloadsGewaehlt) {
-    status.textContent = tr("Beim ersten Speichern einen Ordner auf dem Desktop oder an einem anderen Ort auswählen.",
-      "When saving for the first time, choose a folder on your desktop or elsewhere.");
+  $("zielFreigeben").hidden = $("zielErneut").hidden = !offen;
+  $("zielFreigeben").textContent = $("zielErneut").textContent = zielVorgabe?.alt
+    ? tr("Unterordner einrichten", "Set up subfolder") : tr("Ordner freigeben", "Allow folder access");
+  $("zielErinnerung").hidden = !offen;
+  $("zielFehler").textContent = "";
+  if (inApp) {
+    status.textContent = appOrdner ? tr("Speicherordner ", "Save folder ") + appOrdner : tr("Speicherordner der App", "App save folder");
+  } else if (browserOrdner) {
+    status.textContent = tr("Rechnungen und Adressbuch in ", "Invoices and address book in ") + zielText(zielVorgabe);
+  } else if (offen) {
+    const name = zielText(zielVorgabe);
+    $("zielErinnerung").textContent = status.textContent = zielVorgabe.alt
+      ? tr("Bisheriger Speicherort „" + name + "“. Bitte die Ablage von Belegen und Adressbuch in „Rechnungen“ bestätigen. Vorhandene Dateien bleiben am bisherigen Ort.",
+        "Previous folder “" + name + "”. Confirm “Rechnungen” as the destination for invoices and your address book. Existing files stay in place.")
+      : tr("Für „" + name + "“ braucht das Formular erneut Ihre Freigabe, um Belege und Adressbuch zu speichern.", "Please allow access to “" + name + "” again to save invoices and your address book.");
+  } else if (!kannOrdner) {
+    status.textContent = tr("Dieser Browser nutzt Downloads. Für automatische Unterordner öffnen Sie die HTML-Datei am Computer in Chrome oder Edge.",
+      "This browser uses downloads. For automatic folder storage, open the HTML file on your computer in Chrome or Edge.");
+  } else if (downloadsGewaehlt) {
+    status.textContent = tr("Browser-Downloads aktiv. Für Belege und Adressbuch im Unterordner „Rechnungen“ den Formularordner wählen.",
+      "Browser downloads enabled. Choose the form folder to save invoices and your address book in “Rechnungen”.");
   } else {
-    status.textContent = tr("Rechnungen werden heruntergeladen. Den Download-Ordner können Sie im Browser auf den Desktop einstellen.",
-      "Invoices are downloaded. You can set your browser’s download folder to the desktop.");
+    status.textContent = tr("Wählen Sie den privaten Ordner Ihrer HTML-Datei. Das Formular legt Rechnungen und Adressbuch im Unterordner „Rechnungen“ ab.",
+      "Choose the private folder containing your HTML file. The form saves invoices and the address book in its “Rechnungen” subfolder.");
   }
+  if (zielFluechtig) status.textContent += tr(" Diese Wahl gilt nur in diesem Fenster.", " This choice applies only to this window.");
+}
+
+async function freigegeben({basis, ordner}) {
+  try {
+    if (await (basis || ordner).queryPermission(zugriff) !== "granted") return false;
+    // Ein gelöschter oder verschobener Unterordner braucht eine neue Bestätigung.
+    if (!basis) return true;
+    const jetzt = await rechnungsordner(basis, false);
+    return jetzt === ordner || await ordner.isSameEntry(jetzt);
+  } catch { return false; }
 }
 
 async function ladeZiel() {
@@ -5535,24 +5610,43 @@ async function ladeZiel() {
       if (stand === zielWechsel && r.ok) appOrdner = r.ordner;
     } else if (kannOrdner) {
       const wert = await ordnerMerken(false);
-      if (stand === zielWechsel) {
-        browserOrdner = wert?.kind === "directory" ? wert : null;
-        downloadsGewaehlt = wert === "download";
-      }
+      // Vor 2.7 war der gewählte Ordner selbst das Ziel. Niemals ungefragt dort Adressen ablegen.
+      const neu = wert?.version === 2 && istRechnungsordner(wert.ordner);
+      const aktiv = neu && await freigegeben(wert);
+      if (stand !== zielWechsel) return;
+      downloadsGewaehlt = wert === "download";
+      zielVorgabe = neu ? wert : wert?.kind === "directory" ? {ordner:wert, alt:true} : null;
+      if (aktiv) ordnerAktivieren(wert.ordner);
     }
-  } catch { /* Offline-App beendet oder dauerhafter Browserspeicher gesperrt: Ordnerwahl bleibt verfügbar. */ }
+  } catch { /* Auch ohne IndexedDB bleibt die manuelle Wahl verfügbar. */ }
   zeigeZiel();
 }
 
-async function setzeBrowserZiel(ordner) {
-  zielWechsel++;
-  browserOrdner = ordner;
+async function setzeBrowserZiel(ordner, basis = null) {
+  const stand = ++zielWechsel;
   downloadsGewaehlt = !ordner;
-  zeigeZiel();
-  try { await ordnerMerken(true, ordner || "download"); } catch { /* Wahl gilt in diesem Fenster. */ }
+  zielVorgabe = ordner ? {version:2, ordner, basis} : null;
+  zielFluechtig = false;
+  ordnerAktivieren(ordner);
+  try { await ordnerMerken(true, zielVorgabe || "download"); }
+  catch {
+    if (stand === zielWechsel) { zielFluechtig = true; zeigeZiel(); }
+  }
+}
+
+function zugriffVerloren(ordner) {
+  if (ordner && ordner === browserOrdner) {
+    ++zielWechsel;
+    ordnerAktivieren(null);
+  }
 }
 
 async function waehleZiel(bestehendenFreigeben = false) {
+  if (zielInArbeit) return false;
+  zielInArbeit = true;
+  const knoepfe = ["zielwahl","zieldownload","zielFreigeben","zielEinrichten","zielErneut","zielNurDownload","zielAbbruch"].map($);
+  for (const b of knoepfe) b.disabled = true;
+  const dialog = $("zielDialog");
   try {
     if (inApp) {
       const r = await (await fetch("/zielordner?lang=" + sprache, {method: "POST", headers: {"X-Token": APP}})).json();
@@ -5562,31 +5656,100 @@ async function waehleZiel(bestehendenFreigeben = false) {
       zeigeZiel();
       return !r.abgebrochen;
     }
-    if (bestehendenFreigeben && browserOrdner && await browserOrdner.requestPermission({mode: "readwrite"}) === "granted") return true;
-    const ordner = await window.showDirectoryPicker({id: "rechnungen", mode: "readwrite", startIn: browserOrdner || "desktop"});
-    await setzeBrowserZiel(ordner);
+    const alt = bestehendenFreigeben && zielVorgabe;
+    const basis = alt ? alt.basis || alt.ordner : await window.showDirectoryPicker({id:"rechnungen", mode:"readwrite"});
+    if (await basis.queryPermission(zugriff) !== "granted" && await basis.requestPermission(zugriff) !== "granted")
+      throw new DOMException("", "NotAllowedError");
+    // Bei direkter Wahl von „Rechnungen“ keine weitere Ebene anlegen.
+    const ziel = await rechnungsordner(basis, true);
+    await setzeBrowserZiel(ziel, basis === ziel ? null : basis);
     return true;
   } catch (x) {
-    if (x.name !== "AbortError") {
-      $("zielstand").textContent = tr("Ordner nicht verfügbar. Bitte einen anderen Ordner wählen. ", "Folder unavailable. Please choose another folder. ") + (x.message || "");
+    if (x.name === "AbortError") return false;
+    const text = x.name === "TypeMismatchError" ?
+      tr("Es gibt bereits eine Datei namens „Rechnungen“. Bitte einen anderen Ordner wählen.",
+         "A file named “Rechnungen” already exists. Please choose another folder.") :
+      tr("Kein Schreibzugriff. Bitte einen anderen Ordner wählen oder Browser-Downloads verwenden.",
+         "No write access. Choose another folder or use browser downloads.");
+    if (dialog.open) $("zielFehler").textContent = text;
+    else {
+      zeigeZiel();
+      $("zielstand").textContent = text + (browserOrdner ? " " + $("zielstand").textContent : "");
     }
     return false;
+  } finally {
+    for (const b of knoepfe) b.disabled = false;
+    zielInArbeit = false;
   }
 }
 
+// null bedeutet Browser-Download bzw. App, undefined bedeutet Abbruch. Die Bestätigung
+// im Dialog ist eine frische Nutzeraktion für den Ordnerdialog des Browsers.
+async function speicherZiel() {
+  await zielBereit;
+  if (!kannOrdner || downloadsGewaehlt) return null;
+  if (browserOrdner) {
+    const ordner = browserOrdner;
+    const aktiv = await freigegeben(zielVorgabe);
+    if (ordner !== browserOrdner) return undefined;
+    if (aktiv) return ordner;
+    zugriffVerloren(ordner);
+  }
+  const dialog = $("zielDialog");
+  if (dialog.open || zielInArbeit) return undefined;
+  zeigeZiel();
+  return new Promise(resolve => {
+    dialog.returnValue = "";
+    dialog.oncancel = ev => { if (zielInArbeit) ev.preventDefault(); };
+    dialog.onclose = () => resolve(dialog.returnValue === "ok" ? browserOrdner : undefined);
+    dialog.showModal();
+  });
+}
+
+$("zielEinrichten").onclick = async () => { if (await waehleZiel()) $("zielDialog").close("ok"); };
+$("zielErneut").onclick = async () => { if (await waehleZiel(true)) $("zielDialog").close("ok"); };
+$("zielNurDownload").onclick = () => {
+  void setzeBrowserZiel(null);
+  $("zielDialog").close("ok");
+};
+$("zielAbbruch").onclick = () => $("zielDialog").close();
+$("zielFreigeben").onclick = () => waehleZiel(true);
+
 async function dateiVorhanden(ordner, name) {
   try { await ordner.getFileHandle(name); return true; }
-  catch (x) { if (x.name === "NotFoundError") return false; throw x; }
+  catch (x) {
+    if (x.name === "NotFoundError") return false;
+    if (["NotAllowedError","SecurityError"].includes(x.name)) zugriffVerloren(ordner);
+    throw x;
+  }
 }
 
 async function inBrowserOrdner(ordner, name, bytes, ersetzen) {
   async function schreiben() {
+    if (ordner !== browserOrdner) {
+      return {ok:false, text:tr("Speicherort geändert. Bitte erneut speichern.", "Folder changed. Please save again.")};
+    }
     if (!ersetzen && await dateiVorhanden(ordner, name)) {
       return {ok: false, text: tr("Die Datei existiert bereits: ", "The file already exists: ") + name};
     }
-    const datei = await ordner.getFileHandle(name, {create: true}), ausgabe = await datei.createWritable({mode: "exclusive"});
-    try { await ausgabe.write(bytes); await ausgabe.close(); }
-    catch (x) { await ausgabe.abort().catch(() => {}); throw x; }
+    const datei = await ordner.getFileHandle(name, {create:true});
+    const leer = !ersetzen && await datei.getFile();
+    if (leer && leer.size) throw Error(tr("Datei inzwischen vorhanden", "File now exists"));
+    let ausgabe;
+    try {
+      ausgabe = await datei.createWritable({mode:"exclusive"});
+      if (!ersetzen) {
+        const jetzt = await datei.getFile();
+        if (jetzt.size || jetzt.lastModified !== leer.lastModified) throw Error(tr("Datei inzwischen vorhanden", "File now exists"));
+      }
+      await ausgabe.write(bytes);
+      if (ordner !== browserOrdner) throw Error(tr("Speicherort geändert", "Save folder changed"));
+      await ausgabe.close();
+    } catch (x) {
+      try { await ausgabe?.abort(); } catch {}
+      if (!ersetzen) await cleanFailedOutput(ordner,datei,name,leer.lastModified);
+      throw x;
+    }
     return {ok: true, wo: ordner.name};
   }
   try {
@@ -5600,7 +5763,11 @@ async function inBrowserOrdner(ordner, name, bytes, ersetzen) {
       });
     } catch (x) { if (imSchreibvorgang || x.name !== "SecurityError") throw x; }
     return await schreiben();
-  } catch (x) { return {ok: false, text: tr("Datei konnte nicht gespeichert werden: ", "Could not save file: ") + name + " (" + x.message + ")"}; }
+  } catch (x) {
+    if (["NotAllowedError","SecurityError","NotFoundError"].includes(x.name)) zugriffVerloren(ordner);
+    return {ok:false, text:tr("Datei konnte nicht gespeichert werden. Bitte Ordner und Schreibzugriff prüfen. ",
+      "Could not save the file. Check the folder and write access. ") + name + " (" + x.message + ")"};
+  }
 }
 
 // Alle Fassungen verwenden dieselben geprüften Rechnungsdaten. Im Ordner liegt die XML auch beim PDF separat.
@@ -5672,8 +5839,10 @@ async function nurErklaerung(format) {
     const e = lies();
     e.lehrerklaerung = erklaerungsangaben();
     const d = await lehrDatei(e, format);
-    await zielBereit;
-    const r = await speichere(d.name, d.bytes, d.mime, false, browserOrdner);
+    const ziel = await speicherZiel();
+    if (ziel === undefined) { status.textContent = tr("Speichern abgebrochen.", "Saving cancelled."); return; }
+    const r = await speichere(d.name, d.bytes, d.mime, false, ziel);
+    if (r.ok && !r.wo && typeof collectOutputFiles === "function") collectOutputFiles([d]);
     status.textContent = r.ok ? (r.wo ? tr("Gespeichert in ", "Saved in ") + r.wo : tr("Zum Download übergeben", "Sent to downloads")) + " · " + d.name : r.text;
   } catch (x) { status.textContent = x.message; }
   finally { knoepfe.forEach(b => { b.disabled = false; }); }
@@ -5827,9 +5996,13 @@ async function entwurfSpeichern(format) {
     const nr = e.nummer.replace(/[^\p{L}\p{N}_.-]+/gu,"-").slice(0,64);
     const name = tr("Entwurf","Draft") + (nr ? "-" + nr : "") + "." + format;
     const mime = format === "pdf" ? "application/pdf" : "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
-    const aus = await speichere(name, bytes, mime, true);
-    zeige(karte(aus.ok ? "" : "fehl", aus.ok ? tr("Entwurf zum Download bereit","Draft ready to download") : aus.text,
-      aus.ok ? [name] : [], entwurfsKnoepfe()));
+    const ziel = await speicherZiel();
+    if (ziel === undefined) return;
+    const aus = await speichere(name, bytes, mime, true, ziel);
+    if (aus.ok && !aus.wo && typeof collectOutputFiles === "function") collectOutputFiles([{name,bytes}]);
+    const meldung = aus.wo ? tr("Entwurf gespeichert in ", "Draft saved in ") + aus.wo :
+      tr("Entwurf zum Download bereit","Draft ready to download");
+    zeige(karte(aus.ok ? "" : "fehl", aus.ok ? meldung : aus.text, aus.ok ? [name] : [], entwurfsKnoepfe()));
   } catch (x) {
     zeige(karte("fehl", tr("Entwurf konnte nicht gespeichert werden","Could not save draft"),
       [String(x.message || x)], entwurfsKnoepfe()));
@@ -6239,8 +6412,7 @@ async function erzeugen(bestaetigt, auswahl) {
     return;
   }
   // Eine Bestätigung („noch einmal speichern“, „Ersetzen“) gilt nur für genau diese Nummer und diese Dateien – nicht mehr, wenn danach etwas geändert wurde
-  await zielBereit;
-  const ordner = browserOrdner, dateien = ausgabedateien(a);
+  const dateien = ausgabedateien(a);
   if (e.lehrerklaerung && !a.nurRechnungsXML && !nurPDF) {
     try { dateien.push(await lehrDatei(e, "pdf")); }
     catch (x) {
@@ -6250,13 +6422,9 @@ async function erzeugen(bestaetigt, auswahl) {
     }
   }
   const namen = dateien.map(d => d.name);
-  if (kannOrdner && !downloadsGewaehlt && (!ordner || await ordner.queryPermission({mode: "readwrite"}) !== "granted")) {
-    zeige(karte("", tr("Wo möchten Sie die Rechnung speichern?", "Where would you like to save the invoice?"),
-      [nurPDF ? tr("Die PDF mit eingebetteter Rechnungs-XML wird im gewählten Ordner gespeichert.", "The PDF with embedded invoice XML will be saved in the selected folder.") : nurRechnungsXML ? tr("Die Rechnungs-XML wird im gewählten Ordner gespeichert.", "The invoice XML will be saved in the selected folder.") : a.nurXML ? tr("XML, Word und Excel werden zusammen im gewählten Ordner abgelegt.", "The XML, Word and Excel files will be saved together in the selected folder.")
-        : tr("PDF, Word, Excel und XML werden zusammen im gewählten Ordner abgelegt.", "The PDF, Word, Excel and XML files will be saved together in the selected folder.")],
-      [[ordner ? tr("Ordner freigeben", "Allow folder access") : tr("Ordner wählen …", "Choose folder…"),
-        async () => { if (await waehleZiel(true)) await speichern(undefined, undefined, auswahl); }],
-       [tr("Browser-Downloads verwenden", "Use browser downloads"), async () => { await setzeBrowserZiel(null); await speichern(undefined, undefined, auswahl); }]]));
+  const ordner = await speicherZiel();
+  if (ordner === undefined) {
+    zeige(karte("", tr("Speichern abgebrochen.", "Saving cancelled.")));
     return;
   }
   let ziel = ordner, da = [], ausweich = false;
@@ -6316,6 +6484,7 @@ async function erzeugen(bestaetigt, auswahl) {
     if (merk.standardsMerken && !beispielAbsender) merk.absender = lies().absender;
   });
   fuelleBekannt();
+  if (!musterBrief) void syncAddressFile();
   const imOrdner = !!ziel;
   const zuSpeichern = imOrdner || a.nurXML ? dateien : dateien.filter(d => d.typ !== "XML");
   const gespeichert = [];
@@ -6326,6 +6495,7 @@ async function erzeugen(bestaetigt, auswahl) {
     gespeichert.push(d.name);
     if (!erstes) { erstes = ergebnis; await vergib(); }
   }
+  if (!imOrdner && gespeichert.length && typeof collectOutputFiles === "function") collectOutputFiles(dateien);
   const appWeg = ziel === false;
   const zeilen = [tr(`netto EUR ${a.summen.netto} · USt ${a.summen.satz} % EUR ${a.summen.steuer} · brutto EUR ${a.summen.brutto} · fällig am ${a.faellig}`, `Net EUR ${a.summen.netto} · VAT ${a.summen.satz}% EUR ${a.summen.steuer} · Total EUR ${a.summen.brutto} · Due ${a.faellig}`)];
   if (erstes?.wo) zeilen.push(tr("Gespeichert in ", "Saved in ") + erstes.wo + ": " + gespeichert.join(" · "));
@@ -6366,8 +6536,12 @@ async function erzeugen(bestaetigt, auswahl) {
     }, "fassung"]);
   }
   if (nurPDF) knoepfe.push([tr("XML speichern", "Save XML"), async () => {
-    const aus = await speichere(a.namen.xml, a.xml, "application/xml", true);
-    status.textContent = aus.ok ? tr("Zum Download übergeben: ", "Sent to downloads: ") + a.namen.xml : aus.text;
+    const zielXML = await speicherZiel();
+    if (zielXML === undefined) return;
+    const aus = await speichere(a.namen.xml, a.xml, "application/xml", true, zielXML);
+    if (aus.ok && !aus.wo && typeof collectOutputFiles === "function") collectOutputFiles([{name:a.namen.xml,bytes:a.xml}]);
+    status.textContent = aus.ok ? (aus.wo ? tr("Gespeichert in ", "Saved in ") + aus.wo + " · " :
+      tr("Zum Download übergeben: ", "Sent to downloads: ")) + a.namen.xml : aus.text;
   }, "fassung"]);
   if (a.pdf && !gerahmt) knoepfe.push([tr("PDF zum Drucken öffnen", "Open PDF to print"), () => {
     const url = URL.createObjectURL(new Blob([a.pdf], {type: "application/pdf"}));
@@ -6520,6 +6694,7 @@ async function adressSpeichern(manuell=false, absender=false) {
     if (!absender && folge === adressFolge) adressVorher = {...row};
   });
   fuelleBekannt();
+  if (!konflikt) void syncAddressFile();
   if (konflikt) adressMeldung("adressAutoStatus","Der Kontakt hat sich inzwischen geändert. Bitte im Adressbuch prüfen.",
     "The contact has changed. Check the address book before saving.");
   else if (folge === adressFolge) adressGesichert("adressAutoStatus");
@@ -6632,6 +6807,7 @@ async function adressAendern(loeschen) {
     if (loeschen && lager.geht) adressMeldung("adressStatus","Anschrift gelöscht.","Address deleted.");
     else adressGesichert("adressStatus");
   }
+  void syncAddressFile();
   if (!loeschen) $("adressSuche").value = "";
   adressEditorZu(); fuelleBekannt();
   if (!loeschen) $("adressListe").value = adressKey(neu);
@@ -6658,6 +6834,7 @@ $("adressDatei").onchange = async () => {
     let konflikte;
     await lager.aendere(() => { konflikte = adressImport(zeilen); });
     fuelleBekannt();
+    void syncAddressFile();
     if (lager.geht && konflikte) adressMeldung("adressStatus",
       "Import abgeschlossen. Bei "+konflikte+" abweichenden Einträgen blieben die lokalen Werte erhalten.",
       "Import complete. Kept local values for "+konflikte+" conflicting entries.");
@@ -6696,7 +6873,7 @@ function beispielAus(ausser) {
   for (const [f, w] of Object.entries(BSP)) if ("a_" + f !== ausser && $("a_" + f).value === w) $("a_" + f).value = typeof merk.absender[f] === "string" ? merk.absender[f] : "";
   beispielAbsender = false;
 }
-function naechsteRechnung() { if (beispielAbsender) beispielAus(); leere(); $("erg").replaceChildren(); rechne(); window.scrollTo?.(0, 0); $("en").focus(); lager.aendere(); }   // der Abgleich zieht den Nummernvorschlag nach
+function naechsteRechnung() { clearOutputBundle(); if (beispielAbsender) beispielAus(); leere(); $("erg").replaceChildren(); rechne(); window.scrollTo?.(0, 0); $("en").focus(); lager.aendere(); }   // der Abgleich zieht den Nummernvorschlag nach
 function beispielEin() {                                    // nur solange kein eigener Name dasteht
   if ($("a_name").value.trim()) return;
   for (const [f, w] of Object.entries(BSP)) $("a_" + f).value = w;
@@ -6872,6 +7049,7 @@ async function angabenLaden(datei) {
   });
   fuelleBekannt();
   rechne();
+  void syncAddressFile();
   zeige(karte("gut", tr("Angaben geladen", "Details imported"), [hatProfil ? tr("Absender- und Standardangaben wurden aus der Datei übernommen.", "Sender details and invoice defaults were imported from the file.") : tr("„Meine Angaben“ bleiben unverändert; die Datei enthält keine.", "The file contains no sender details. Your current details have been kept."),
     tr(`Empfänger aus der Datei: ${neu.empfaenger.length}.`, `Recipients in file: ${neu.empfaenger.length}.`),
     neu.letzte ? tr(`Letzte Rechnungsnummer laut Datei: ${neu.letzte}. Bitte die Rechnungsnummer oben prüfen, falls seither Rechnungen entstanden sind.`, `Last invoice number in file: ${neu.letzte}. Check the number above if you have issued invoices since then.`) : tr("Die Datei nennt keine letzte Rechnungsnummer.", "The file contains no previous invoice number.")]));
@@ -6881,8 +7059,10 @@ async function angabenLaden(datei) {
 function vergiss() {
   const ort = inApp ? tr("in der Datei der App", "in the app’s file") : tr("im Speicher dieses Browsers", "in this browser’s storage");
   zeige(karte("warn", tr("Gemerktes löschen?", "Delete saved details?"), [tr(`Gelöscht werden „Meine Angaben“, die gemerkten Empfänger und die vergebenen Rechnungsnummern – hier im Formular und ${ort}.`, `Your details, saved recipients and assigned invoice numbers will be removed here and ${ort}.`),
-    tr("Die nächste Rechnungsnummer schlägt das Formular danach nicht mehr vor; Sie tragen sie selbst ein. Gespeicherte Rechnungen bleiben, wo sie sind.", "After deletion, enter the next invoice number yourself. Invoices you have already saved will stay in their folders.")],
+    tr("Die nächste Rechnungsnummer schlägt das Formular danach nicht mehr vor; Sie tragen sie selbst ein. Die Ordnerverbindung wird getrennt. Gespeicherte Rechnungen und Adressdateien bleiben erhalten.", "After deletion, enter the next invoice number yourself. The folder will be disconnected. Existing invoices and address book files will stay in place.")],
     [[tr("Ja, löschen", "Yes, delete"), async () => {
+      if (browserOrdner || zielVorgabe) await setzeBrowserZiel(null);
+      clearOutputBundle();
       await lager.aendere(() => {
         $("standardMerken").checked = false;
         merk = {sprache, standardsMerken: false, absender: {}, letzte: "", empfaenger: [], nummern: [], geleert: Date.now()};
@@ -6894,72 +7074,6 @@ function vergiss() {
         [tr(`Was ${ort} schon gemerkt war, ließ sich nicht löschen. Es bleibt dort und erscheint beim nächsten Öffnen wieder.`, `The details ${ort} could not be deleted and will reappear the next time you open the form.`)]));
     }], [tr("Abbrechen", "Cancel"), () => $("erg").replaceChildren()]]));
 }
-// Für eine vorhandene Rechnungsliste. Alle Datenzellen bleiben Text oder Zahlen,
-// nur die von uns erzeugte Prüfsumme darf als Formel in die Zwischenablage.
-let aktuelleBuchung = null;
-function buchungswerte() {
-  const b = aktuelleBuchung, zeile = $("buchungZeile").valueAsNumber;
-  if (!b || !Number.isInteger(zeile) || zeile < 1 || zeile > 1048576) return null;
-  const locale = $("buchungSprache").value || sprache;
-  const [jahr, monat, tag] = b.dateISO.split("-");
-  const datum = [tag, monat, jahr].join(locale === "en" ? "/" : ".");
-  const betrag = cents => (cents / 100n).toString() + (locale === "en" ? "." : ",") + (cents % 100n).toString().padStart(2, "0");
-  return [b.number, datum, b.addressLines.join(", "), betrag(b.grossCents), betrag(b.netCents), betrag(b.vatCents), "", "=D" + zeile + "-E" + zeile + "-F" + zeile];
-}
-function aktualisiereBuchungszeile(b) {
-  aktuelleBuchung = b || null;
-  const werte = buchungswerte(), container = $("buchungTabelle");
-  $("buchungManuell").hidden = true;
-  $("buchungKopieren").disabled = !werte;
-  $("buchungStatus").textContent = werte ? "" : aktuelleBuchung
-    ? tr("Bitte eine gültige Zielzeile wählen.", "Enter a valid row number.")
-    : tr("Die Buchungszeile erscheint, sobald die Rechnung vollständig ist.", "The row appears when the invoice is complete.");
-  container.hidden = !werte;
-  container.replaceChildren();
-  if (!werte) return;
-  const t = document.createElement("table"), kopf = t.createTHead().insertRow(), zeile = t.createTBody().insertRow();
-  b.headers.forEach((name, i) => {
-    const th = document.createElement("th");
-    th.scope = "col"; th.textContent = name; kopf.append(th);
-    zeile.insertCell().textContent = i === 7 ? "0" : werte[i];
-  });
-  container.append(t);
-}
-for (const id of ["buchungZeile", "buchungSprache"])
-  $(id).addEventListener("input", () => aktualisiereBuchungszeile(aktuelleBuchung));
-$("buchungKopieren").addEventListener("click", async () => {
-  const werte = buchungswerte();
-  if (!werte) return;
-  const zeile = document.createElement("tr"), tabelle = document.createElement("table");
-  const tsv = werte.map((original, i) => {
-    let wert = original.replace(/[\t\n\r]/g, " ");
-    const zelle = zeile.insertCell();
-    if (i === 0 || i === 2) {
-      // Freier Text darf beim Einfügen keine Tabellenformel auslösen.
-      if (/^\s*[=+@-]/.test(wert)) wert = "'" + wert;
-      zelle.setAttribute("style", "mso-number-format:'\\@'");
-    }
-    zelle.textContent = wert;
-    return /["]/.test(wert) ? '"' + wert.replace(/"/g, '""') + '"' : wert;
-  }).join("\t");
-  tabelle.append(zeile);
-  let kopiert = false;
-  try {
-    await navigator.clipboard.write([new ClipboardItem({
-      "text/html": new Blob([tabelle.outerHTML], {type: "text/html"}),
-      "text/plain": new Blob([tsv], {type: "text/plain"})
-    })]);
-    kopiert = true;
-  } catch {
-    try { await navigator.clipboard.writeText(tsv); kopiert = true; } catch { /* manuelles Kopieren */ }
-  }
-  $("buchungStatus").textContent = kopiert ? tr("Zeile kopiert.", "Row copied.")
-    : tr("Den markierten Text mit Strg+C oder ⌘C kopieren.", "Copy the selected text with Ctrl+C or ⌘C.");
-  if (!kopiert) {
-    const feld = $("buchungManuell");
-    feld.value = tsv; feld.hidden = false; feld.focus(); feld.select();
-  }
-});
 
 async function start(alt = {}) {
   const roh = await lager.lade();
@@ -6967,6 +7081,7 @@ async function start(alt = {}) {
   wechsleSprache(merk.sprache);
   $("standardMerken").checked = merk.standardsMerken;
   bereit = true;
+  signalBookReady();
   for (const f of A_FELDER) if (typeof merk.absender[f] === "string" && merk.absender[f] !== "") $("a_" + f).value = merk.absender[f];
   if (merk.absender.unterzeile === undefined) $("a_unterzeile").value = ERechnung.standard(sprache).unterzeile; else $("a_unterzeile").value = merk.absender.unterzeile;
   if (!$("a_zahlungsziel").value) $("a_zahlungsziel").value = ERechnung.STANDARD.zahlungsziel;
@@ -7012,6 +7127,7 @@ $("schrift").addEventListener("change", () => {
 $("el").addEventListener("change", () => { $("el").value = ERechnung.landKuerzel($("el").value) || "DE"; rechne(); });
 $("el").addEventListener("focus", () => $("el").select());
 function adressWaehlen(a) {
+  clearOutputBundle();
   const zuletzt = adressVorher || adressForm();
   const vorherigeAnschrift = adressVorher || zuletzt.strasse || zuletzt.plz || zuletzt.ort;
   if (vorherigeAnschrift && adressKey(a) !== adressKey(zuletzt)) $("bestellnummer").value = "";
@@ -7306,6 +7422,8 @@ async function stornoAusgabe(format) {
       $("mailAnhang").textContent=anhang; aktualisiereMail(); mailDialog.showModal();
       return;
     }
+    const ziel = await speicherZiel();
+    if (ziel === undefined) { status.textContent = t("Speichern abgebrochen.", "Saving cancelled."); return; }
     // Nummer und Ursprungsbezug unter einer gemeinsamen Sperre für parallele Formularfenster prüfen.
     const speichern = async () => {
       await lager.aendere();
@@ -7320,10 +7438,12 @@ async function stornoAusgabe(format) {
       }
       const bytes=format==="xml"?a.xml:await ERechnung.briefdatei(a.d,ladeMittel(),format,{kopf:a.kopf,xml:a.xml,profil:a.o.profil});
       const mime={xml:"application/xml",pdf:"application/pdf",docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"}[format];
-      const out=await speichere(a.stamm+"."+format,bytes,mime,false,browserOrdner);
+      const name=a.stamm+"."+format;
+      const out=await speichere(name,bytes,mime,false,ziel);
       if (!out.ok) throw new Error(out.text);
+      if (!out.wo && typeof collectOutputFiles === "function") collectOutputFiles([{name,bytes}]);
       stornoAnhang=format; stornoVergeben.set(key,inhalt); stornoUrspruenge.set(refKey,nr);
-      status.textContent=t("Zum Speichern übergeben: ","Sent to save: ")+a.stamm+"."+format;
+      status.textContent=(out.wo ? t("Gespeichert in ", "Saved in ")+out.wo+" · " : t("Zum Speichern übergeben: ","Sent to save: "))+name;
       if (!schon && !beispielBrief) await lager.aendere(()=> {
         if (!vergeben(nr)) merk.nummern=[...merk.nummern,{nr,an:a.o.E.name,am:heuteISO(),stornoBezug:original,stornoAussteller:aussteller}].slice(-500);
       });
@@ -7443,6 +7563,263 @@ if (inApp) {
 $("zielwahl").addEventListener("click", () => waehleZiel());
 $("zieldownload").addEventListener("click", () => setzeBrowserZiel(null));
 document.addEventListener("formularsprache", zeigeZiel);
+const folderContactKey = adressKey, folderContactLabel = adressTitel;
+const getFolderContacts = () => merk.empfaenger.map(adressDaten);
+const folderBookData = empfaenger => ({format:"e-rechnung-adressbuch",version:1,empfaenger});
+function folderBookRows(data) {
+  if (data?.format !== "e-rechnung-adressbuch" || data.version !== 1 || !Array.isArray(data.empfaenger) ||
+      Object.keys(data).some(k=>!["format","version","empfaenger"].includes(k))) bookProblem("format");
+  return data.empfaenger.map(row=>{
+    if (!row || typeof row !== "object" || Object.entries(row).some(([k,v])=>!adressFelder.includes(k) || typeof v !== "string")) bookProblem("format");
+    const a=adressDaten(row);
+    if (!adressBrauchbar(a)) bookProblem("format");
+    return a;
+  });
+}
+async function reloadFolderContacts() {
+  if (!bereit) await initialBookReady;
+  await lager.aendere();
+}
+async function addFolderContacts(rows) {
+  await lager.aendere(()=>{
+    const keys=new Set(merk.empfaenger.map(adressKey));
+    for (const row of rows) if (!keys.has(adressKey(row))) merk.empfaenger.push(row);
+  });
+  fuelleBekannt();
+}
+
+// Der gewählte Ordner enthält nur die Adressen aus dem Adressbuch. Die Datei
+// ist zugleich eine importierbare Sicherung. Browserdaten und Belege bleiben getrennt.
+const addressFileName = "E-Rechnung-Adressbuch.json";
+const addressFileLimit = 16 * 1024 * 1024;
+const fileText = (de,en) => document.documentElement.lang === "en" ? en : de;
+let addressTarget = null, addressWrites = Promise.resolve();
+const fileStatus = $("folderBookState"), retryBook = $("folderBookRetry");
+function displayBookState() {
+  const state = addressTarget;
+  fileStatus.hidden = !state;
+  retryBook.hidden = !state?.error;
+  retryBook.textContent = fileText("Erneut prüfen", "Retry");
+  fileStatus.classList.toggle("folder-error",!!state?.error);
+  fileStatus.textContent = state ? fileText(...state.message) : "";
+}
+function outputFolderReady(folder) {
+  if (addressTarget?.dir === folder) return syncAddressFile();
+  addressTarget = folder ? {dir:folder, message:["Adressbuch wird geprüft …","Checking address book…"]} : null;
+  displayBookState();
+  if (folder) {
+    clearOutputBundle();
+    return syncAddressFile();
+  }
+}
+function bookProblem(reason) { throw new Error(reason); }
+function addressMap(rows) {
+  const result = new Map();
+  for (const row of rows) {
+    const key = folderContactKey(row);
+    if (result.has(key)) bookProblem("format");
+    result.set(key,row);
+  }
+  return result;
+}
+function serializeAddresses(rows) {
+  const sorted = [...rows].sort((a,b)=>folderContactLabel(a).localeCompare(folderContactLabel(b),"de",{numeric:true,sensitivity:"base"}));
+  const content = JSON.stringify(folderBookData(sorted),null,2)+"\n";
+  if (new Blob([content]).size > addressFileLimit) bookProblem("size");
+  return content;
+}
+async function readFolderBook(state) {
+  const dir = state.dir;
+  let handle;
+  try { handle = await dir.getFileHandle(addressFileName); }
+  catch (error) {
+    if (error.name === "NotFoundError") return {raw:null,rows:new Map()};
+    throw error;
+  }
+  const file = await handle.getFile();
+  if (!file.size && state.newFile && state.newFile.stamp === file.lastModified && await handle.isSameEntry(state.newFile.handle)) return {raw:null,rows:new Map()};
+  if (!file.size || file.size > addressFileLimit) bookProblem("format");
+  const raw = await file.text();
+  try {
+    const data = JSON.parse(raw.replace(/^\uFEFF/,""));
+    const rows = folderBookRows(data);
+    return {raw,rows:addressMap(rows)};
+  } catch { bookProblem("format"); }
+}
+async function writeFolderBook(state, old, content) {
+  const target = await state.dir.getFileHandle(addressFileName, {create:old === null});
+  if (old === null) {
+    const initial = await target.getFile();
+    if (initial.size) bookProblem("conflict");
+    state.newFile = {handle:target, stamp:initial.lastModified};
+  }
+  let writer;
+  try {
+    writer = await target.createWritable({mode:"exclusive"});
+    // Änderungen durch andere Programme zwischen Lesen und Schreiben erkennen.
+    const current = await target.getFile();
+    if (old === null ? current.size !== 0 || current.lastModified !== state.newFile.stamp : current.size > addressFileLimit || await current.text() !== old)
+      bookProblem("conflict");
+    await writer.write(content);
+    if (state !== addressTarget) bookProblem("changed");
+    await writer.close();
+    state.newFile = null;
+  } catch (error) {
+    try { await writer?.abort(); } catch {}
+    if (old === null) await cleanFailedOutput(state.dir,target,addressFileName,state.newFile.stamp);
+    throw error;
+  }
+}
+async function reconcileBook(state) {
+  if (state !== addressTarget) return;
+  await reloadFolderContacts();
+  if (state !== addressTarget) return;
+  const disk = await readFolderBook(state);
+  if (state !== addressTarget) return;
+  if (state.saved && disk.raw === null) {
+    if (!state.manualRetry) bookProblem("conflict");
+    state.previous = null;
+    state.saved = false;
+  }
+  state.manualRetry = false;
+  let local = addressMap(getFolderContacts());
+  if (!state.previous) {
+    // Adressen vom vorigen Rechner ergänzen, den geöffneten Entwurf nie ersetzen.
+    const missing = [...disk.rows].filter(([key])=>!local.has(key)).map(([,row])=>row);
+    if (missing.length) {
+      await addFolderContacts(missing);
+      if (state !== addressTarget) return;
+      local = addressMap(getFolderContacts());
+      if (missing.some(a=>!local.has(folderContactKey(a)))) bookProblem("storage");
+    }
+  }
+  const before = state.previous || new Map();
+  const next = new Map(disk.rows);
+  const same = (a,b) => JSON.stringify(a) === JSON.stringify(b);
+  let changed = false;
+  // Nur wirklich geänderte Kontakte schreiben. Fremde Ergänzungen und Löschungen
+  // seit dem letzten Abgleich dürfen nicht aus einem alten Fenster zurückkehren.
+  for (const key of new Set([...before.keys(), ...local.keys()])) {
+    const old = before.get(key), row = local.get(key), stored = disk.rows.get(key);
+    if (same(row,old) || same(row,stored)) continue;
+    if (!same(stored,old)) bookProblem("conflict");
+    if (row) next.set(key,row); else next.delete(key);
+    changed = true;
+  }
+  if (state !== addressTarget) return;
+  if (changed) await writeFolderBook(state,disk.raw,serializeAddresses(next.values()));
+  state.previous = local;
+  state.saved = disk.raw !== null || changed;
+  state.error = false;
+  state.message = state.saved
+    ? [addressFileName+" · Einträge im Ordner: "+next.size, addressFileName+" · Entries in folder: "+next.size]
+    : ["Die erste Anschrift legt "+addressFileName+" an.","The first address creates "+addressFileName+"."];
+}
+function syncAddressFile() {
+  const state = addressTarget;
+  if (!state) return;
+  const run = async () => {
+    if (state !== addressTarget) return;
+    let entered = false;
+    try {
+      if (navigator.locks?.request) {
+        try {
+          await navigator.locks.request(addressFileName,()=>{ entered=true; return reconcileBook(state); });
+        } catch (error) { if (entered) throw error; }
+      }
+      if (!entered) await reconcileBook(state);
+    } catch (error) {
+      state.error = true;
+      state.message = ["conflict","format"].includes(error.message) ?
+        [addressFileName+" weicht ab oder ist beschädigt. Keine Adressdatei überschrieben. Bitte die Datei prüfen oder umbenennen.",
+         addressFileName+" differs or is unreadable. The address file was not overwritten. Check or rename it."] :
+        ["Adressbuch nicht im Ordner gesichert. Bitte die Freigabe prüfen oder das Adressbuch separat herunterladen.",
+         "Address book not saved to the folder. Check access or download the address book separately."];
+    }
+    if (state === addressTarget) displayBookState();
+  };
+  addressWrites = addressWrites.then(run,run);
+  return addressWrites;
+}
+retryBook.addEventListener("click",()=>{
+  if (!addressTarget) return;
+  addressTarget.manualRetry = true;
+  void syncAddressFile();
+});
+// Nur den eigenen leeren Platzhalter nach einem fehlgeschlagenen Schreibversuch aufräumen.
+async function cleanFailedOutput(dir, handle, name, stamp) {
+  try {
+    const current=await dir.getFileHandle(name);
+    if (!await current.isSameEntry(handle)) return;
+    const file=await current.getFile();
+    if (file.size === 0 && file.lastModified === stamp) await dir.removeEntry(name);
+  } catch { /* Auch das Aufräumen erfordert Schreibrechte. */ }
+}
+
+// Bei Browser-Downloads kann der letzte Export als privater Unterordner
+// entpackt werden. Das Adressbuch erfordert für jede ZIP eine neue Auswahl.
+let outputBundle = [];
+function clearOutputBundle() {
+  outputBundle = [];
+  $("localZip").hidden = true;
+  $("zipBook").checked = false;
+  $("zipContents").textContent = $("zipFeedback").textContent = "";
+}
+function collectOutputFiles(files) {
+  clearOutputBundle();
+  if (!files.length) return;
+  outputBundle = files.slice();
+  $("zipContents").textContent = files.map(f=>f.name).join(" · ");
+  $("localZip").hidden = false;
+  labelStorage();
+}
+function labelStorage() {
+  displayBookState();
+  $("zipTitle").textContent = fileText("Eigene Ablage als ZIP", "ZIP for your records");
+  $("zipSave").textContent = fileText("ZIP mit Unterordner „Rechnungen“", "ZIP with “Rechnungen” folder");
+  $("zipBookText").textContent = fileText("Gesamtes Adressbuch beilegen. Diese ZIP nur selbst aufbewahren.",
+    "Include the entire address book. Keep this ZIP private.");
+}
+$("zipBook").addEventListener("input",e=>e.stopPropagation());
+$("zipBook").addEventListener("change",e=>e.stopPropagation());
+$("zipSave").addEventListener("click", async()=>{
+  const files=outputBundle, includeBook=$("zipBook").checked;
+  if (!files.length) return;
+  $("zipSave").disabled = true;
+  try {
+    const entries = [], names = new Set();
+    function add(name,data) {
+      if (!name || /[\\/:*?"<>|\x00-\x1f]/.test(name) || /[. ]$/.test(name) || names.has(name.toLowerCase())) throw Error();
+      names.add(name.toLowerCase());
+      entries.push({name:"Rechnungen/"+name, data});
+    }
+    for (const f of files) add(f.name, f.bytes ?? new Uint8Array(await f.blob.arrayBuffer()));
+    if (includeBook) {
+      await reloadFolderContacts();
+      add(addressFileName,serializeAddresses(getFolderContacts()));
+    }
+    if (files !== outputBundle) return;
+    const bytes=ERechnung.officeZip(entries.map(({name,data})=>[name,data]));
+    const url=URL.createObjectURL(new Blob([bytes],{type:"application/zip"}));
+    const a=document.createElement("a");
+    a.href=url;
+    a.download="Ablage-"+files[0].name.replace(/\.[^.]+$/,"")+".zip";
+    document.body.append(a);
+    try { a.click(); } finally { a.remove(); setTimeout(()=>URL.revokeObjectURL(url),60000); }
+    $("zipFeedback").textContent=fileText("ZIP im Ordner der HTML-Datei entpacken. Vorhandene Dateien vor dem Ersetzen prüfen.",
+      "Unzip in the folder containing the HTML file. Check existing files before replacing them.");
+  } catch {
+    $("zipFeedback").textContent=fileText("ZIP konnte nicht erstellt werden. Bitte die Dateien einzeln speichern.",
+      "Could not create ZIP. Please save the individual files.");
+  } finally { $("zipBook").checked=false; $("zipSave").disabled=false; }
+});
+
+let signalBookReady;
+const initialBookReady = new Promise(resolve=>{signalBookReady=resolve;});
+document.addEventListener("formularsprache",labelStorage);
+document.querySelector(".eingaben").addEventListener("input",clearOutputBundle);
+$("leer").addEventListener("click",clearOutputBundle);
+$("bsp").addEventListener("click",clearOutputBundle);
 const zielBereit = ladeZiel();
 initialisiereDaten();
 const hot = window.claude?.hot;
