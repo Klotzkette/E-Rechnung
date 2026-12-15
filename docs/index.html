@@ -371,12 +371,225 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
 #adressDialog{width:min(42rem,94vw);max-height:88vh;overflow:auto;border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:clamp(16px,2.4vw,27px)}
 #adressDialog::backdrop{background:rgb(24 42 37 / 45%)}.adresskopf{display:flex;align-items:center;justify-content:space-between;gap:12px}
 #adressDialog .leiste{margin:12px 0}#adressDialog select,#adressDialog input{max-width:100%}#adressListe{width:100%;margin-bottom:8px}#adressDialog h3{margin:8px 0}
+/* Arbeitsfläche und Dokumentansicht */
+@media screen {
+  :root {
+    --ink:#192f30; --muted:#516565; --line:#d3deda; --teal:#08695e;
+    --deep:#113e39; --pale:#eaf4ef; --bg:#f4f6f3;
+    --panel-pad:clamp(17px,2vw,29px);
+    --soft-shadow:0 2px 3px #183d3010,0 6px 20px #183d3004;
+  }
+  body {color:var(--ink); background:var(--bg)}
+  header {background:#123d38}
+  .mast,.kopf .spalte {min-height:62px;padding-block:12px}
+  .wortmarke,.brand {display:inline-flex;gap:12px;align-items:center;letter-spacing:-.036em;font-size:1.6rem}
+  .brand .glyph,.wortmarke .glyph {color:#bce4d2;width:26px;height:29px}
+  .glyph {width:17px;height:17px;flex-shrink:0;vertical-align:-.28em;pointer-events:none}
+  .with-icon {display:inline-flex;align-items:center;justify-content:center;gap:8px}
+  .page-heading,.seitentitel {align-items:center;gap:10px;margin-bottom:21px}
+  h1 {font-size:clamp(2.15rem,3.55vw,3.25rem);letter-spacing:-.045em;color:var(--deep)}
+  #formatTag,#marke {font-size:.82rem;display:inline-flex;align-items:center;gap:8px;line-height:1.5;
+    background:#e2f1e9;color:#154e40;border-radius:6px;border:1px solid #b6d2c4;padding:5px 11px}
+  #formatTag::before,#marke::before {content:"";width:7px;height:7px;border-radius:50%;background:#158168}
+  button {transition:background-color .13s,border-color .13s,box-shadow .13s}
+  button:not(:disabled):hover {border-color:#628a7f}
+  button.haupt,button.primary {background:#09695d;min-height:43px;border-radius:7px;border:1px solid #08594f;
+    box-shadow:0 2px 3px #133e3621;letter-spacing:-.01em;padding:10px 16px}
+  button.haupt:not(:disabled):hover,button.primary:not(:disabled):hover {background:#08544b}
+  button:not(:disabled):active {box-shadow:inset 0 1px 3px #193a3629}
+  :is(button,input,summary,select,textarea,a):focus-visible {outline:3px solid #278679;outline-offset:3px}
+  :is(input:not([type=checkbox],[type=radio],[type=file],[type=hidden]),textarea,select:not(#sprache)):focus {
+    border-color:#198071;outline:2px solid #abd7ca;outline-offset:0;background:#fff
+  }
+  input::placeholder,textarea::placeholder {color:#697a77}
+  :is(input,textarea,select)[aria-invalid=true] {outline:2px solid var(--err);outline-offset:1px}
+  #creditDialog .felder label,.felder label,.raster label,.field>label {line-height:1.42}
+  .raster label:not(.merkoption)>:is(input,select),.felder label:not(.wahl)>:is(input,select,textarea) {margin-top:auto}
+  .raster,.felder {row-gap:16px}
+  .eingaben,.exportkarte,.vorschaukarte,.main-form,.export-card,.workspace-setup,.ledger,#buchung {
+    border:1px solid var(--line);border-radius:12px;box-shadow:var(--soft-shadow)
+  }
+  .grid,.arbeitsplatz {gap:clamp(18px,2vw,30px)}
+  .workspace-tools {display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+  .workspace-tools button,.data-tools button.secondary {
+    color:#245850;border:1px solid transparent;background:transparent;
+    min-height:37px;font-size:.86rem;font-weight:600;line-height:1.28;padding:7px 10px;border-radius:7px
+  }
+  .workspace-tools button:not(:disabled):hover,.data-tools button.secondary:hover {background:#e2f1ea;border-color:#cbe1d8}
+  .workspace-tools .glyph,.data-tools .glyph {color:var(--teal)}
+  .export-card,.exportkarte {padding:18px var(--panel-pad);margin-bottom:18px}
+  .preview-head,.vorschaukante {display:flex;align-items:center;gap:10px;justify-content:space-between;margin:0 0 12px;flex-wrap:wrap}
+  .preview-head h2,.vorschaukante h2 {margin-right:auto;line-height:1.22}
+  #previewPageCount,#seitenzahl {font-size:.84rem;color:var(--muted)}
+  .preview-head .wide-view,.vorschaukante .wide-view {
+    color:var(--teal);font-weight:600;min-height:34px;background:white;border-radius:7px;border:1px solid #c2d2cb;padding:6px 10px;font-size:.83rem
+  }
+  .preview-head .wide-view:hover,.vorschaukante .wide-view:hover {background:var(--pale)}
+  .vorschaurahmen,.paper-mat {border-radius:9px;background:#e1e9e5;border:1px solid #cddbd5;padding:clamp(8px,1.35vw,22px)}
+  .vorschaublatt,#preview,#declPreview,.ann-page {box-shadow:0 2px 6px #193f3718,0 8px 18px #193f370a}
+  dialog[open] {box-shadow:0 17px 70px #11292233;overscroll-behavior:contain}
+  dialog[open] h2 {font:normal 1.47rem/1.2 Georgia,serif;letter-spacing:-.02em;color:var(--deep)}
+  dialog select[size] {height:auto;padding:5px}
+  dialog select[size] option {padding:8px 7px;line-height:1.45;border-radius:4px}
+  dialog:has(select[size]) :is(select,input,textarea) {min-width:0;max-width:100%}
+  dialog :is(button,.secondary) {min-height:36px}
+  button:is(#bookDelete,#bookConfirmDelete,#adressLoeschen,#adressJa) {color:var(--err);border-color:#dbbfb9}
+  .quick-access {display:none}
+  #zoomView {width:min(96vw,1120px);max-width:100vw;padding:0;max-height:96vh;max-height:96dvh;
+    color:var(--ink);border:0;border-radius:12px;background:#dce5e0;overflow:hidden}
+  #zoomView[open] {display:flex;flex-direction:column}
+  #zoomView::backdrop {background:#102c2ac4}
+  html:has(#zoomView[open]) {overflow:hidden}
+  .zoom-bar {display:flex;align-items:center;justify-content:flex-end;gap:7px;background:white;flex-wrap:wrap;
+    padding:12px 18px;border-bottom:1px solid #c6d3cd}
+  .zoom-bar h2 {margin:0 auto 0 0;font-size:1.28rem}
+  .zoom-bar button,.quick-access button {background:white;color:var(--teal);border:1px solid #b9ccc4;padding:7px 11px;
+    border-radius:6px;min-width:38px;min-height:37px;font-size:.88rem;font-weight:600}
+  .zoom-bar button:disabled {opacity:.48;cursor:default}
+  .zoom-bar button:enabled:hover,.quick-access button:hover {background:var(--pale)}
+  #zoomPercent {min-width:4.5em;text-align:center;font-size:.86rem;font-variant-numeric:tabular-nums}
+  #zoomBody {overflow:auto;overscroll-behavior:contain;min-height:0;padding:16px}
+  #zoomPages {width:100%;margin:auto}
+  #zoomPages>svg {width:100%;height:auto;display:block;background:white;box-shadow:0 2px 9px #102f292b}
+  #zoomPages>svg+svg {margin-top:16px}
+  @media(min-width:900px) {
+    .arbeitsplatz,.grid{grid-template-columns:minmax(0,.96fr) minmax(0,1.04fr)}
+    .right,.ausgabe:not(:has(#layoutBearbeiten:checked)) {top:14px}
+    .ausgabe:not(:has(#layoutBearbeiten:checked)) .vorschaurahmen {max-height:clamp(405px,calc(100dvh - 375px),1100px);overflow:auto}
+    .ausgabe:has(#layoutBearbeiten:checked) .vorschaurahmen {overflow:visible}
+  }
+  @media(max-width:899px) {
+    .quick-access {position:sticky;top:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;z-index:11;
+      background:var(--bg);padding-block:7px;margin:0 0 8px}
+    .quick-access button {min-height:42px;padding:7px 4px;gap:6px}
+    .quick-access button:last-child {color:white;background:var(--deep);border-color:var(--deep)}
+    html {scroll-padding-top:64px}
+    .export-card,.exportkarte {scroll-margin-top:6px}
+    .mobile-preview {display:none}
+    .page-heading,.seitentitel {margin-bottom:15px}
+    button.secondary,button.still,.leiste button,.data-tools button.secondary {min-height:40px}
+  }
+  @media(max-width:600px) {
+    .mast,.kopf .spalte {min-height:54px;padding-block:10px}
+    .wortmarke,.brand {font-size:1.32rem;gap:8px}
+    .brand .glyph,.wortmarke .glyph {width:21px;height:24px}
+    #zoomView {width:100vw;height:100dvh;max-height:100dvh;margin:0;border-radius:0}
+    .zoom-bar {gap:5px;padding:9px}
+    .zoom-bar h2 {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+    #zoomBody {padding:8px}
+    .zoom-bar button:last-child {margin-left:auto}
+    .preview-head h2,.vorschaukante h2 {font-size:1.27rem}
+    .preview-head .wide-view,.vorschaukante .wide-view {padding:7px 9px;min-height:38px}
+    .preview-head .wide-view span,.vorschaukante .wide-view span {display:none}
+    button.with-icon {overflow-wrap:anywhere}
+  }
+  @media(max-width:359px) {
+    .quick-access button {font-size:.81rem}
+    .quick-access .glyph {display:none}
+  }
+  @media(prefers-reduced-motion:reduce) {button {transition:none}}
+}
+@media screen {
+  #creditDialog #creditSource {margin:0 0 16px}
+  #creditDialog :is(.actions,.leiste) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}
+  #creditDialog :is(.actions,.leiste) button {min-width:0;padding:9px 5px;line-height:1.35;overflow-wrap:anywhere;white-space:normal}
+  #creditDialog #creditPdf {grid-column:span 2}
+  #creditDialog :is(.field,.felder label) {display:flex;flex-direction:column;justify-content:space-between}
+  #creditDialog #creditAmounts {padding:10px 12px;color:var(--deep);background:var(--pale);border-radius:6px;line-height:1.4;font-weight:600}
+  #creditDialog .row.two {align-items:stretch}
+  @media(max-width:480px) {
+    #creditDialog :is(.actions,.leiste) button:not(#creditPdf) {font-size:.83rem}
+    #creditDialog #creditSource {line-height:1.42}
+    #creditDialog .row.two {grid-template-columns:repeat(2,minmax(0,1fr))}
+    #creditDialog .row.two input {min-width:0}
+  }
+  @media(max-width:359px) {
+    #creditDialog .row.two {grid-template-columns:1fr}
+    #zoomView .zoom-bar {padding:7px;gap:3px}
+    #zoomView .zoom-bar button {padding:7px 5px;min-width:32px;font-size:.81rem}
+    #zoomPercent {min-width:3.4em}
+  }
+}
+@media screen {
+  .kopfhinweis {margin:17px 0 0;max-width:none;line-height:1.55;font-size:.88rem}
+  .seitentitel {margin:11px 0 17px}
+  .workspace-tools {margin-bottom:20px;padding:6px 9px;border-radius:10px;border:1px solid var(--line);background:#fff;box-shadow:var(--soft-shadow)}
+  .workspace-tools #bsp {margin-left:auto}
+  .workspace-tools #leer {color:#62554f}
+  #angaben>summary {border-radius:11px;border-top:0;font:normal 1.5rem/1.26 var(--serif);letter-spacing:-.025em}
+  #angaben[open]>summary {border-bottom:1px solid var(--line);border-radius:11px 11px 0 0;background:#f8fbf9;padding-block:17px}
+  #angabenstand {font:500 .84rem/1.4 var(--sans);letter-spacing:0}
+  .raster h2 {color:var(--teal);font-size:.98rem;letter-spacing:-.008em;padding-top:16px;margin-block:6px 0}
+  .raster h2:first-of-type {margin-top:7px}
+  .eingaben>section>h2,.vorschaukante h2 {font-size:clamp(1.38rem,1.71vw,1.63rem)}
+  .raster,.felder{align-items:stretch}
+  .felder label:has(.datumgruppe),.raster label,.felder label {min-width:0}
+  #adressbuchOeffnen {margin:0 0 15px}
+  .exportkarte .leiste {gap:9px}
+  #rechnungswerkzeuge {padding-top:12px;margin-top:13px;border-top:1px solid #e0e7e2}
+  .exportkarte button:not(.haupt),.eingaben button:not(.kalender button,.datumgruppe button) {min-height:37px;border-radius:6px}
+  .exportkarte #entwurf {border-color:transparent;text-decoration:underline;text-underline-offset:3px;font-weight:500}
+  #zielzeile {margin-top:10px}
+  #zielzeile button {font-weight:550;font-size:.82rem;padding-left:1px;min-height:28px;border-color:transparent}
+  #zielstand {color:var(--muted);font-size:.82rem;line-height:1.45}
+  #erg .karte:not(.schwebt){max-height:42dvh;overflow:auto;overscroll-behavior:contain}
+  .ausgabe:has(.karte:not(.schwebt)) {position:static}
+  .vorschaukarte {padding:17px var(--panel-pad) var(--panel-pad)}
+  .layoutwahl {margin-bottom:13px}
+  .layoutwahl .eingabefeld {max-width:13rem}
+  .layoutwahl .wahl {margin-top:0}
+  .layoutwahl .eingabefeld span {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+  #schrift {min-height:36px;font-size:.89rem}
+  .summen {border-radius:7px}
+  #po>div:first-child {margin-top:0}
+  @media(max-width:899px){
+    .workspace-tools {margin-bottom:6px}
+    .workspace-tools #bsp {margin-left:0}
+    .workspace-tools button {flex-grow:1}
+    .vorschaurahmen {max-height:none}
+    #erg .karte:not(.schwebt){max-height:none}
+  }
+  @media(max-width:690px){
+    .workspace-tools {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:6px}
+    .workspace-tools button {justify-content:flex-start;padding:7px;line-height:1.25;min-height:42px}
+    .workspace-tools button:first-child {grid-column:span 2}
+    .kopfhinweis {margin-top:13px}
+    .seitentitel {margin-bottom:14px}
+    #angaben>summary {font-size:1.32rem}
+    .exportkarte .leiste {gap:7px}
+    .exportkarte #go {width:100%}
+    .leiste#rechnungswerkzeuge button {flex:auto}
+    #angaben .raster {row-gap:13px}
+    .layoutwahl .eingabefeld {min-width:9rem}
+    .vorschaukante h2 {font-size:1.26rem}
+    #angabenstand {text-align:right}
+    .zahltext {overflow-wrap:anywhere}
+  }
+}
+@media screen {
+  .workspace-tools button {text-align:left}
+  #rechnungswerkzeuge button {flex:1 1 auto}
+  #mailVorschau {background:var(--pale);border-color:#bbd1c5}
+  #mailVorschau:hover {background:#d9ebe1}
+  #adressDialog label {font-size:.88rem;font-weight:600;line-height:1.55}
+  #adressDialog label :is(input,textarea,select) {margin:4px 0 7px;font-weight:400}
+  @media(min-width:900px) and (max-width:1220px) {
+    #go {width:100%}
+    #rechnungswerkzeuge #mailVorschau {flex-basis:100%}
+    .exportkarte #entwurf {padding-inline:0}
+  }
+  @media(max-width:359px) {
+    .workspace-tools button {font-size:.81rem;padding:6px;gap:6px}
+    #angaben>summary {font-size:1.19rem;gap:6px}
+    #angabenstand {font-size:.76rem}
+  }
+}
 </style>
 </head>
 <body>
 <noscript><p style="margin:16px;padding:12px;border:2px solid #b00;background:#fff;color:#000;font:16px/1.4 sans-serif">Dieses Formular braucht JavaScript. Bitte aktivieren Sie es oder nutzen Sie einen aktuellen Browser. / This form needs JavaScript. Please enable it or use a current browser.</p></noscript>
 <header class="kopf">
-  <div class="spalte"><span class="wortmarke" data-en="E-invoice">E-Rechnung</span>
+  <div class="spalte"><span class="wortmarke" data-en="E-invoice"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 3h10l4 4v14H5z M14 3v5h5 M9 12h6 M9 16h6"/></svg>E-Rechnung</span>
     <label class="sprachwahl"><span data-en="Language">Sprache</span>
       <select id="sprache"><option value="de" lang="de">Deutsch</option><option value="en" lang="en">English</option></select>
     </label>
@@ -387,6 +600,18 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
   <div class="seitentitel"><h1 data-en="Create invoice">Rechnung erstellen</h1>
     <span class="marke" id="marke" title="Welches Profil die XML erhält" data-en-title="Which profile the XML uses">ZUGFeRD · EN 16931</span>
   </div>
+  <div class="workspace-tools">
+    <button type="button" id="archivOeffnen" aria-haspopup="dialog" aria-controls="archivDialog" data-en="Invoice archive" class="with-icon"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 4h18v4H3z M5 8v12h14V8 M10 12h4"/></svg>Rechnungsübersicht</button>
+    <button type="button" class="with-icon still" id="creditOpen" aria-controls="creditDialog" aria-haspopup="dialog" data-en="Create credit note"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5l-6 6 6 6 M3 11h11a6 6 0 016 6v2"/></svg>Storno erstellen</button>
+    <button type="button" id="bookShortcut" aria-haspopup="dialog" data-en="Address book" class="with-icon"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 3h15v18H5z M3 7h4 M3 12h4 M3 17h4 M13 7a2 2 0 100 4 2 2 0 100-4 M9.5 16a3.5 3.5 0 017 0"/></svg>Adressbuch</button>
+    <button type="button" id="bsp" data-en="Load example" class="with-icon"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 20V4h11v5 M4 20h15v-4 M8 8h3 M8 12h2 M12 14l7-7 2 2-7 7-3 1z"/></svg>Beispiel laden</button>
+    <button type="button" id="leer" data-en="Clear form" class="with-icon"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 10a8 8 0 11.6 6 M4 4v6h6"/></svg>Formular leeren</button>
+  </div>
+  <nav class="quick-access" aria-label="Schnellzugriff" data-en-aria-label="Quick access">
+  <button type="button" class="with-icon" id="editJump" data-en="Form"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 20V4h11v5 M4 20h15v-4 M8 8h3 M8 12h2 M12 14l7-7 2 2-7 7-3 1z"/></svg>Formular</button>
+  <button type="button" class="with-icon" id="previewJump" data-en="Preview" aria-controls="zoomView" aria-haspopup="dialog"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 12Q12 -3 22 12Q12 27 2 12z M12 9a3 3 0 100 6 3 3 0 100-6"/></svg>Vorschau</button>
+  <button type="button" class="with-icon" id="exportJump" data-en="Export"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v12 M7 10l5 5 5-5 M4 16v4h16v-4"/></svg>Ausgabe</button>
+</nav>
   <div class="arbeitsplatz"><div class="eingaben">
 <details class="angaben" id="angaben">
   <summary data-en="My details">Meine Angaben <span id="angabenstand">einmal eintragen</span></summary>
@@ -526,25 +751,21 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
     <div class="leiste">
       <button type="button" class="haupt" id="go">PDF, Word und Excel speichern</button>
       <button type="button" class="still" id="entwurf" data-en="Override · Download a draft…">Override · Entwurf ausgeben …</button>
-      <button type="button" id="bsp" data-en="Load example">Beispiel einsetzen</button>
-      <button type="button" id="leer" data-en="Clear form">Formular leeren</button>
     </div>
     <div class="leiste" id="rechnungswerkzeuge">
-      <button type="button" class="still" id="nurPDF" data-en="Save PDF only">Nur PDF speichern</button>
-      <button type="button" class="still" id="nurXML" data-en="Save XML only">Nur XML speichern</button>
-      <button type="button" class="still" id="creditOpen" aria-controls="creditDialog" aria-haspopup="dialog" data-en="Create credit note …">Stornorechnung erstellen …</button>
-      <button type="button" id="archivOeffnen" aria-haspopup="dialog" aria-controls="archivDialog" data-en="Invoice archive …">Rechnungsübersicht …</button>
-      <button type="button" class="still" id="mailVorschau" aria-controls="mailDialog" aria-haspopup="dialog" data-en="Invoice cover email …">Übersendungs-E-Mail …</button>
+      <button type="button" class="with-icon still" id="nurPDF" data-en="Save PDF only"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v12 M7 10l5 5 5-5 M4 16v4h16v-4"/></svg>Nur PDF speichern</button>
+      <button type="button" class="with-icon still" id="nurXML" data-en="Save XML only"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v12 M7 10l5 5 5-5 M4 16v4h16v-4"/></svg>Nur XML speichern</button>
+      <button type="button" class="with-icon still" id="mailVorschau" aria-controls="mailDialog" aria-haspopup="dialog" data-en="Invoice cover email …"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 5h18v14H3z M3 6l9 7 9-7"/></svg>Übersendungs-E-Mail …</button>
     </div>
     <div class="leiste" id="zielzeile" hidden>
-      <button type="button" class="still" id="zielwahl" data-en="Choose save folder…">Speicherordner wählen …</button>
+      <button type="button" class="with-icon still" id="zielwahl" data-en="Choose save folder…"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h7l2 2h9v12H3z M3 12h18"/></svg>Speicherordner wählen …</button>
       <button type="button" class="still" id="zieldownload" data-en="Use browser downloads">Browser-Downloads verwenden</button>
       <small id="zielstand" role="status"></small>
     </div>
     <div id="erg" role="status" aria-live="polite"></div>
   </section>
   <section class="vorschaukarte">
-    <div class="vorschaukante"><h2 data-en="Invoice preview">Rechnungsvorschau</h2><span id="seitenzahl"></span></div>
+    <div class="vorschaukante"><h2 data-en="Invoice preview">Rechnungsvorschau</h2><span id="seitenzahl"></span><button type="button" id="openPreview" class="with-icon wide-view" aria-label="Vorschau vergrößern" aria-controls="zoomView" aria-haspopup="dialog" data-en-aria-label="Enlarge preview"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4H4v5 M15 4h5v5 M4 15v5h5 M15 20h5v-5"/></svg><span data-en="Enlarge">Vergrößern</span></button></div>
     <div class="layoutwahl">
       <label class="eingabefeld"><span data-en="Invoice font">Rechnungsschrift</span>
         <select id="schrift"><option value="times" data-en="Times · 11 pt">Times · 11 pt</option><option value="arial" data-en="Arial · 10 pt">Arial · 10 pt</option></select>
@@ -602,6 +823,17 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
 <p id="elsterHinweis" class="pruefhinweis"><a href="https://www.elster.de/eportal/e-rechnung" target="_blank" rel="noopener noreferrer" data-en="View the invoice in the ELSTER viewer">Rechnung im ELSTER-Checker ansehen</a>.
   <span data-en="For a visual check, choose your saved invoice XML file there at your own discretion.">Für eine Sichtprüfung wählen Sie dort auf eigene Verantwortung Ihre gespeicherte Rechnungs-XML aus.</span></p>
 </main>
+<dialog id="zoomView" aria-labelledby="zoomTitle">
+  <div class="zoom-bar">
+    <h2 id="zoomTitle" data-en="Preview">Vorschau</h2>
+    <button id="zoomOut" type="button" aria-label="Verkleinern" data-en-aria-label="Zoom out">−</button>
+    <output id="zoomPercent">100 %</output>
+    <button id="zoomIn" type="button" aria-label="Vergrößern" data-en-aria-label="Zoom in">+</button>
+    <button type="button" id="zoomReset" data-en="Fit width">Einpassen</button>
+    <button type="button" id="zoomClose" data-en="Close">Schließen</button>
+  </div>
+  <div id="zoomBody" tabindex="0"><div id="zoomPages"></div></div>
+</dialog>
 <dialog id="adressDialog" aria-labelledby="adressTitel">
   <div class="adresskopf"><h2 id="adressTitel" data-en="Address book">Adressbuch</h2><button type="button" id="adressSchliessen" data-en="Close">Schließen</button></div>
   <label><span data-en="Search addresses">Anschriften durchsuchen</span><input type="search" id="adressSuche" autocomplete="off"></label>
@@ -2863,7 +3095,7 @@ WFlaIAAAAAAAACSfAAAPhAAAtsNYWVogAAAAAAAAYpcAALeHAAAY2XBhcmEAAAAAAAMAAAACZmYAAPKn
    PDF/A-3b mit eingebetteter XML. Keine fremden Bibliotheken; läuft im Browser und in Node. */
 const ERechnung = (() => {
 "use strict";
-const VERSION = "2.5";
+const VERSION = "2.6";
 const MONATE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const LAENDER = {AT: "Österreich", CH: "Schweiz", FR: "Frankreich", NL: "Niederlande", BE: "Belgien", LU: "Luxemburg", IT: "Italien",
@@ -2917,7 +3149,18 @@ const sauber = s => String(s ?? "").normalize("NFC").replace(/[\u2011\u001e]/g, 
 // Bei nur einer Sorte Trennzeichen entscheidet für Gruppen zu drei Ziffern die Sprache:
 // Deutsch "1.250" = 1250, Englisch "1.250" = 1,25. Echte Zahlen (1.125) sind sprachunabhängig.
 const gruppierteZahl = /^-?[1-9]\d{0,2}([.,])\d{3}(?:\1\d{3})*$/;
-const zahlenkern = v => sauber(v).replace(/[\s€]|EURO?/gi, "").replace(/(?<=\d)[.,][-–—]+$/, "");   // „300 Euro“, „300,-“
+function zahlenkern(v) {
+  // Währung nur am Rand, Leerzeichen nur zwischen vollständigen Tausendergruppen.
+  // Sonst würden Tippfehler wie „1 2“ oder „1EUR2“ unbemerkt zu 12.
+  const roh = String(v ?? "").trim();
+  if (/[\t\r\n]/.test(roh)) return roh;   // mehrere kopierte Tabellenzellen
+  let s = sauber(roh);
+  if (/^-?(?:EURO?|€)/i.test(s)) s = s.replace(/^(-?)(?:EURO?|€) */i, "$1");
+  else s = s.replace(/(?:EURO?|€)$/i, "").trimEnd();
+  s = s.replace(/(\d[.,])[-–—]+$/, (m, trennzeichen) => trennzeichen + "00");   // „300,-“
+  if (/^-?[1-9]\d{0,2}(?: \d{3})+(?:[,.]\d*)?$/.test(s)) s = s.replace(/ /g, "");
+  return s;
+}
 function zahlWechseln(v, von, nach) {
   // Genaue Eingabe behalten. Nur hier hätte derselbe Text nach dem Sprachwechsel einen anderen Wert.
   if (typeof v !== "string" || von === nach || !gruppierteZahl.test(zahlenkern(v))) return v;
@@ -2932,7 +3175,11 @@ function dez(v, feld, field = feld, sprache = "de") {
   let s = zahlenkern(v);
   if (s === "") throw eingabefehler(feld + " fehlt", field + " is missing");
   const k = s.lastIndexOf(","), p = s.lastIndexOf(".");
-  if (k >= 0 && p >= 0) s = k > p ? s.replace(/\./g, "").replace(",", ".") : s.replace(/,/g, "");
+  if (k >= 0 && p >= 0) {
+    // Beide Zeichen sind nur als vollständige Tausendergruppen plus Dezimalteil eindeutig.
+    if (/^-?[1-9]\d{0,2}(?:\.\d{3})+,\d+$/.test(s)) s = s.replace(/\./g, "").replace(",", ".");
+    else if (/^-?[1-9]\d{0,2}(?:,\d{3})+\.\d+$/.test(s)) s = s.replace(/,/g, "");
+  }
   else if (typeof v !== "number" && gruppierteZahl.test(s) && (sprache === "en" ? k >= 0 : p >= 0)) s = s.replace(/[.,]/g, "");
   else if (k >= 0) s = s.replace(",", ".");
   const m = /^(-?)(\d{0,12})(?:\.(\d*))?$/.exec(s);
@@ -4903,7 +5150,12 @@ function zeichneVorschau(e) {
   const fokus = document.activeElement?.dataset;
   const fokusId = fokus?.layoutfeld, fokusSeite = fokus?.seite;
   ziehEnde(false);
-  szene = ERechnung.briefLayout(e, ladeMittel());
+  // Platzhalter erscheinen ausschließlich in der leeren Vorschau.
+  const platzhalter = !e.leistung.trim() && !$("layoutBearbeiten").checked && !Object.keys(layoutPositionen).length;
+  const ansicht = platzhalter ? {...e, leistung:tr("[Leistungsbeschreibung]", "[description of services]"),
+    nummer:e.nummer.trim() || "…", empfaenger:{...e.empfaenger, name:e.empfaenger.name.trim() || tr("Name oder Firma", "Name or company")}} : e;
+  szene = ERechnung.briefLayout(ansicht, ladeMittel());
+  if (platzhalter && !szene.passt) szene = ERechnung.briefLayout(e, ladeMittel());
   const {width, height, pages} = szene;
   const felder = pages.flatMap(seite => seite.blocks || []);
   // Nach Text-, Sprach- oder Schriftänderungen zählt die tatsächlich platzierte Fassung.
@@ -5605,9 +5857,15 @@ function leseArchivXml(bytes) {
     : /^\s*<\?xml\s+[^?]*?encoding\s*=\s*["']([^"']+)["']/i.exec(new TextDecoder("ascii").decode(bytes.subarray(0, 256)))?.[1] || "utf-8";
   let text;
   try { text = new TextDecoder(encoding, {fatal:true}).decode(bytes); } catch { throw fehler(); }
-  if (/<!DOCTYPE/i.test(text)) throw fehler();
+  if (/<!DOCTYPE\b|<!ENTITY\b/i.test(text)) throw fehler();
   const doc = new DOMParser().parseFromString(text, "application/xml");
   const root = doc.documentElement;
+  // Bei einem Fehler behalten manche Browser die bis dahin gelesenen Rechnungselemente.
+  if (!root || root.localName === "parsererror" ||
+      doc.getElementsByTagNameNS("*", "parsererror").length)
+    throw Error(tr("Die Datei enthält fehlerhaftes XML.", "The file contains malformed XML."));
+  if (doc.getElementsByTagName("*").length > 160000)
+    throw Error(tr("Die XML enthält zu viele Elemente zur lokalen Verarbeitung.", "Too many XML elements to process locally."));
   const rsm = "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
   const ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
   const udt = "urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100";
@@ -5692,12 +5950,22 @@ function leseArchivXml(bytes) {
 async function archivDb() {
   return new Promise((ok, fehl) => {
     const r = indexedDB.open("e-rechnung-belegarchiv", 1);
+    let blockiert = false;
+    r.onblocked = () => {
+      blockiert = true;
+      fehl(Error(tr("Bitte andere Fenster des Formulars schließen und erneut versuchen.", "Close the other form windows and try again.")));
+    };
     r.onupgradeneeded = () => {
       const index = r.result.createObjectStore("belege", {keyPath:"key", autoIncrement:true});
       index.createIndex("nummer", ["absenderId", "nr"]);
       r.result.createObjectStore("xml");
     };
-    r.onsuccess = () => { const db = r.result; db.onversionchange = () => db.close(); ok(db); };
+    r.onsuccess = () => {
+      const db = r.result;
+      if (blockiert) { db.close(); return; }
+      db.onversionchange = () => db.close();
+      ok(db);
+    };
     r.onerror = () => fehl(r.error);
   });
 }
@@ -5875,7 +6143,12 @@ async function archivAktion(aktion) {
   let bytes;
   try { bytes = await archivAnfrage("xml", m.key); }
   catch { status.textContent = archivSpeicherfehler(); return; }
-  if (!bytes || archivAktiv()?.key !== m.key) return;
+  if (!$("archivDialog").open || archivAktiv()?.key !== m.key) return;
+  if (!bytes) {
+    status.textContent = tr("Die Original-XML fehlt im lokalen Speicher. Bitte eine Sicherung einlesen.",
+      "The original XML is missing from this browser. Import a backup copy.");
+    return;
+  }
   try {
     if (aktion === "xml") return await archivDownload(bytes, m.dateiname, status);
     if (aktion === "storno") {
@@ -5911,10 +6184,20 @@ $("archivImportWahl").onclick = () => $("archivImport").click();
 $("archivImport").onchange = async () => {
   const dateien = [...$("archivImport").files];
   $("archivImport").value = "";
+  if (!dateien.length || $("archivImportWahl").disabled) return;
+  $("archivImportWahl").disabled = true;
+  try { await importiereArchivDateien(dateien); }
+  finally { $("archivImportWahl").disabled = false; }
+};
+async function importiereArchivDateien(dateien) {
   let neu = 0, doppelt = 0, fassungen = 0, key;
   const meldungen = [];
   for (const d of dateien) {
     try {
+      if (!d.size) throw Error(tr("Die XML-Datei ist leer.", "The XML file is empty."));
+      // Größe vor dem Einlesen prüfen. Bereits archivierte Originale bleiben abrufbar.
+      if (d.size > 16 * 1024 * 1024)
+        throw Error(tr("Bitte eine Rechnungs-XML bis 16 MB auswählen.", "Select an invoice XML file of up to 16 MB."));
       const r = await archivAblegen(new Uint8Array(await d.arrayBuffer()), archivName(d.name));
       key = r.key;
       if (r.doppelt) doppelt++;
@@ -5927,7 +6210,7 @@ $("archivImport").onchange = async () => {
   }
   $("archivStatus").textContent = [tr("Neu: ", "New: ") + neu, tr("Bereits vorhanden: ", "Already archived: ") + doppelt,
     fassungen && tr("Zusätzliche Fassungen: ", "Additional versions: ") + fassungen, ...meldungen].filter(Boolean).join(" · ");
-};
+}
 
 async function erzeugen(bestaetigt, auswahl) {
   const nurRechnungsXML = auswahl === "xml", nurPDF = auswahl === "pdf";
@@ -5994,6 +6277,12 @@ async function erzeugen(bestaetigt, auswahl) {
   const ordnerHinweis = ausweich ? [tr("Ersatzordner: ", "Fallback folder: ") + ziel] : [];
   const kenn = JSON.stringify([e, namen, zielWechsel, ordner ? ordner.name : ziel, da]);
   const fragen = bestaetigt !== kenn, schon = fragen ? vergeben(a.nummer) : null;
+  if (vergeben(a.nummer)?.stornoBezug) {
+    zeige(karte("fehl", tr("Diese Nummer gehört bereits einer Stornorechnung.", "A credit note already uses this number."),
+      [tr("Bitte eine neue Rechnungsnummer vergeben.", "Please choose a new invoice number.")]));
+    $("nr").focus({preventScroll:true});
+    return;
+  }
   if (schon) {                                             // nichts speichern, erst fragen: eine Nummer darf es nur einmal geben
     const frei = freie(), wann = /^\d{4}-\d\d-\d\d$/.test(schon.am) ? tr(" am " + schon.am.split("-").reverse().join("."), " on " + schon.am) : "";
     const k = [[tr(`Dieselbe Rechnung noch einmal als ${a.nummer} speichern`, `Save the same invoice again as ${a.nummer}`), () => speichern(kenn, undefined, auswahl)]];
@@ -6022,7 +6311,8 @@ async function erzeugen(bestaetigt, auswahl) {
     });
   };
   await lager.aendere(() => {
-    if (!musterBrief) adressEintragen(e.empfaenger);
+    // Beim späteren PDF-Export keine gelöschte oder zwischenzeitlich korrigierte Anschrift wiederherstellen.
+    if (!musterBrief && !adressVorher && !adressGeloescht) adressEintragen(e.empfaenger);
     if (merk.standardsMerken && !beispielAbsender) merk.absender = lies().absender;
   });
   fuelleBekannt();
@@ -6129,7 +6419,7 @@ const adressText = s => typeof s === "string" ? s.trim().normalize("NFC") : "";
 function adressDaten(quelle) {
   const a = Object.fromEntries(adressFelder.map(f => [f, adressText(quelle?.[f])]));
   a.land = ERechnung.landKuerzel(a.land) || "DE";
-  if ("endpunktschema" in a && !a.endpunktschema) a.endpunktschema = "EM";
+  a.endpunktschema = a.endpunktschema === "0204" ? "0204" : "EM";
   return a;
 }
 const adressBrauchbar = a => postFelder.some(f => f !== "land" && a[f]);
@@ -6145,10 +6435,37 @@ function adressEintragen(quelle) {
   for (const f of adressFelder) if (a[f]) alt[f] = a[f];
   return alt;
 }
+// Ältere Adressbücher enthalten häufig weder elektronische Adresse noch Lieferantennummer.
+// Vorhandene Kontaktdaten behalten, Lücken ergänzen und abweichende Werte melden.
+function adressImport(zeilen) {
+  const index = new Map(merk.empfaenger.map(a => [adressKey(a),a]));
+  let konflikte = 0;
+  for (const a of zeilen) {
+    const key = adressKey(a), alt = index.get(key);
+    if (!alt) {
+      index.set(key,a);
+      merk.empfaenger.push(a);
+      continue;
+    }
+    let konflikt = false;
+    for (const f of ["email","telefon","lieferantennummer"]) {
+      if (!alt[f]) alt[f] = a[f];
+      else if (a[f] && a[f] !== alt[f]) konflikt = true;
+    }
+    if (!alt.referenz && a.referenz) {
+      alt.referenz = a.referenz;
+      alt.endpunktschema = a.endpunktschema;
+    } else if (a.referenz && (a.referenz !== alt.referenz || a.endpunktschema !== alt.endpunktschema)) konflikt = true;
+    if (konflikt) konflikte++;
+  }
+  return konflikte;
+}
 let adressGeaendert = false, adressVorher = null, adressFolge = 0, adressBearbeitet = null;
+let adressGeloescht = null;
 function adressSpurZurueck() {
   adressGeaendert = false;
   adressVorher = null;
+  adressGeloescht = null;
   adressFolge++;
 }
 function adressForm() {
@@ -6175,22 +6492,37 @@ async function adressSpeichern(manuell=false, absender=false) {
     return;
   }
   const a = absender ? adressDaten(lies().absender) : adressForm();
-  if (!absender) adressGeaendert = false;
+  if (!absender) {
+    adressGeaendert = false;
+    if (!manuell && adressGeloescht === adressKey(a)) return;
+    adressGeloescht = null;
+  }
   if (!adressBrauchbar(a)) {
     if (manuell) adressMeldung("adressAutoStatus","Bitte einen Namen oder eine Anschrift eintragen.","Enter a name or a postal address.");
     return;
   }
   const folge = adressFolge;
+  let konflikt = false;
   await lager.aendere(() => {
+    if (!absender && !manuell && folge === adressFolge && adressVorher && adressKey(adressVorher) === adressKey(a) &&
+        !merk.empfaenger.some(x=>adressExakt(x,adressVorher))) {
+      konflikt = true;
+      return;
+    }
     if (!absender && folge === adressFolge && adressErgaenzung(adressVorher,a)) {
       const i = merk.empfaenger.findIndex(x => adressExakt(x,adressVorher));
       if (i >= 0) merk.empfaenger.splice(i,1);
     }
-    const row = adressEintragen(a);
+    // Beim Bearbeiten einer ausgewählten Anschrift auch bewusst geleerte Felder übernehmen.
+    const gleicherKontakt = !absender && folge === adressFolge && adressVorher && adressKey(adressVorher) === adressKey(a);
+    const alt = gleicherKontakt && merk.empfaenger.find(row => adressExakt(row,adressVorher));
+    const row = alt ? Object.assign(alt,a) : adressEintragen(a);
     if (!absender && folge === adressFolge) adressVorher = {...row};
   });
   fuelleBekannt();
-  adressGesichert("adressAutoStatus");
+  if (konflikt) adressMeldung("adressAutoStatus","Der Kontakt hat sich inzwischen geändert. Bitte im Adressbuch prüfen.",
+    "The contact has changed. Check the address book before saving.");
+  else if (folge === adressFolge) adressGesichert("adressAutoStatus");
 }
 for (const id of Object.keys(E_FELDER)) {
   const el=$(id);
@@ -6236,10 +6568,7 @@ $("adressListe").onchange = adressEditorZu;
 for (const evt of ["input","change","beforeinput"]) $("adressDialog").addEventListener(evt,e => e.stopPropagation());
 $("adressUebernehmen").onclick = () => {
   const a = adressAuswahl(); if (!a) return;
-  for (const [id,f] of Object.entries(E_FELDER)) { $(id).value = a[f]; $(id).removeAttribute("aria-invalid"); }
-  refAuto = ERechnung.istLeitweg(a.referenz) ? a.referenz : "";
-  beispielBrief = false;
-  adressSpurZurueck(); adressVorher = {...a};
+  adressWaehlen(a);
   $("adressDialog").close();
   rechne();
 };
@@ -6291,17 +6620,22 @@ async function adressAendern(loeschen) {
   });
   if (!erfolgt) {
     adressMeldung("adressStatus","Der Kontakt wurde zwischenzeitlich geändert oder die Zielanschrift existiert schon. Bitte die Liste erneut prüfen.","The contact has changed or the new address already exists. Please check the list again.");
+    return;
   } else {
     if (adressExakt(adressForm(),alt)) {
       if (!loeschen) for (const [id,f] of Object.entries(E_FELDER)) $(id).value = neu[f];
       adressSpurZurueck();
       if (!loeschen) adressVorher = {...neu};
+      else adressGeloescht = adressKey(alt);
       rechne();
     }
     if (loeschen && lager.geht) adressMeldung("adressStatus","Anschrift gelöscht.","Address deleted.");
     else adressGesichert("adressStatus");
   }
-  adressEditorZu(); fuelleBekannt(); $("adressListe").focus();
+  if (!loeschen) $("adressSuche").value = "";
+  adressEditorZu(); fuelleBekannt();
+  if (!loeschen) $("adressListe").value = adressKey(neu);
+  $("adressListe").focus();
 }
 $("adressAnwenden").onclick = () => adressAendern(false);
 $("adressEndgueltig").onclick = () => adressAendern(true);
@@ -6317,13 +6651,17 @@ $("adressDatei").onchange = async () => {
   if (!datei) return;
   try {
     if (datei.size > 16 * 1024 * 1024) throw Error();
-    const daten = JSON.parse(await datei.text());
+    const daten = JSON.parse((await datei.text()).replace(/^\uFEFF/u,""));
     if (!Array.isArray(daten?.empfaenger)) throw Error();
     const zeilen = daten.empfaenger.map(adressDaten);
     if (!zeilen.length || !zeilen.every(adressBrauchbar)) throw Error();
-    await lager.aendere(() => { for (const a of zeilen) adressEintragen(a); });
+    let konflikte;
+    await lager.aendere(() => { konflikte = adressImport(zeilen); });
     fuelleBekannt();
-    if (lager.geht) adressMeldung("adressStatus","Anschriften aus Datei übernommen: "+zeilen.length+".","Addresses merged from file: "+zeilen.length+".");
+    if (lager.geht && konflikte) adressMeldung("adressStatus",
+      "Import abgeschlossen. Bei "+konflikte+" abweichenden Einträgen blieben die lokalen Werte erhalten.",
+      "Import complete. Kept local values for "+konflikte+" conflicting entries.");
+    else if (lager.geht) adressMeldung("adressStatus","Anschriften aus Datei übernommen: "+zeilen.length+".","Addresses merged from file: "+zeilen.length+".");
     else adressGesichert("adressStatus");
   } catch { adressMeldung("adressStatus","Die Datei enthält kein lesbares Adressbuch (JSON, bis 16 MB).","This file does not contain a readable address book (JSON, up to 16 MB)."); }
 };
@@ -6525,7 +6863,7 @@ async function angabenLaden(datei) {
     if (hatProfil && typeof neu.absender.stundensatz === "string")
       neu.absender.stundensatz = ERechnung.zahlWechseln(neu.absender.stundensatz, neu.sprache, sprache);
     if (hatProfil) { zeigeAngaben(neu.absender, true); if (merk.standardsMerken) merk.absender = lies().absender; }   // die Datei ersetzt „Meine Angaben“ ganz, damit nichts Altes oder Beispielhaftes untergemischt bleibt
-    for (const anschrift of neu.empfaenger) adressEintragen(anschrift);
+    adressImport(neu.empfaenger);
     const da = new Set(merk.nummern.map(x => x.nr));         // vergebene Nummern beider Seiten bleiben vergeben
     merk.nummern = [...neu.nummern.filter(x => !da.has(x.nr)), ...merk.nummern].slice(-500);
     if (neu.letzte) merk.letzte = neu.letzte;
@@ -6673,15 +7011,26 @@ $("schrift").addEventListener("change", () => {
 });
 $("el").addEventListener("change", () => { $("el").value = ERechnung.landKuerzel($("el").value) || "DE"; rechne(); });
 $("el").addEventListener("focus", () => $("el").select());
-let refAuto = "";                                           // zuletzt selbst eingesetzte Leitweg-ID
+function adressWaehlen(a) {
+  const zuletzt = adressVorher || adressForm();
+  const vorherigeAnschrift = adressVorher || zuletzt.strasse || zuletzt.plz || zuletzt.ort;
+  if (vorherigeAnschrift && adressKey(a) !== adressKey(zuletzt)) $("bestellnummer").value = "";
+  for (const [id,f] of Object.entries(E_FELDER)) {
+    $(id).value = a[f];
+    $(id).removeAttribute("aria-invalid");
+  }
+  beispielBrief = false;
+  adressSpurZurueck();
+  adressVorher = {...a};
+}
 $("en").addEventListener("change", () => {
   const treffer=merk.empfaenger.filter(x=>x.name===$("en").value);
-  const k=treffer.length===1 ? treffer[0] : null;
-  if (!k) return;
-  for (const [id, f] of Object.entries(E_FELDER)) if (id !== "en" && id !== "re") { $(id).value = f === "endpunktschema" ? (k[f] === "0204" ? "0204" : "EM") : k[f] || (f === "land" ? "DE" : ""); $(id).removeAttribute("aria-invalid"); }
-  // Eine Bestellnummer gilt für eine Rechnung, nur eine Leitweg-ID gehört zum Empfänger; Eigenes im Feld bleibt stehen
-  const re = $("re"), kr = String(k.referenz || "").trim(), lw = ERechnung.istLeitweg(kr) ? kr : "";
-  if (!re.value.trim() || re.value === refAuto) re.value = refAuto = lw;
+  if (treffer.length !== 1) return;
+  const k = treffer[0];
+  if (adressVorher && adressKey(adressVorher) === adressKey(k)) return;
+  // Nur beim Wechsel der Anschrift die bisherige Bestellnummer verwerfen.
+  // Referenzen und Zustelladresse immer aus demselben Kontakt übernehmen.
+  adressWaehlen(k);
   rechne();
 });
 $("fassung").textContent = "E-Rechnung-Formular " + ERechnung.VERSION;   // dieselbe Angabe wie in den Metadaten der PDF
@@ -6731,7 +7080,7 @@ const stornoWerkzeug = (() => {
     return gueltigesDatum(iso) ? iso : "";
   };
   function gueltigesDatum(s) {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(s) || s.startsWith("0000-")) return false;
     const d = new Date(s+"T00:00:00Z");
     return !Number.isNaN(d.getTime()) && d.toISOString().slice(0,10) === s;
   }
@@ -6746,6 +7095,7 @@ const stornoWerkzeug = (() => {
     const steuer = kinder(p,"SpecifiedTaxRegistration").map(n => knoten(n,"ID")).filter(Boolean).map(n => [n.getAttribute("schemeID"),n.textContent.trim()]);
     return {name:wert(p,"Name"),adresse:[wert(ad,"LineOne"),wert(ad,"LineTwo"),wert(ad,"LineThree"),
       [wert(ad,"PostcodeCode"),wert(ad,"CityName")].filter(Boolean).join(" "),wert(ad,"CountryID")].filter(Boolean),
+      vollstaendig:["LineOne","CityName","PostcodeCode","CountryID"].every(f=>wert(ad,f)),
       steuer, kennung:wert(p,"ID"), email:wert(kontakt,"EmailURIUniversalCommunication","URIID") || (id?.getAttribute("schemeID") === "EM" ? id.textContent.trim() : "")};
   }
   function lese(bytes) {
@@ -6759,16 +7109,24 @@ const stornoWerkzeug = (() => {
     const ursprung = wert(header,"ID"), tag = datum(knoten(header,"IssueDateTime"));
     const fehler = () => { throw new Error(tr("Vollstorno unterstützt eigene CII-Rechnungen (380) in EUR mit einem deutschen Umsatzsteuersatz, vollständigen Positionen und ohne Zu-/Abschläge, Vorauszahlungen oder frühere Korrekturen.",
       "Full cancellation supports your own CII invoices (380) in EUR with one German VAT rate, complete lines and no allowances, charges, prepayments or earlier corrections.")); };
-    if (root.namespaceURI !== ns.rsm || root.localName !== "CrossIndustryInvoice" || !profil || wert(header,"TypeCode") !== "380" || !ursprung || !tag ||
+    if (d.getElementsByTagNameNS("*","parsererror").length || root.namespaceURI !== ns.rsm || root.localName !== "CrossIndustryInvoice" || !profil || wert(header,"TypeCode") !== "380" || !ursprung || !tag ||
       wert(st,"InvoiceCurrencyCode") !== "EUR" || !sum || kinder(sum,"TaxTotalAmount").length !== 1 ||
       knoten(sum,"TaxTotalAmount").getAttribute("currencyID") !== "EUR" || knoten(st,"InvoiceReferencedDocument") || knoten(st,"TaxCurrencyCode") ||
       knoten(st,"SpecifiedTradeAllowanceCharge") || knoten(st,"PayeeTradeParty") || knoten(st,"ReceivableSpecifiedTradeAccountingAccount") ||
       knoten(st,"SpecifiedLogisticsServiceCharge") || knoten(st,"SpecifiedTradeSettlementFinancialCard") ||
       ["TotalPrepaidAmount","ChargeTotalAmount","AllowanceTotalAmount","RoundingAmount"].some(k => knoten(sum,k) && cent(wert(sum,k))!==0n)) fehler();
+    // Nur einen eindeutigen Beleg stornieren. Bei doppelten Kopfdaten würden
+    // sonst andere Beträge oder Parteien in der XML stehen als im Ausdruck.
+    if (kinder(root,"ExchangedDocument","rsm").length!==1 || kinder(root,"SupplyChainTradeTransaction","rsm").length!==1 ||
+        kinder(tx,"ApplicableHeaderTradeSettlement").length!==1 || kinder(tx,"ApplicableHeaderTradeAgreement").length!==1 ||
+        kinder(st,"SpecifiedTradeSettlementHeaderMonetarySummation").length!==1 ||
+        ["ID","TypeCode","IssueDateTime"].some(k=>kinder(header,k).length!==1) ||
+        ["SellerTradeParty","BuyerTradeParty"].some(k=>kinder(ag,k).length!==1) ||
+        ["LineTotalAmount","TaxBasisTotalAmount","GrandTotalAmount","DuePayableAmount"].some(k=>kinder(sum,k).length!==1)) fehler();
     const A = partei(knoten(ag,"SellerTradeParty")), E = partei(knoten(ag,"BuyerTradeParty"));
     const steuern = kinder(st,"ApplicableTradeTax"), t = steuern[0];
     const rate = wert(t,"RateApplicablePercent"), kategorie = wert(t,"CategoryCode"), steuergrund = wert(t,"ExemptionReason");
-    if (!A.name || !A.adresse.length || !A.steuer.length || !E.name || !E.adresse.length || steuern.length !== 1 ||
+    if (!A.name || !A.vollstaendig || !A.steuer.some(([k,v])=>v && ["FC","VA"].includes(k)) || !E.name || !E.vollstaendig || steuern.length !== 1 ||
       wert(t,"TypeCode") !== "VAT" || !["S","Z","E"].includes(kategorie) || !/^\d{1,3}(?:\.\d{1,4})?$/.test(rate) || Number(rate)>100 ||
       (kategorie === "S" ? Number(rate)<=0 : Number(rate)!==0) || (kategorie === "E" && !steuergrund)) fehler();
     const netto = cent(wert(sum,"TaxBasisTotalAmount")), ust = cent(wert(sum,"TaxTotalAmount")), brutto = cent(wert(sum,"GrandTotalAmount"));
@@ -6785,7 +7143,7 @@ const stornoWerkzeug = (() => {
       const dez = /^\d{1,15}(?:\.\d{1,6})?$/;
       if (!pos.nr || !pos.name || !dez.test(pos.preis) || !dez.test(pos.menge) || !pos.einheit || !pos.netto ||
         knoten(preis,"BasisQuantity") || knoten(st,"SpecifiedTradeAllowanceCharge") || kinder(st,"ApplicableTradeTax").length !== 1 ||
-        wert(tax,"TypeCode") !== "VAT" || wert(tax,"CategoryCode") !== kategorie || Number(wert(tax,"RateApplicablePercent")) !== Number(rate)) fehler();
+        wert(tax,"TypeCode") !== "VAT" || wert(tax,"CategoryCode") !== kategorie || !wert(tax,"RateApplicablePercent") || Number(wert(tax,"RateApplicablePercent")) !== Number(rate)) fehler();
       const fix = s => { const [v,z=""] = s.split("."); return BigInt(v+z.padEnd(6,"0")); };
       if ((fix(pos.preis)*fix(pos.menge)+5000000000n)/10000000000n !== pos.netto) fehler();
       return pos;
@@ -6793,7 +7151,8 @@ const stornoWerkzeug = (() => {
     if (!positionen.length || positionen.reduce((a,p)=>a+p.netto,0n)!==netto || new Set(positionen.map(p=>p.nr)).size!==positionen.length) fehler();
     const leistung = datum(knoten(tx,"ApplicableHeaderTradeDelivery","ActualDeliverySupplyChainEvent","OccurrenceDateTime"));
     const von = datum(knoten(st,"BillingSpecifiedPeriod","StartDateTime")), bis = datum(knoten(st,"BillingSpecifiedPeriod","EndDateTime"));
-    if (!leistung && !(von && bis)) fehler();
+    const zeitraum = knoten(st,"BillingSpecifiedPeriod");
+    if (zeitraum ? (!von || !bis || bis < von) : !leistung) fehler();
     return {d,header,st,sum,A,E,ursprung,tag,profil,netto,ust,brutto,rate,kategorie,steuergrund,positionen,leistung,von,bis,
       referenz:wert(ag,"BuyerReference"),bestellung:wert(ag,"BuyerOrderReferencedDocument","IssuerAssignedID")};
   }
@@ -6811,6 +7170,7 @@ const stornoWerkzeug = (() => {
       if (text !== undefined) k.textContent=text;
       return k;
     }
+    if (knoten(o.header,"Name")) knoten(o.header,"Name").textContent=art;
     knoten(o.header,"ID").textContent=nr;
     knoten(o.header,"TypeCode").textContent="381";
     kinder(knoten(o.header,"IssueDateTime"),"DateTimeString","udt")[0].textContent=tag.replace(/-/g,"");
@@ -6887,6 +7247,7 @@ function zeigeStorno(original=null) {
   $("creditOriginalNumber").value=o?o.ursprung:e.nummer;
   $("creditOriginalDate").value=o?o.tag:e.datum;
   $("creditOriginalNumber").readOnly=$("creditOriginalDate").readOnly=!!o;
+  $("creditDate").min=$("creditOriginalDate").value;
   $("creditNumber").value=""; $("creditDate").value=heuteISO(); $("creditLang").value=sprache;
   $("creditReason").value=""; $("creditStatus").textContent="";
   $("creditSource").textContent=o?
@@ -6899,7 +7260,12 @@ function zeigeStorno(original=null) {
 async function stornoAusArchiv(xmlBytes) { return zeigeStorno(xmlBytes); }
 $("creditOpen").addEventListener("click",()=>zeigeStorno());
 $("creditClose").addEventListener("click",()=>stornoDialog.close());
-stornoDialog.addEventListener("input",ev=>ev.stopPropagation());
+stornoDialog.addEventListener("input",ev=>{
+  ev.stopPropagation();
+  $("creditDate").min=$("creditOriginalDate").value;
+  $("creditStatus").textContent="";
+  stornoAnhang=$("rechnungsformat").value==="xml" ? "xml" : "pdf";
+});
 stornoDialog.addEventListener("change",ev=>ev.stopPropagation());
 stornoDialog.addEventListener("cancel",ev=>{if(stornoLaeuft) ev.preventDefault();});
 stornoDialog.addEventListener("close",()=>{stornoQuelle=null;});
@@ -6908,7 +7274,7 @@ async function stornoAusgabe(format) {
   const status=$("creditStatus"), e=lies(), lang=$("creditLang").value, en=lang==="en", t=(de,eng)=>en?eng:de;
   const nr=$("creditNumber").value.trim(), tag=$("creditDate").value, grund=$("creditReason").value.trim();
   const originalNr=$("creditOriginalNumber").value.trim(), originalTag=$("creditOriginalDate").value;
-  const knoepfe=[...stornoDialog.querySelectorAll("button")];
+  const knoepfe=[...stornoDialog.querySelectorAll("input,textarea,select,button")];
   stornoLaeuft=true; for(const b of knoepfe)b.disabled=true;
   status.textContent="";
   try {
@@ -6963,7 +7329,16 @@ async function stornoAusgabe(format) {
       });
       return true;
     };
-    const abgelegt=navigator.locks?.request ? await navigator.locks.request(SCHLUESSEL+".storno",speichern) : await speichern();
+    // Lokale Dateien dürfen je nach Browser keine Web Locks anfordern.
+    // Nach Beginn eines Downloads niemals den Vorgang automatisch wiederholen.
+    let gestartet=false, abgelegt;
+    try {
+      if (navigator.locks?.request) abgelegt=await navigator.locks.request(SCHLUESSEL+".storno",()=>{
+        gestartet=true;
+        return speichern();
+      });
+    } catch (x) { if (gestartet) throw x; }
+    if (!gestartet) abgelegt=await speichern();
     if (abgelegt && format==="pdf") await angebotArchiv(a.xml,a.stamm+".xml");
   } catch (x) { status.textContent=String(x.message||x); }
   finally {stornoLaeuft=false; for(const b of knoepfe)b.disabled=false;}
@@ -7074,6 +7449,57 @@ const hot = window.claude?.hot;
 hot?.snapshot?.(zustand);
 if (hot?.ready) hot.ready(start); else start(hot?.data ?? {});
 })();
+</script>
+<script>
+/* Die vergrößerte Ansicht übernimmt nur die sichtbaren Seiten, ohne Bearbeitungsgriffe. */
+(() => {
+  const view = document.getElementById("zoomView");
+  const body = document.getElementById("zoomBody");
+  const pages = document.getElementById("zoomPages");
+  const wider = document.getElementById("zoomIn");
+  const narrower = document.getElementById("zoomOut");
+  const scaleLabel = document.getElementById("zoomPercent");
+  const editing = document.getElementById("editJump");
+  let scale = 100;
+  function changeScale(next) {
+    const center = (body.scrollLeft + body.clientWidth / 2) / Math.max(1,pages.offsetWidth);
+    const top = body.scrollTop / Math.max(1,pages.offsetHeight);
+    scale = Math.max(75, Math.min(next, 250));
+    pages.style.width = scale + "%";
+    scaleLabel.textContent = scale + " %";
+    narrower.disabled = scale === 75;
+    wider.disabled = scale === 250;
+    body.scrollLeft = center * pages.offsetWidth - body.clientWidth / 2;
+    body.scrollTop = top * pages.offsetHeight;
+  }
+  function showPreview() {
+    pages.replaceChildren();
+    for (const original of document.querySelectorAll("#vorschauBrief .vorschaublatt>svg")) {
+      if (!original.getClientRects().length) continue;
+      const copy = original.cloneNode(true);
+      for (const el of [copy,...copy.querySelectorAll("[id]")]) el.removeAttribute("id");
+      pages.appendChild(copy);
+    }
+    if (!pages.childElementCount) {
+      const problem = document.querySelector("#seitenhinweis");
+      pages.textContent = problem?.textContent || (document.documentElement.lang === "en" ?
+        "Check your entries before previewing." : "Bitte die Eingaben für die Vorschau prüfen.");
+    }
+    view.showModal();
+    changeScale(100);
+    body.scrollTo(0,0);
+  }
+  document.getElementById("openPreview").onclick = showPreview;
+  document.getElementById("previewJump").onclick = showPreview;
+  wider.onclick = () => changeScale(scale+25);
+  narrower.onclick = () => changeScale(scale-25);
+  document.getElementById("zoomReset").onclick = () => changeScale(100);
+  document.getElementById("zoomClose").onclick = () => view.close();
+  view.addEventListener("close",()=>pages.replaceChildren());
+  editing.onclick = () => document.querySelector(".eingaben").scrollIntoView({block:"start"});
+  document.getElementById("exportJump").onclick = () => document.querySelector(".exportkarte").scrollIntoView({block:"start"});
+})();
+document.getElementById("bookShortcut").onclick = () => document.getElementById("adressbuchOeffnen").click();
 </script>
 </body>
 </html>

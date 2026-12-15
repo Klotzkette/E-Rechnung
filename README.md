@@ -8,7 +8,10 @@
 
 1. Speichern Sie `E-Rechnung.html` auf dem Desktop und öffnen Sie die Datei mit einem Doppelklick. Das Formular läuft lokal im Browser, auch ohne Internet.
 2. Tragen Sie unter **Meine Angaben** Ihre Absenderdaten ein. Ergänzen Sie Empfänger, Rechnungsdatum, Leistungsbeschreibung und Honorar. Für längere Beschreibungen können Sie mehrere Absätze verwenden. Die Vorschau zeigt den Umbruch auf bis zu drei Rechnungsseiten.
-3. Prüfen Sie die Vorschau. Mit **Nur PDF speichern** erhalten Sie die fertige Rechnung mit eingebetteter XML. Mit **PDF, Word und Excel speichern** erhalten Sie die Rechnung als ZUGFeRD-PDF mit eingebetteter XML sowie eine Word- und eine Excel-Datei.
+3. Prüfen Sie den Brief über **Vergrößern** in der Vorschau. Auf dem Handy wechseln Sie oben mit **Formular**, **Vorschau** und **Ausgabe** zwischen den Ansichten.
+4. Mit **Nur PDF speichern** erhalten Sie die fertige Rechnung mit eingebetteter XML. Mit **PDF, Word und Excel speichern** erhalten Sie die Rechnung als ZUGFeRD-PDF mit eingebetteter XML sowie eine Word- und eine Excel-Datei.
+
+**Beim Aktualisieren** sichern Sie zuerst Ihre gespeicherten Angaben und Rechnungs-XMLs. Wenn Sie die HTML-Datei verschieben, umbenennen oder in einem anderen Browser öffnen, sehen Sie je nach Browser einen anderen lokalen Datenbestand.
 
 ### Rechnungsformat und Übersendungs-E-Mail
 
@@ -18,13 +21,15 @@ Mit **Übersendungs-E-Mail** erstellen Sie einen Nachrichtentext in der Rechnung
 
 ### Adressen wiederverwenden
 
-Wenn Sie den Adressbereich verlassen, merkt sich das Formular den Empfänger auf diesem Gerät. Über **Adressbuch öffnen** können Sie auch unvollständige Anschriften wiederfinden, korrigieren, in eine Rechnung übernehmen oder löschen. Ohne Länderangabe gilt Deutschland. Unter **Meine Angaben** können Sie eine Sicherung für einen anderen Browser oder Rechner exportieren und dort einlesen.
+Wenn Sie den Adressbereich verlassen, merkt sich das Formular den Empfänger auf diesem Gerät. Über **Adressbuch öffnen** können Sie auch unvollständige Anschriften wiederfinden, korrigieren, in eine Rechnung übernehmen oder löschen. Beim Wechsel zu einem anderen gespeicherten Empfänger übernimmt das Formular dessen Käuferreferenz und elektronische Adresse. Prüfen Sie die Bestellnummer für den neuen Auftrag. Ohne Länderangabe gilt Deutschland. Unter **Meine Angaben** können Sie eine Sicherung für einen anderen Browser oder Rechner exportieren und dort einlesen.
 
 ### Rechnungen aufbewahren und stornieren
 
-Nach der Ausgabe können Sie die Original-XML in der **Rechnungsübersicht** hinterlegen. Dort können Sie Belege suchen, die ursprüngliche XML wieder herunterladen und eine Leseansicht als PDF oder Word erzeugen. Vorhandene Rechnungs-XMLs können Sie aus einer Datei hinzufügen. Laden Sie wichtige XML-Dateien zusätzlich in Ihren eigenen Rechnungsordner herunter. Der lokale Browserspeicher kann beim Löschen des Profils oder beim Gerätewechsel verloren gehen.
+Nach der Ausgabe können Sie die Original-XML in der **Rechnungsübersicht** hinterlegen. Dort können Sie Belege suchen, die ursprüngliche XML wieder herunterladen und eine Leseansicht als PDF oder Word erzeugen. Über **XML-Dateien hinzufügen** können Sie auch mehrere Rechnungen auf einmal einlesen. Das Formular prüft jede Datei einzeln und überspringt beschädigte oder zu große Dateien (über 16 MB). Laden Sie wichtige XML-Dateien zusätzlich in Ihren eigenen Rechnungsordner herunter. Der lokale Browserspeicher kann beim Löschen des Profils oder beim Gerätewechsel verloren gehen.
 
-Für einen **Vollstorno** wählen Sie eine eigene Rechnung in der Übersicht aus. Alternativ tragen Sie die ursprünglichen Rechnungsdaten von Hand ein und öffnen **Stornorechnung erstellen**. Geben Sie eine eigene Stornonummer und das Stornodatum an. Der Beleg übernimmt Positionen und Steuer der Ursprungsrechnung und nennt deren Nummer und Datum. Die normale Rechnung trägt den Typcode `380`, der vollständige Storno den Typcode `381`. Die Beträge stehen im Storno positiv. Der Belegtyp gibt an, dass sie gutgeschrieben werden. Die automatische Übernahme unterstützt eigene CII-Rechnungen in EUR. Bei einer UBL-Rechnung können Sie die archivierte XML ansehen und die Angaben für den Storno manuell eintragen. Sie können den Storno auf Deutsch oder Englisch als PDF mit eingebetteter XML, als einzelne XML oder als Word-Datei ausgeben und eine passende Übersendungs-E-Mail vorbereiten.
+Für einen **Vollstorno** wählen Sie eine eigene Rechnung in der Übersicht aus. Alternativ tragen Sie die ursprünglichen Rechnungsdaten von Hand ein und öffnen **Storno erstellen**. Geben Sie eine eigene Stornonummer und das Stornodatum an. Der Beleg übernimmt Positionen und Steuer der Ursprungsrechnung und nennt deren Nummer und Datum. Die normale Rechnung trägt den Typcode `380`, der vollständige Storno den Typcode `381`. Die Beträge stehen im Storno positiv. Der Belegtyp gibt an, dass sie gutgeschrieben werden. Die automatische Übernahme unterstützt eigene CII-Rechnungen in EUR. Bei einer UBL-Rechnung können Sie die archivierte XML ansehen und die Angaben für den Storno manuell eintragen. Sie können den Storno auf Deutsch oder Englisch als PDF mit eingebetteter XML, als einzelne XML oder als Word-Datei ausgeben und eine passende Übersendungs-E-Mail vorbereiten.
+
+Die lokale Nummernliste hilft, einen doppelten Vollstorno zu vermeiden. Sie merkt sich bis zu 500 Belegnummern. Prüfen Sie gerade nach einem Gerätewechsel die bisherigen Belege. Ein anderes Browserprofil kennt die lokal vergebenen Nummern unter Umständen nicht.
 
 ### Entwurf bei fehlenden Angaben
 
@@ -55,7 +60,7 @@ Geben Sie vollständige Anschriften, eine eindeutige Rechnungsnummer, das Ausste
 
 Für XRechnung brauchen Sie zusätzlich unter anderem Verkäuferkontakt mit Telefon und E-Mail, die Käuferreferenz und die elektronische Empfängeradresse. Hat der Empfänger dieselbe Leitweg-ID auch als elektronische Adresse vorgegeben, wählen Sie das Schema `0204`. Dann genügt es, die ID einmal als Käuferreferenz einzutragen. Bei Bundesaufträgen geben Sie außerdem Lieferanten- und Bestellnummer an, wenn sie bei Beauftragung mitgeteilt wurden. [§ 5 ERechV](https://www.gesetze-im-internet.de/erechv/__5.html)
 
-Für eine technische Prüfung eignen sich der KoSIT-Validator für XRechnung, Mustangproject für ZUGFeRD und veraPDF für PDF/A-3.
+Die ELSTER-Ansicht dient der Sichtprüfung. Für eine technische Prüfung eignen sich der KoSIT-Validator für XRechnung, Mustangproject für ZUGFeRD und veraPDF für PDF/A-3.
 
 </details>
 

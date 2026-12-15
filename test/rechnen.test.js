@@ -476,3 +476,28 @@ test("Der deutsche Rechnungsbrief führt die Leistung in Einzahl und Mehrzahl ne
     assert.match(E.xmlBauen(r), /Für die Beratung im November wird Folgendes berechnet:/);
   }
 });
+
+test("Beträge: Falsche Gruppierung und Währung zwischen Ziffern verhindern die Ausgabe", () => {
+  for (const sprache of ["de", "en"]) {
+    for (const betrag of ["1,00.50", "1.00,50", "1.234.56,78", "1,23,456.78", "1,2.3", "1EUR2", "1 € 2", "1 2", "1\t234", "1\u202f23", "1 234.5 0", "1 234,567.89"]) {
+      assert.throws(() => E.dez(betrag, "Betrag", "Amount", sprache), /Betrag/, betrag);
+      assert.ok(fehler({sprache, positionen: [{betrag}]}).length > 0, betrag);
+    }
+  }
+  meldet({positionen: [{stunden: "2", satz: "1 2"}]}, /Position 1/);
+});
+
+test("Beträge: Gruppierung, Eurozeichen und vier Nachkommastellen bleiben beim Sprachwechsel erhalten", () => {
+  for (const sprache of ["de", "en"]) {
+    const neu = sprache === "de" ? "en" : "de";
+    for (const [text, wert] of [["1 234,50 €", 12345000n], ["EUR 1\u202f234.50", 12345000n],
+      ["-€ 1\u00a0234\u00a0567,8901", -12345678901n], ["1.234,– Euro", 12340000n], ["1,234.5678", 12345678n],
+      [sprache === "de" ? "1.234 EUR" : "1,234 EUR", 12340000n]]) {
+      const umgestellt = E.zahlWechseln(text, sprache, neu);
+      assert.equal(E.dez(text, "", "", sprache), wert, text);
+      assert.equal(E.dez(umgestellt, "", "", neu), wert, umgestellt);
+      assert.equal(E.zahlWechseln(umgestellt, neu, sprache), text);
+    }
+    assert.deepEqual(summen({sprache, positionen: [{stunden: "2", satz: "1 234,5678 €"}]}), [246914n, 46914n, 293828n]);
+  }
+});
