@@ -501,3 +501,33 @@ test("Beträge: Gruppierung, Eurozeichen und vier Nachkommastellen bleiben beim 
     assert.deepEqual(summen({sprache, positionen: [{stunden: "2", satz: "1 234,5678 €"}]}), [246914n, 46914n, 293828n]);
   }
 });
+
+test("Festbeträge werden ohne Zwischenrundung centgenau in die Rechnung und die XML übernommen", () => {
+  for (const sprache of ["de", "en"]) {
+    for (const [zahl, netto] of [["10.00499", 1000n], ["1.23495", 123n], ["2.994999", 299n], ["2.99500", 300n], ["0.00500", 1n]]) {
+      const betrag = sprache === "en" ? zahl : zahl.replace(".", ",");
+      const {r, fehler} = auf({sprache, positionen: [{betrag}]});
+      assert.deepEqual(fehler, [], betrag);
+      assert.equal(r.netto, netto, betrag);
+      assert.ok(E.xmlBauen(r).includes(`<ram:LineTotalAmount>${(Number(netto) / 100).toFixed(2)}</ram:LineTotalAmount>`));
+    }
+    meldet({sprache, positionen: [{betrag: "0.004999"}]}, /Position 1/);
+  }
+});
+
+test("Zahlungsziel akzeptiert in beiden Sprachen nur ganze Tage ohne Trennzeichen oder Währung", () => {
+  for (const sprache of ["de", "en"]) {
+    for (const wert of ["1.000", "1,000", "0.49", "1,5", "€ 10", "20 EUR", "1e2"]) {
+      meldet({sprache, zahlungsziel_tage: wert}, /Zahlungsziel/);
+      meldet({sprache, zahlungsziel_tage: "", absender: {zahlungsziel: wert}}, /Zahlungsziel/);
+    }
+    assert.equal(auf({sprache, zahlungsziel_tage: " 007 "}).r.tage, 7);
+  }
+});
+
+test("Die IBAN braucht auch bei Rest 1 gültige Prüfziffern und in Deutschland einen rein numerischen Kontoteil", () => {
+  for (const iban of ["DE89A12345670000000000", "DE00370400440532013050"]) {
+    assert.equal(E.ibanGueltig(iban), false);
+    meldet({absender: {iban}}, /IBAN/);
+  }
+});

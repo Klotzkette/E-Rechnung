@@ -658,7 +658,7 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
     <label data-xr data-en="Telephone">Telefon<input required id="a_telefon" type="tel" autocomplete="tel"></label>
     <label data-xr data-en="Email">E-Mail<input required id="a_email" type="email" autocomplete="email"></label>
     <h2 data-en="Letter">Brief</h2>
-    <label data-en="Payment term in days">Zahlungsziel in Tagen<input id="a_zahlungsziel" type="number" min="0" max="365" step="1"></label>
+    <label data-en="Payment term in days">Zahlungsziel in Tagen<input id="a_zahlungsziel" type="number" min="0" max="3650" step="1"></label>
     <label data-en="Default hourly rate for new items (EUR, optional)">Standard-Stundensatz für neue Positionen (EUR, optional)<input id="a_stundensatz" inputmode="decimal"></label>
     <label data-en="Line below the closing">Zeile unter dem Gruß<input id="a_unterzeile"></label>
   </div>
@@ -678,7 +678,7 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
     <label class="breit wahl"><input id="nummerMitJahr" type="checkbox" checked><span data-en="Append the invoice year to a running number">Rechnungsjahr an eine laufende Nummer anhängen</span></label>
     <div class="eingabefeld"><label for="lvText" data-en="Service date from">Leistung vom</label><span class="datumgruppe" data-datum><input id="lv" type="date" class="datquelle" tabindex="-1" aria-hidden="true"></span></div>
     <div class="eingabefeld"><label for="lbText" data-en="Until (optional)">Bis (optional)</label><span class="datumgruppe" data-datum><input id="lb" type="date" class="datquelle" tabindex="-1" aria-hidden="true"></span></div>
-    <label><span data-en="Payment term in days">Zahlungsziel in Tagen</span><input id="zt" type="number" min="0" max="365" step="1"></label>
+    <label><span data-en="Payment term in days">Zahlungsziel in Tagen</span><input id="zt" type="number" min="0" max="3650" step="1"></label>
     <label class="breit" id="steuergrundFeld" hidden><span data-en="Reason for the VAT exemption on this invoice">Grund der Steuerbefreiung für diese Rechnung</span>
       <textarea id="steuergrund" rows="4" maxlength="2400"></textarea></label>
     <label><span data-en="Purchase order number (optional)">Bestellnummer (optional)</span><input id="bestellnummer" autocomplete="off"></label>
@@ -3124,7 +3124,7 @@ WFlaIAAAAAAAACSfAAAPhAAAtsNYWVogAAAAAAAAYpcAALeHAAAY2XBhcmEAAAAAAAMAAAACZmYAAPKn
    PDF/A-3b mit eingebetteter XML. Keine fremden Bibliotheken; läuft im Browser und in Node. */
 const ERechnung = (() => {
 "use strict";
-const VERSION = "2.7";
+const VERSION = "2.8";
 const MONATE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const LAENDER = {AT: "Österreich", CH: "Schweiz", FR: "Frankreich", NL: "Niederlande", BE: "Belgien", LU: "Luxemburg", IT: "Italien",
@@ -3201,6 +3201,10 @@ function eingabefehler(de, en) {
   return Object.assign(new Error(de), {en});
 }
 function dez(v, feld, field = feld, sprache = "de") {
+  return dezimal(v, feld, field, sprache, 4);
+}
+// Festbeträge unmittelbar auf Cent runden. Ein Umweg über vier Stellen macht z. B. aus 10,00499 fälschlich 10,01.
+function dezimal(v, feld, field, sprache, stellen) {
   let s = zahlenkern(v);
   if (s === "") throw eingabefehler(feld + " fehlt", field + " is missing");
   const k = s.lastIndexOf(","), p = s.lastIndexOf(".");
@@ -3213,7 +3217,8 @@ function dez(v, feld, field = feld, sprache = "de") {
   else if (k >= 0) s = s.replace(",", ".");
   const m = /^(-?)(\d{0,12})(?:\.(\d*))?$/.exec(s);
   if (!m || !/\d/.test(s)) throw eingabefehler(`${feld}: „${v}“ ist keine Zahl`, `${field}: “${v}” is not a number`);
-  const x = BigInt(m[2] || "0") * 10000n + (BigInt(((m[3] || "") + "00000").slice(0, 5)) + 5n) / 10n;
+  const nachkomma = (m[3] || "").slice(0, stellen + 1).padEnd(stellen + 1, "0");
+  const x = (BigInt(m[2] + nachkomma) + 5n) / 10n;
   return m[1] ? -x : x;
 }
 const rund = (x, t) => x >= 0n ? (x + t / 2n) / t : -((-x + t / 2n) / t);   // kaufmännisch
@@ -3279,7 +3284,9 @@ const MAIL = new RegExp(`^${MT}(?:\\.${MT})*@${MT}(?:\\.${MT})+$`);
 const ibanRoh = s => sauber(s).replace(/^IBAN\s*:?\s*/i, "").replace(/\s+/g, "").toUpperCase();   // „IBAN: DE89 3704 …“ wird DE893704…
 function ibanGueltig(s) {
   const t = ibanRoh(s);
-  if (!/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(t) || (t.startsWith("DE") && t.length !== 22)) return false;
+  if (!/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(t) || (t.startsWith("DE") && !/^DE\d{20}$/.test(t))) return false;
+  // Modulo 97 allein schließt die unzulässigen Prüfziffern 00, 01 und 99 nicht aus.
+  if (["00", "01", "99"].includes(t.slice(2, 4))) return false;
   let rest = 0;
   for (const ch of t.slice(4) + t.slice(0, 4)) for (const z of (ch >= "A" ? String(ch.charCodeAt(0) - 55) : ch)) rest = (rest * 10 + +z) % 97;
   return rest === 1;
@@ -3333,7 +3340,7 @@ function aufbereiten(e, heute = new Date()) {
     && (!A.ustid.startsWith("DE") || /^DE\d{9}$/.test(A.ustid))))
     melde(`Meine Angaben: Die Umsatzsteuer-Identifikationsnummer „${A.ustid}“ hat nicht die richtige Form (z. B. DE123456789).`, `My details: “${A.ustid}” is not a valid VAT identification number (e.g. DE123456789).`);
   if (!A.iban) melde("Meine Angaben: IBAN fehlt.", "My details: The IBAN is missing.");
-  else if (!ibanGueltig(A.iban)) melde("Meine Angaben: Die IBAN stimmt nicht (Prüfziffer oder Länge).", "My details: Check the length and check digits of the IBAN.");
+  else if (!ibanGueltig(A.iban)) melde("Meine Angaben: Die IBAN stimmt nicht (Aufbau, Prüfziffer oder Länge).", "My details: Check the format, length and check digits of the IBAN.");
   A.bic = A.bic.replace(/\s+/g, "").toUpperCase();
   if (A.bic && !/^[A-Z]{6}[A-Z0-9]{2}([A-Z0-9]{3})?$/.test(A.bic)) melde("Meine Angaben: Der BIC hat nicht die richtige Form (8 oder 11 Zeichen).", "My details: A BIC must have 8 or 11 characters.");
   if (A.email && !MAIL.test(A.email)) melde(`Meine Angaben: Die E-Mail-Adresse „${A.email}“ hat nicht die richtige Form (z. B. name@beispiel.de).`, `My details: “${A.email}” is not a valid email address (e.g. name@example.org).`);
@@ -3428,9 +3435,8 @@ function aufbereiten(e, heute = new Date()) {
           : `${text} (${zahl(std)} ${std === 10000n ? "Stunde" : "Stunden"} zu je EUR ${einzelpreis(satz)})`});
       return;
     }
-    const b = versuch(() => dez(p.betrag, `Betrag in Position ${i + 1}`, `Amount in line ${i + 1}`, sprache));
-    if (b === null) return;
-    const netto = rund(b, 100n);
+    const netto = versuch(() => dezimal(p.betrag, `Betrag in Position ${i + 1}`, `Amount in line ${i + 1}`, sprache, 2));
+    if (netto === null) return;
     if (netto <= 0n) { melde(`Position ${i + 1}: Der Betrag muss größer als null sein.`, `Line ${i + 1}: The amount must be greater than zero.`); return; }
     r.pos.push({text, netto, nachZeit: false, zeile: text});
   });
@@ -3443,9 +3449,10 @@ function aufbereiten(e, heute = new Date()) {
   const ztBrief = sauber(e.zahlungsziel_tage) !== "", ztRoh = ztBrief ? e.zahlungsziel_tage : a.zahlungsziel;
   if (sauber(ztRoh) !== "") {
     const ztFeld = ztBrief ? "Zahlungsziel" : "Meine Angaben: Zahlungsziel", field = ztBrief ? "Payment term" : "My details: Payment term";
-    const t = versuch(() => dez(ztRoh, ztFeld, field));
-    if (t !== null && (t < 0n || t > 36500000n)) melde(ztFeld + " bitte als Zahl von 0 bis 3650 Tagen angeben.", field + " must be between 0 and 3650 days.");
-    else if (t !== null) r.tage = Number(rund(t, 10000n));
+    // Tageszahlen sind ganze Zahlen ohne Währung, Dezimal- oder Tausendertrennzeichen.
+    const t = sauber(ztRoh);
+    if (!/^\d+$/.test(t) || Number(t) > 3650) melde(ztFeld + " bitte in ganzen Tagen von 0 bis 3650 angeben.", field + " must be a whole number of days from 0 to 3650.");
+    else r.tage = Number(t);
   }
   r.faellig = new Date(r.datum.getTime() + r.tage * 86400000);
   [r.fristBrief, r.fristXML] = fristText(r.tage, r.faellig, sprache);
@@ -5715,59 +5722,114 @@ $("zielNurDownload").onclick = () => {
 $("zielAbbruch").onclick = () => $("zielDialog").close();
 $("zielFreigeben").onclick = () => waehleZiel(true);
 
-async function dateiVorhanden(ordner, name) {
-  try { await ordner.getFileHandle(name); return true; }
-  catch (x) {
-    if (x.name === "NotFoundError") return false;
-    if (["NotAllowedError","SecurityError"].includes(x.name)) zugriffVerloren(ordner);
-    throw x;
+// Web Locks können für lokale Dateien gesperrt sein. Nach Beginn einer Ausgabe nie automatisch wiederholen.
+async function withOutputLock(key, write) {
+  let entered = false;
+  try {
+    if (navigator.locks?.request) return await navigator.locks.request(key, () => {
+      entered = true;
+      return write();
+    });
+  } catch (error) {
+    if (entered || error.name !== "SecurityError") throw error;
   }
+  return write();
 }
 
-async function inBrowserOrdner(ordner, name, bytes, ersetzen) {
-  async function schreiben() {
-    if (ordner !== browserOrdner) {
-      return {ok:false, text:tr("Speicherort geändert. Bitte erneut speichern.", "Folder changed. Please save again.")};
-    }
-    if (!ersetzen && await dateiVorhanden(ordner, name)) {
-      return {ok: false, text: tr("Die Datei existiert bereits: ", "The file already exists: ") + name};
-    }
-    const datei = await ordner.getFileHandle(name, {create:true});
-    const leer = !ersetzen && await datei.getFile();
-    if (leer && leer.size) throw Error(tr("Datei inzwischen vorhanden", "File now exists"));
-    let ausgabe;
-    try {
-      ausgabe = await datei.createWritable({mode:"exclusive"});
-      if (!ersetzen) {
-        const jetzt = await datei.getFile();
-        if (jetzt.size || jetzt.lastModified !== leer.lastModified) throw Error(tr("Datei inzwischen vorhanden", "File now exists"));
-      }
-      await ausgabe.write(bytes);
-      if (ordner !== browserOrdner) throw Error(tr("Speicherort geändert", "Save folder changed"));
-      await ausgabe.close();
-    } catch (x) {
-      try { await ausgabe?.abort(); } catch {}
-      if (!ersetzen) await cleanFailedOutput(ordner,datei,name,leer.lastModified);
-      throw x;
-    }
-    return {ok: true, wo: ordner.name};
+async function outputHandle(dir, name) {
+  try { return await dir.getFileHandle(name); }
+  catch (error) { if (error.name === "NotFoundError") return null; throw error; }
+}
+
+// Erst alle Daten in die temporären Schreibströme geben. close() ersetzt jeweils nur eine Datei.
+// Der Hauptbeleg steht an erster Stelle der Liste und wird zuletzt freigegeben.
+async function writeOutputSet(dir, files, current, expected = new Map()) {
+  function conflict(name) {
+    const error = Error(tr("„"+name+"“ existiert dort bereits. Die Datei bleibt unverändert.",
+      "“"+name+"” already exists in this folder. The existing file is unchanged."));
+    error.outputConflict = true;
+    throw error;
   }
-  try {
-    // Zwei Formularfenster dürfen einen freien Dateinamen nicht gleichzeitig für sich beanspruchen.
-    // Lokale HTML-Dateien können je nach Browser einen Ordner wählen, aber keine Web Locks erhalten.
-    let imSchreibvorgang = false;
+  function checkTarget() {
+    if (!current()) throw Error(tr("Speicherort geändert. Bitte erneut speichern.", "Folder changed. Please save again."));
+  }
+  return withOutputLock("e-rechnung/dateiausgabe", async () => {
+    const pending = [], completed = [], names = new Set();
     try {
-      if (navigator.locks) return await navigator.locks.request("e-rechnung/datei/" + name.normalize("NFC").toLowerCase(), () => {
-        imSchreibvorgang = true;
-        return schreiben();
-      });
-    } catch (x) { if (imSchreibvorgang || x.name !== "SecurityError") throw x; }
-    return await schreiben();
+      checkTarget();
+      for (const {name} of files) {
+        const key = name.normalize("NFC").toLowerCase();
+        if (!key || /[\\/\x00-\x1f]/.test(key) || key === "." || key === ".." || names.has(key)) conflict(name);
+        names.add(key);
+        if (!expected.has(name) && await outputHandle(dir, name)) conflict(name);
+      }
+      for (const file of files) {
+        checkTarget();
+        const {name} = file, old = expected.get(name);
+        if (!old && await outputHandle(dir, name)) conflict(name);
+        const handle = await dir.getFileHandle(name, {create:!old});
+        const entry = {handle, name, old};
+        pending.push(entry);
+        const before = await handle.getFile();
+        if (old ? !await old.matches(handle, before) : before.size !== 0) conflict(name);
+        entry.stamp = before.lastModified;
+        entry.stream = await handle.createWritable({mode:"exclusive"});
+        await entry.stream.write(file.blob ?? file.bytes);
+      }
+      for (const entry of pending.reverse()) {
+        const {name, handle, old, stream, stamp} = entry;
+        const actual = await dir.getFileHandle(name);
+        if (!await handle.isSameEntry(actual)) conflict(name);
+        const file = await actual.getFile();
+        if (old ? !await old.matches(actual, file) : file.size !== 0 || file.lastModified !== stamp) conflict(name);
+        checkTarget();
+        await stream.close();
+        entry.done = true;
+        completed.push(name);
+      }
+    } catch (cause) {
+      for (const entry of pending) {
+        if (entry.done) continue;
+        try { await entry.stream?.abort(); } catch {}
+        if (!entry.old && entry.stamp !== undefined)
+          await cleanFailedOutput(dir, entry.handle, entry.name, entry.stamp);
+      }
+      const error = new Error(cause.message, {cause});
+      error.name = cause.name;
+      error.completedFiles = completed;
+      error.outputConflict = cause.outputConflict;
+      throw error;
+    }
+  });
+}
+
+// Eine Bestätigung bezieht sich auf den geprüften Dateistand, auch bei erneutem Klick im zweiten Fenster.
+async function ausgabeStand(ordner, name) {
+  const handle = await outputHandle(ordner, name);
+  if (!handle) return null;
+  async function stand(file) {
+    const daten = [file.size, file.lastModified];
+    if (file.size <= 16 * 1024 * 1024 && globalThis.crypto?.subtle)
+      daten.push(...new Uint8Array(await crypto.subtle.digest("SHA-256", await file.arrayBuffer())));
+    return JSON.stringify(daten);
+  }
+  const wert = await stand(await handle.getFile());
+  return {wert, matches:async (other, file) => await handle.isSameEntry(other) && await stand(file) === wert};
+}
+
+async function imRechnungsordner(ordner, dateien, erwartet) {
+  try {
+    await writeOutputSet(ordner, dateien, () => ordner === browserOrdner, erwartet);
+    return {ok:true, wo:ordner.name};
   } catch (x) {
     if (["NotAllowedError","SecurityError","NotFoundError"].includes(x.name)) zugriffVerloren(ordner);
-    return {ok:false, text:tr("Datei konnte nicht gespeichert werden. Bitte Ordner und Schreibzugriff prüfen. ",
-      "Could not save the file. Check the folder and write access. ") + name + " (" + x.message + ")"};
+    return {ok:false, gespeichert:x.completedFiles || [], text:x.outputConflict ? x.message :
+      tr("Datei konnte nicht gespeichert werden. Bitte Ordner und Schreibzugriff prüfen. ",
+         "Could not save the file. Check the folder and write access. ") + x.message};
   }
+}
+function inBrowserOrdner(ordner, name, bytes) {
+  return imRechnungsordner(ordner, [{name,bytes}]);
 }
 
 // Alle Fassungen verwenden dieselben geprüften Rechnungsdaten. Im Ordner liegt die XML auch beim PDF separat.
@@ -5870,7 +5932,7 @@ function ausgabedateien(a) {
 // Datei übergeben: Windows-App → Ordner; Claude → Speichern-Dialog der Umgebung; sonst Download des Browsers
 // imBrowser: auch in der App den Browser-Download benutzen (etwa bei der Datensicherung).
 async function speichere(name, bytes, mime, imBrowser = false, ziel = null, ersetzen = false) {
-  if (ziel?.kind === "directory") return inBrowserOrdner(ziel, name, bytes, ersetzen);
+  if (ziel?.kind === "directory") return inBrowserOrdner(ziel, name, bytes);
   if (inApp && !imBrowser && ziel !== false) {
     try {
       const parameter = new URLSearchParams({n: name, ersetzen: ersetzen ? "1" : "0"});
@@ -6023,8 +6085,57 @@ function halbGetippt() {
 
 // Im Archiv bleibt der übergebene Byteinhalt erhalten, auch bei erneutem Import oder mehreren Fassungen.
 // Für die Liste laden wir nur den kleinen Belegindex, die Originaldatei erst auf Anforderung.
-function leseArchivXml(bytes) {
-  const fehler = () => Error(tr("Diese Datei ist keine lesbare CII- oder UBL-Rechnung mit Belegnummer und Aussteller.", "This file is not a readable CII or UBL invoice with a document number and seller."));
+// Anzeige und Archivschlüssel dürfen nicht unbemerkt den ersten von zwei
+// verschiedenen Belegköpfen oder eine falsche Währung übernehmen.
+function checkArchiveFields(root, {rsm,ram,cac,cbc}, invalid) {
+  function one(el, ns, name) {
+    const found = Array.from(el?.children || []).filter(c=>c.namespaceURI===ns && c.localName===name);
+    if (found.length>1) invalid();
+    return found[0];
+  }
+  const cii = root.namespaceURI===rsm, ns = cii ? ram : cbc;
+  const header = cii ? one(root,rsm,"ExchangedDocument") : root;
+  const tx = cii ? one(root,rsm,"SupplyChainTradeTransaction") : root;
+  const st = cii ? one(tx,ram,"ApplicableHeaderTradeSettlement") : root;
+  const sums = cii ? one(st,ram,"SpecifiedTradeSettlementHeaderMonetarySummation") : one(root,cac,"LegalMonetaryTotal");
+  const currency = one(st,ns,cii?"InvoiceCurrencyCode":"DocumentCurrencyCode")?.textContent.trim();
+  const id = one(header,ns,"ID");
+  if (id?.childElementCount) invalid();
+  one(header,ns,cii?"TypeCode":root.localName==="CreditNote"?"CreditNoteTypeCode":"InvoiceTypeCode");
+  one(header,ns,cii?"IssueDateTime":"IssueDate");
+  const totals = cii ? ["LineTotalAmount","TaxBasisTotalAmount","GrandTotalAmount","DuePayableAmount","TotalPrepaidAmount","RoundingAmount","AllowanceTotalAmount","ChargeTotalAmount"]
+    : ["LineExtensionAmount","TaxExclusiveAmount","TaxInclusiveAmount","PayableAmount","PrepaidAmount","PayableRoundingAmount","AllowanceTotalAmount","ChargeTotalAmount"];
+  function amount(el,name) {
+    const field=one(el,ns,name), code=field?.getAttribute("currencyID");
+    if (field?.childElementCount || (code && currency && code!==currency)) invalid();
+  }
+  for (const name of totals) amount(sums,name);
+  // Ein zweiter USt-Gesamtbetrag in Steuerwährung bleibt erlaubt. Beträge in
+  // den angezeigten Positionen und Steueraufschlüsselungen sind in Belegwährung.
+  for (const line of Array.from(tx?.children || [])) {
+    if (cii && line.namespaceURI===ram && line.localName==="IncludedSupplyChainTradeLineItem") {
+      const ls=one(line,ram,"SpecifiedLineTradeSettlement"), agreement=one(line,ram,"SpecifiedLineTradeAgreement");
+      amount(one(ls,ram,"SpecifiedTradeSettlementLineMonetarySummation"),"LineTotalAmount");
+      amount(one(agreement,ram,"NetPriceProductTradePrice"),"ChargeAmount");
+    } else if (!cii && line.namespaceURI===cac && ["InvoiceLine","CreditNoteLine"].includes(line.localName)) {
+      amount(line,"LineExtensionAmount");
+      amount(one(line,cac,"Price"),"PriceAmount");
+    }
+  }
+  for (const tax of Array.from(st?.children || [])) {
+    if (cii && tax.namespaceURI===ram && tax.localName==="ApplicableTradeTax") {
+      amount(tax,"BasisAmount"); amount(tax,"CalculatedAmount");
+    } else if (!cii && tax.namespaceURI===cac && tax.localName==="TaxTotal") {
+      const code=one(tax,cbc,"TaxAmount")?.getAttribute("currencyID");
+      if (code && currency && code!==currency) continue;
+      for (const row of Array.from(tax.children)) if (row.namespaceURI===cac && row.localName==="TaxSubtotal") {
+        amount(row,"TaxableAmount"); amount(row,"TaxAmount");
+      }
+    }
+  }
+}
+
+function leseArchivDokument(bytes, fehler) {
   const encoding = bytes[0] === 255 && bytes[1] === 254 || bytes[0] === 60 && bytes[1] === 0 ? "utf-16le"
     : bytes[0] === 254 && bytes[1] === 255 || bytes[0] === 0 && bytes[1] === 60 ? "utf-16be"
     : /^\s*<\?xml\s+[^?]*?encoding\s*=\s*["']([^"']+)["']/i.exec(new TextDecoder("ascii").decode(bytes.subarray(0, 256)))?.[1] || "utf-8";
@@ -6039,6 +6150,12 @@ function leseArchivXml(bytes) {
     throw Error(tr("Die Datei enthält fehlerhaftes XML.", "The file contains malformed XML."));
   if (doc.getElementsByTagName("*").length > 160000)
     throw Error(tr("Die XML enthält zu viele Elemente zur lokalen Verarbeitung.", "Too many XML elements to process locally."));
+  return {root, text, doc};
+}
+
+function leseArchivXml(bytes) {
+  const fehler = () => Error(tr("Diese Datei ist keine lesbare CII- oder UBL-Rechnung mit Belegnummer und Aussteller.", "This file is not a readable CII or UBL invoice with a document number and seller."));
+  const {root, text} = leseArchivDokument(bytes, fehler);
   const rsm = "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
   const ram = "urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
   const udt = "urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100";
@@ -6049,6 +6166,9 @@ function leseArchivXml(bytes) {
   const val = (n, ns, tag) => c(n, ns, tag)?.textContent.trim() || "";
   const cii = root.localName === "CrossIndustryInvoice" && root.namespaceURI === rsm;
   const qdt = "urn:un:unece:uncefact:data:standard:QualifiedDataType:100";
+  checkArchiveFields(root, {rsm,ram,cac,cbc}, () => {
+    throw Error(tr("Mehrdeutige Belegangaben oder abweichende Betragswährung.", "Ambiguous invoice fields or conflicting amount currency."));
+  });
   const ciiDatum = el => (val(el, udt, "DateTimeString") || val(el, qdt, "DateTimeString")).replace(/^(\d{4})(\d\d)(\d\d)$/, "$1-$2-$3");
   const zusammen = list => list.filter(Boolean).join(" · ");
   let anschriftV, anschriftK, lieferung, von, bis, faellig, netto, zahlbar, bezugDetails, notizen;
@@ -6109,7 +6229,10 @@ function leseArchivXml(bytes) {
       const pr = c(li, cac, "Item"), menge = c(li, cbc, credit ? "CreditedQuantity" : "InvoicedQuantity");
       return [[val(pr, cbc, "Name"), val(pr, cbc, "Description")].filter(Boolean).join(" · "), [menge?.textContent, menge?.getAttribute("unitCode")].filter(Boolean).join(" "), val(li, cbc, "LineExtensionAmount")];
     });
-    steuer = children(root, cac, "TaxTotal").flatMap(t => children(t, cac, "TaxSubtotal")).map(tax => {
+    steuer = children(root, cac, "TaxTotal").filter(t => {
+      const code=c(t,cbc,"TaxAmount")?.getAttribute("currencyID");
+      return !code || !waehrung || code===waehrung;
+    }).flatMap(t => children(t, cac, "TaxSubtotal")).map(tax => {
       const cat = c(tax, cac, "TaxCategory");
       return [val(cat, cbc, "ID"), val(cat, cbc, "Percent"), val(tax, cbc, "TaxAmount"), val(cat, cbc, "TaxExemptionReason"), val(cat, cbc, "TaxExemptionReasonCode")];
     });
@@ -6395,7 +6518,7 @@ async function erzeugen(bestaetigt, auswahl) {
     zeige(karte("warn", tr("Rechnungsnummer angepasst", "Invoice number updated"), [tr(`In einem anderen Fenster wurde inzwischen die Rechnung ${merk.letzte} erzeugt. Hier steht jetzt ${$("nr").value} – bitte prüfen und noch einmal speichern.`, `Invoice ${merk.letzte} was created in another window. Check the new number ${$("nr").value} and save again.`)]));
     return;
   }
-  const e = lies();
+  const e = lies(), stand = JSON.stringify(e);
   let a;
   try { a = await ERechnung.erzeuge(e, nurRechnungsXML ? null : ladeMittel(), new Date(), nurRechnungsXML, nurPDF); }
   catch (x) { zeige(karte("fehl", tr("Die Rechnung konnte nicht erzeugt werden.", "The invoice could not be created."), [String(x && x.message || x)], entwurfsKnoepfe())); return; }
@@ -6421,12 +6544,26 @@ async function erzeugen(bestaetigt, auswahl) {
       return;
     }
   }
-  const namen = dateien.map(d => d.name);
   const ordner = await speicherZiel();
   if (ordner === undefined) {
     zeige(karte("", tr("Speichern abgebrochen.", "Saving cancelled.")));
     return;
   }
+  // Nummern für Rechnungen und Stornos erst nach der Ordnerwahl sperren. Vor der Archivfrage wieder freigeben.
+  const archivieren = await withOutputLock(SCHLUESSEL+".storno", async () => {
+    await lager.aendere();
+    if (JSON.stringify(lies()) !== stand) {
+      zeige(karte("warn", tr("Eingaben geändert. Bitte Rechnung prüfen und erneut speichern.",
+        "Details changed. Check the invoice and save again.")));
+      return false;
+    }
+    return rechnungSpeichern({e, a, dateien, ordner, bestaetigt, auswahl, nurPDF, nurRechnungsXML});
+  });
+  if (archivieren) await angebotArchiv(a.xml, a.namen.xml);
+}
+
+async function rechnungSpeichern({e, a, dateien, ordner, bestaetigt, auswahl, nurPDF, nurRechnungsXML}) {
+  const namen = dateien.map(d => d.name), erwartet = new Map();
   let ziel = ordner, da = [], ausweich = false;
   if (inApp) try {
     const r = await (await fetch("/vorhanden?" + namen.map(n => "n=" + encodeURIComponent(n)).join("&"), {headers: {"X-Token": APP}})).json();
@@ -6440,10 +6577,17 @@ async function erzeugen(bestaetigt, auswahl) {
     da = r.vorhanden;
   } catch { ziel = false; }                               // ohne Kollisionsprüfung nur Download, keine vorhandenen Dateien in der App ersetzen
   if (ordner) for (const name of namen) {
-    if (await dateiVorhanden(ordner, name)) da.push(name);
+    let stand;
+    try { stand = await ausgabeStand(ordner, name); }
+    catch (x) {
+      if (["NotAllowedError","SecurityError"].includes(x.name)) zugriffVerloren(ordner);
+      throw x;
+    }
+    if (stand) { da.push(name); erwartet.set(name, stand); }
   }
   const ordnerHinweis = ausweich ? [tr("Ersatzordner: ", "Fallback folder: ") + ziel] : [];
-  const kenn = JSON.stringify([e, namen, zielWechsel, ordner ? ordner.name : ziel, da]);
+  const kenn = JSON.stringify([e, namen, zielWechsel, ordner ? ordner.name : ziel, da,
+    [...erwartet.values()].map(s => s.wert), vergeben(a.nummer)]);
   const fragen = bestaetigt !== kenn, schon = fragen ? vergeben(a.nummer) : null;
   if (vergeben(a.nummer)?.stornoBezug) {
     zeige(karte("fehl", tr("Diese Nummer gehört bereits einer Stornorechnung.", "A credit note already uses this number."),
@@ -6472,8 +6616,12 @@ async function erzeugen(bestaetigt, auswahl) {
   // Die Nummer gilt erst als vergeben, wenn die Rechnung die Seite verlassen hat (gespeichert oder kopiert) – sonst entstünde eine
   // Lücke im Nummernkreis, und die Warnung vor einer doppelten Nummer behauptete beim nächsten Versuch etwas Falsches
   const musterBrief = beispielBrief, musterAbsender = beispielAbsender;   // die Beispielrechnung verbraucht keine Nummer und hinterlässt keinen Empfänger
+  let vermerkt = false;
   const vergib = async () => {
-    if (!musterBrief) await lager.aendere(() => {
+    if (musterBrief || vermerkt) return;
+    vermerkt = true;
+    await lager.aendere(() => {
+      if (vergeben(a.nummer)?.stornoBezug) return;
       merk.letzte = a.nummer;
       merk.nummern = [...merk.nummern.filter(x => x.nr !== a.nummer), {nr: a.nummer, an: a.empfaenger, am: heuteISO()}].slice(-500);
     });
@@ -6489,7 +6637,18 @@ async function erzeugen(bestaetigt, auswahl) {
   const zuSpeichern = imOrdner || a.nurXML ? dateien : dateien.filter(d => d.typ !== "XML");
   const gespeichert = [];
   let erstes, fehler;
-  for (const d of zuSpeichern) {
+  if (ordner) {
+    const ergebnis = await imRechnungsordner(ordner, zuSpeichern, erwartet);
+    if (ergebnis.ok) {
+      erstes = ergebnis;
+      gespeichert.push(...namen);
+      await vergib();
+    } else {
+      fehler = ergebnis;
+      gespeichert.push(...ergebnis.gespeichert);
+      if (gespeichert.length) erstes = {wo:ordner.name};
+    }
+  } else for (const d of zuSpeichern) {
     const ergebnis = await speichere(d.name, d.bytes, d.mime, false, ziel, !fragen && da.includes(d.name));
     if (!ergebnis.ok) { fehler = ergebnis; break; }
     gespeichert.push(d.name);
@@ -6502,7 +6661,7 @@ async function erzeugen(bestaetigt, auswahl) {
   else if (gespeichert.length) zeilen.push(tr("Zum Download übergeben: ", "Sent to downloads: ") + gespeichert.join(" · "));
   if (fehler) {
     zeilen.push(fehler.text);
-    zeilen.push(tr("Noch zu speichern: ", "Still to save: ") + zuSpeichern.slice(gespeichert.length).map(d => d.name).join(" · "));
+    zeilen.push(tr("Noch zu speichern: ", "Still to save: ") + zuSpeichern.filter(d => !gespeichert.includes(d.name)).map(d => d.name).join(" · "));
   }
   if (!imOrdner) zeilen.push(tr("Falls ein Download fehlt, können Sie jede Datei unten einzeln speichern.", "If a download is missing, you can save each file individually below."));
   if (erstes?.ausweich) zeilen.push(tr("Die App hat einen Ersatzordner verwendet, weil der eingestellte Ordner nicht beschreibbar war.", "The app used a fallback folder because the configured folder was not writable."));
@@ -6550,7 +6709,8 @@ async function erzeugen(bestaetigt, auswahl) {
   }, "fassung"]);
   knoepfe.push([tr("Nächste Rechnung", "Next invoice"), naechsteRechnung]);
   const art = !fehler && !appWeg && !erstes?.fluechtig ? "gut" : "warn";
-  const k = karte(art, tr(`Rechnung ${a.nummer} erzeugt – ${a.profilText}`, `Invoice ${a.nummer} created – ${a.profilText}`), zeilen, knoepfe), hinweis = document.createElement("p");
+  const meldung = fehler ? tr("Speichern unvollständig – bitte Dateien prüfen", "Save incomplete – please check the files") : tr(`Rechnung ${a.nummer} erzeugt – ${a.profilText}`, `Invoice ${a.nummer} created – ${a.profilText}`);
+  const k = karte(art, meldung, zeilen, knoepfe), hinweis = document.createElement("p");
   hinweis.textContent = tr("Das Formular wurde seitdem geändert. Diese Karte gehört noch zur alten Fassung – für die geänderte Rechnung bitte neu speichern.", "The form has changed since this invoice was created. Save again to include your changes.");
   hinweis.hidden = true;
   k.insertBefore(hinweis, k.querySelector(".leiste"));
@@ -6565,7 +6725,7 @@ async function erzeugen(bestaetigt, auswahl) {
   fertig = {karte: k, hinweis, art, nurRechnungsXML, signatur: e.signatur || null, stand: JSON.stringify({...e, signatur: undefined})};
   zeige(k);
   rechne();
-  if (gespeichert.includes(a.pdf ? a.namen.pdf : a.namen.xml)) await angebotArchiv(a.xml, a.namen.xml);
+  return gespeichert.includes(a.pdf ? a.namen.pdf : a.namen.xml);
 }
 let laeuft = false;                                         // ein Lauf zur Zeit
 async function speichern(bestaetigt, ev, auswahl = "paket") {
@@ -6678,7 +6838,10 @@ async function adressSpeichern(manuell=false, absender=false) {
   const folge = adressFolge;
   let konflikt = false;
   await lager.aendere(() => {
-    if (!absender && !manuell && folge === adressFolge && adressVorher && adressKey(adressVorher) === adressKey(a) &&
+    // Auch beim Klick auf „Speichern“ keine inzwischen geänderten Kontakte
+    // überschreiben oder von einem anderen Fenster gelöschte Entwürfe neu anlegen.
+    if (!absender && folge === adressFolge && adressVorher &&
+        (adressKey(adressVorher) === adressKey(a) || adressErgaenzung(adressVorher,a)) &&
         !merk.empfaenger.some(x=>adressExakt(x,adressVorher))) {
       konflikt = true;
       return;
@@ -6827,7 +6990,7 @@ $("adressDatei").onchange = async () => {
   if (!datei) return;
   try {
     if (datei.size > 16 * 1024 * 1024) throw Error();
-    const daten = JSON.parse((await datei.text()).replace(/^\uFEFF/u,""));
+    const daten = JSON.parse((await readAddressText(datei)).replace(/^\uFEFF/u,""));
     if (!Array.isArray(daten?.empfaenger)) throw Error();
     const zeilen = daten.empfaenger.map(adressDaten);
     if (!zeilen.length || !zeilen.every(adressBrauchbar)) throw Error();
@@ -7178,6 +7341,97 @@ $("sprache").addEventListener("change", () => {
   });
 });
 // Eine Vollstornierung übernimmt die CII-Positionen und deren Steuerbeträge aus der Ursprungsrechnung.
+// Eine Vollstornierung übernimmt die ursprünglichen XML-Elemente. Deshalb
+// auch die ungekürzte Quelle prüfen, bevor nur Einzelwerte angezeigt werden.
+function checkCreditFields(root, ns, isX, invalid) {
+  const {ram,rsm,udt} = ns;
+  const many = (el,name,uri=ram) => Array.from(el?.children || []).filter(n=>n.namespaceURI===uri && n.localName===name);
+  function one(el,name,uri=ram,optional=false) {
+    const list=many(el,name,uri);
+    if (list.length>1 || (!optional && !list.length)) invalid();
+    return list[0];
+  }
+  const opt=(n,key)=>one(n,key,ram,true);
+  function value(node) {
+    const v=node?.textContent.trim();
+    if (!v || node.childElementCount) invalid();
+    return v;
+  }
+  function date(el) {
+    const node=one(el,"DateTimeString",udt), s=value(node);
+    if (el.childElementCount!==1 || node.getAttribute("format")!=="102" || !/^\d{8}$/.test(s) || s.startsWith("0000")) invalid();
+    const iso=s.slice(0,4)+"-"+s.slice(4,6)+"-"+s.slice(6);
+    const d=new Date(iso+"T00:00:00Z");
+    if (!Number.isFinite(d.getTime()) || d.toISOString().slice(0,10)!==iso) invalid();
+    return s;
+  }
+  const context=one(root,"ExchangedDocumentContext",rsm);
+  value(one(one(context,"GuidelineSpecifiedDocumentContextParameter"),"ID"));
+  const doc=one(root,"ExchangedDocument",rsm), tx=one(root,"SupplyChainTradeTransaction",rsm);
+  value(one(doc,"ID")); value(one(doc,"TypeCode")); date(one(doc,"IssueDateTime"));
+  const delivery=one(tx,"ApplicableHeaderTradeDelivery"), event=opt(delivery,"ActualDeliverySupplyChainEvent");
+  if (event) date(one(event,"OccurrenceDateTime"));
+  const st=one(tx,"ApplicableHeaderTradeSettlement"), period=opt(st,"BillingSpecifiedPeriod");
+  if (period && date(one(period,"StartDateTime"))>date(one(period,"EndDateTime"))) invalid();
+  if (!event && !period) invalid();
+  if (opt(st,"TaxCurrencyCode") || opt(st,"InvoiceReferencedDocument") || value(one(st,"InvoiceCurrencyCode"))!=="EUR") invalid();
+  const sums=one(st,"SpecifiedTradeSettlementHeaderMonetarySummation");
+  if (one(sums,"TaxTotalAmount").getAttribute("currencyID")!=="EUR") invalid();
+  for (const amount of tx.getElementsByTagNameNS(ram,"*")) {
+    if (amount.localName.endsWith("Amount") && (amount.childElementCount ||
+        (amount.hasAttribute("currencyID") && amount.getAttribute("currencyID")!=="EUR"))) invalid();
+  }
+  const agreement=one(tx,"ApplicableHeaderTradeAgreement"), ref=opt(agreement,"BuyerReference");
+  const seller=one(agreement,"SellerTradeParty"), buyer=one(agreement,"BuyerTradeParty");
+  for (const party of [seller,buyer]) {
+    value(one(party,"Name"));
+    const address=one(party,"PostalTradeAddress");
+    for (const name of ["LineOne","PostcodeCode","CityName","CountryID"]) value(one(address,name));
+    for (const name of ["LineTwo","LineThree"]) opt(address,name);
+    if (isX) {
+      const endpoint=one(one(party,"URIUniversalCommunication"),"URIID");
+      if (!endpoint.getAttribute("schemeID")?.trim()) invalid();
+      value(endpoint);
+    }
+  }
+  if (isX) {
+    value(ref);
+    value(one(one(context,"BusinessProcessSpecifiedDocumentContextParameter"),"ID"));
+    const contact=one(seller,"DefinedTradeContact");
+    value(one(contact,"PersonName"));
+    value(one(one(contact,"TelephoneUniversalCommunication"),"CompleteNumber"));
+    value(one(one(contact,"EmailURIUniversalCommunication"),"URIID"));
+  }
+  function vat(tax) {
+    if (value(one(tax,"TypeCode"))!=="VAT") invalid();
+    value(one(tax,"CategoryCode"));
+    const rate=value(one(tax,"RateApplicablePercent"));
+    if (!/^\d{1,3}(?:\.\d{1,6})?$/.test(rate) || Number(rate)>100) invalid();
+  }
+  for (const tax of many(st,"ApplicableTradeTax")) {
+    vat(tax); value(one(tax,"BasisAmount")); value(one(tax,"CalculatedAmount"));
+    opt(tax,"ExemptionReason"); opt(tax,"ExemptionReasonCode");
+  }
+  for (const line of many(tx,"IncludedSupplyChainTradeLineItem")) {
+    value(one(one(line,"AssociatedDocumentLineDocument"),"LineID"));
+    const product=one(line,"SpecifiedTradeProduct");
+    value(one(product,"Name")); opt(product,"Description");
+    const quantity=one(one(line,"SpecifiedLineTradeDelivery"),"BilledQuantity");
+    value(quantity);
+    if (!quantity.getAttribute("unitCode")?.trim()) invalid();
+    const price=one(one(line,"SpecifiedLineTradeAgreement"),"NetPriceProductTradePrice");
+    value(one(price,"ChargeAmount"));
+    const base=opt(price,"BasisQuantity");
+    if (base) {
+      value(base);
+      if (base.getAttribute("unitCode")!==quantity.getAttribute("unitCode")) invalid();
+    }
+    const settlement=one(line,"SpecifiedLineTradeSettlement");
+    vat(one(settlement,"ApplicableTradeTax"));
+    value(one(one(settlement,"SpecifiedTradeSettlementLineMonetarySummation"),"LineTotalAmount"));
+  }
+}
+
 const stornoWerkzeug = (() => {
   const basis = "urn:un:unece:uncefact:data:standard:";
   const ns = {rsm:basis+"CrossIndustryInvoice:100",ram:basis+"ReusableAggregateBusinessInformationEntity:100",
@@ -7215,9 +7469,9 @@ const stornoWerkzeug = (() => {
       steuer, kennung:wert(p,"ID"), email:wert(kontakt,"EmailURIUniversalCommunication","URIID") || (id?.getAttribute("schemeID") === "EM" ? id.textContent.trim() : "")};
   }
   function lese(bytes) {
-    const xml = new TextDecoder("utf-8",{fatal:true}).decode(bytes);
-    if (bytes.length > 4e6 || /<!DOCTYPE/i.test(xml)) throw new Error(tr("Diese XML-Datei wird nicht unterstützt.","Unsupported XML file."));
-    const d = new DOMParser().parseFromString(xml,"application/xml"), root = d.documentElement;
+    const unlesbar = () => Error(tr("Diese XML-Datei wird nicht unterstützt.","Unsupported XML file."));
+    if (bytes.length > 4e6) throw unlesbar();
+    const {doc:d,root} = leseArchivDokument(bytes, unlesbar);
     const header = kinder(root,"ExchangedDocument","rsm")[0], ctx = kinder(root,"ExchangedDocumentContext","rsm")[0];
     const tx = kinder(root,"SupplyChainTradeTransaction","rsm")[0], ag = knoten(tx,"ApplicableHeaderTradeAgreement");
     const st = knoten(tx,"ApplicableHeaderTradeSettlement"), sum = knoten(st,"SpecifiedTradeSettlementHeaderMonetarySummation");
@@ -7231,14 +7485,8 @@ const stornoWerkzeug = (() => {
       knoten(st,"SpecifiedTradeAllowanceCharge") || knoten(st,"PayeeTradeParty") || knoten(st,"ReceivableSpecifiedTradeAccountingAccount") ||
       knoten(st,"SpecifiedLogisticsServiceCharge") || knoten(st,"SpecifiedTradeSettlementFinancialCard") ||
       ["TotalPrepaidAmount","ChargeTotalAmount","AllowanceTotalAmount","RoundingAmount"].some(k => knoten(sum,k) && cent(wert(sum,k))!==0n)) fehler();
-    // Nur einen eindeutigen Beleg stornieren. Bei doppelten Kopfdaten würden
-    // sonst andere Beträge oder Parteien in der XML stehen als im Ausdruck.
-    if (kinder(root,"ExchangedDocument","rsm").length!==1 || kinder(root,"SupplyChainTradeTransaction","rsm").length!==1 ||
-        kinder(tx,"ApplicableHeaderTradeSettlement").length!==1 || kinder(tx,"ApplicableHeaderTradeAgreement").length!==1 ||
-        kinder(st,"SpecifiedTradeSettlementHeaderMonetarySummation").length!==1 ||
-        ["ID","TypeCode","IssueDateTime"].some(k=>kinder(header,k).length!==1) ||
-        ["SellerTradeParty","BuyerTradeParty"].some(k=>kinder(ag,k).length!==1) ||
-        ["LineTotalAmount","TaxBasisTotalAmount","GrandTotalAmount","DuePayableAmount"].some(k=>kinder(sum,k).length!==1)) fehler();
+    checkArchiveFields(root, ns, fehler);
+    checkCreditFields(root, ns, profil==="xrechnung", fehler);
     const A = partei(knoten(ag,"SellerTradeParty")), E = partei(knoten(ag,"BuyerTradeParty"));
     const steuern = kinder(st,"ApplicableTradeTax"), t = steuern[0];
     const rate = wert(t,"RateApplicablePercent"), kategorie = wert(t,"CategoryCode"), steuergrund = wert(t,"ExemptionReason");
@@ -7449,16 +7697,7 @@ async function stornoAusgabe(format) {
       });
       return true;
     };
-    // Lokale Dateien dürfen je nach Browser keine Web Locks anfordern.
-    // Nach Beginn eines Downloads niemals den Vorgang automatisch wiederholen.
-    let gestartet=false, abgelegt;
-    try {
-      if (navigator.locks?.request) abgelegt=await navigator.locks.request(SCHLUESSEL+".storno",()=>{
-        gestartet=true;
-        return speichern();
-      });
-    } catch (x) { if (gestartet) throw x; }
-    if (!gestartet) abgelegt=await speichern();
+    const abgelegt = await withOutputLock(SCHLUESSEL+".storno", speichern);
     if (abgelegt && format==="pdf") await angebotArchiv(a.xml,a.stamm+".xml");
   } catch (x) { status.textContent=String(x.message||x); }
   finally {stornoLaeuft=false; for(const b of knoepfe)b.disabled=false;}
@@ -7571,6 +7810,7 @@ function folderBookRows(data) {
       Object.keys(data).some(k=>!["format","version","empfaenger"].includes(k))) bookProblem("format");
   return data.empfaenger.map(row=>{
     if (!row || typeof row !== "object" || Object.entries(row).some(([k,v])=>!adressFelder.includes(k) || typeof v !== "string")) bookProblem("format");
+    if (row.endpunktschema && !["EM","0204"].includes(row.endpunktschema)) bookProblem("format");
     const a=adressDaten(row);
     if (!adressBrauchbar(a)) bookProblem("format");
     return a;
@@ -7628,6 +7868,13 @@ function serializeAddresses(rows) {
   if (new Blob([content]).size > addressFileLimit) bookProblem("size");
   return content;
 }
+async function readAddressText(file) {
+  // File.text() ersetzt defekte UTF-8-Sequenzen still durch U+FFFD. Vor dem
+  // Zusammenführen und vor dem Schreiben muss derselbe strenge Abgleich gelten.
+  const bytes = await file.arrayBuffer();
+  try { return new TextDecoder("utf-8",{fatal:true,ignoreBOM:true}).decode(bytes); }
+  catch { bookProblem("format"); }
+}
 async function readFolderBook(state) {
   const dir = state.dir;
   let handle;
@@ -7639,7 +7886,7 @@ async function readFolderBook(state) {
   const file = await handle.getFile();
   if (!file.size && state.newFile && state.newFile.stamp === file.lastModified && await handle.isSameEntry(state.newFile.handle)) return {raw:null,rows:new Map()};
   if (!file.size || file.size > addressFileLimit) bookProblem("format");
-  const raw = await file.text();
+  const raw = await readAddressText(file);
   try {
     const data = JSON.parse(raw.replace(/^\uFEFF/,""));
     const rows = folderBookRows(data);
@@ -7658,7 +7905,7 @@ async function writeFolderBook(state, old, content) {
     writer = await target.createWritable({mode:"exclusive"});
     // Änderungen durch andere Programme zwischen Lesen und Schreiben erkennen.
     const current = await target.getFile();
-    if (old === null ? current.size !== 0 || current.lastModified !== state.newFile.stamp : current.size > addressFileLimit || await current.text() !== old)
+    if (old === null ? current.size !== 0 || current.lastModified !== state.newFile.stamp : current.size > addressFileLimit || await readAddressText(current) !== old)
       bookProblem("conflict");
     await writer.write(content);
     if (state !== addressTarget) bookProblem("changed");

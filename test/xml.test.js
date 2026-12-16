@@ -629,3 +629,43 @@ test("Nullsteuersatz und Steuerbefreiung sind eigene Kategorien der Positionen u
   assert.equal((await E.erzeuge(ohneGrund, null, JETZT, true)).ok, false);
   assert.equal((await E.erzeuge(eingabe({absender:{ustsatz:"0"}}), null, JETZT, true)).ok, false);
 });
+
+test("Vollstorno prüft in der Quelle eindeutige Felder, Kalenderdaten, Währungen und XRechnungsangaben", async () => {
+  const {readFileSync} = require("node:fs");
+  const html = readFileSync(require("./kern.js").SEITE, "utf8");
+  const start = html.indexOf("function checkCreditFields("), end = html.indexOf("const stornoWerkzeug =", start);
+  assert.ok(start >= 0 && end > start);
+  const pruefe = new Function(html.slice(start, end)+"\nreturn checkCreditFields;")();
+  // Den XML-Leser dieses Tests als kleinen DOM-Adapter für die Quellprüfung verwenden.
+  function element(k) {
+    const [kuerzel, localName] = k.tag.split(":"), children = k.kinder.map(element);
+    return {
+      localName, namespaceURI:k.ns[kuerzel], children, childElementCount:children.length, textContent:k.text,
+      getAttribute:name=>k.attr[name] ?? null, hasAttribute:name=>Object.hasOwn(k.attr,name),
+      getElementsByTagNameNS(ns, name) {
+        return children.flatMap(c => [
+          ...(c.namespaceURI === ns && (name === "*" || name === c.localName) ? [c] : []),
+          ...c.getElementsByTagNameNS(ns, name)
+        ]);
+      }
+    };
+  }
+  for (const profil of ["xrechnung", "en16931"]) {
+    const {a} = await rechnung(profil);
+    const kontrolle = xml => {
+      const x = xmlLies(xml);
+      pruefe(element(x), x.ns, profil==="xrechnung", ()=>{ throw new Error("Quelle ungeeignet"); });
+    };
+    kontrolle(a.xmlText);
+    const fehler = [
+      a.xmlText.replace(/<ram:LineTotalAmount>[^<]+<\/ram:LineTotalAmount>/,"$&$&"),
+      a.xmlText.replace('currencyID="EUR"', 'currencyID="USD"'),
+      a.xmlText.replace(/format="102">\d{8}/,'format="102">20260230')
+    ];
+    if (profil === "xrechnung") fehler.push(a.xmlText.replace(/<ram:BuyerReference>[^<]+<\/ram:BuyerReference>/,""));
+    for (const xml of fehler) {
+      assert.notEqual(xml, a.xmlText);
+      assert.throws(()=>kontrolle(xml), /Quelle ungeeignet/);
+    }
+  }
+});
