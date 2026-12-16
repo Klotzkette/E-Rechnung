@@ -11,6 +11,10 @@
 3. Prüfen Sie den Brief über **Vergrößern** in der Vorschau. Auf dem Handy wechseln Sie oben mit **Formular**, **Vorschau** und **Ausgabe** zwischen den Ansichten.
 4. Mit **Nur PDF speichern** erhalten Sie die fertige Rechnung mit eingebetteter XML. Mit **PDF, Word und Excel speichern** erhalten Sie die Rechnung als ZUGFeRD-PDF mit eingebetteter XML sowie eine Word- und eine Excel-Datei.
 
+### Hell oder dunkel arbeiten
+
+Oben neben der Sprache wählen Sie **System**, **Hell** oder **Dunkel**. Auf dem Handy stehen dafür Bildschirm, Sonne und Mond. **System** folgt automatisch der Einstellung Ihres Geräts. Der Browser merkt sich Ihre Wahl, sofern lokaler Speicher verfügbar ist. Die Rechnungsseiten in der Vorschau und alle gespeicherten Dokumente behalten ihren weißen Hintergrund.
+
 ### Rechnungen und Adressen im Unterordner speichern
 
 Öffnen Sie die HTML-Datei in Chrome oder Edge auf dem Computer. Klicken Sie bei der ersten Ausgabe auf **Formularordner wählen** und wählen Sie den Ordner, in dem die HTML-Datei liegt. Der Browser verlangt eine ausdrückliche Schreibfreigabe. Verwenden Sie einen privaten Ordner, denn wer darauf Zugriff hat, kann auch die Adressdaten lesen.
@@ -51,11 +55,13 @@ Die lokale Nummernliste hilft, einen doppelten Vollstorno zu vermeiden. Sie merk
 
 ### Erklärung für Lehrtätigkeiten nach § 127 SGB IV
 
-Öffnen Sie **Erklärung nach § 127 SGB IV**, wenn Sie als Lehrkraft eine Zustimmung für die dort geregelte Übergangszeit abgeben möchten. Prüfen Sie, ob die Voraussetzungen auf Ihr Vertragsverhältnis zutreffen. Die Erklärung übernimmt Absender, Empfänger und Leistungszeitraum aus dem Formular. Bei Bedarf können Sie die Lehrperson gesondert eintragen.
+**Ohne Rechnung** öffnen Sie oben **Erklärung § 127 SGB IV**. Tragen Sie die Lehrperson, den Vertragspartner, das Datum der Erklärung und den Lehrtag oder Zeitraum ein. Thema und Anschriften sind optional. Prüfen Sie den Wortlaut und wählen Sie **PDF speichern** oder **Word speichern**. Eine Rechnungsnummer, Bankverbindung oder ein Honorar brauchen Sie dafür nicht.
 
-Die Erklärung enthält eine Namenszeile. Ein eigenes Unterschriftsbild können Sie unter **Unterschrift** laden und für die Erklärung gesondert auswählen.
+Das Fenster übernimmt vorhandene Angaben aus dem Formular. Sie können dort zum Beispiel eine andere Anschrift eintragen, ohne die Rechnung zu ändern. Wählen Sie vor dem Öffnen Deutsch oder Englisch. Ein unter **Unterschrift** geladenes Bild lässt sich auf Wunsch in die Erklärung einfügen.
 
-Mit **Nur Erklärung als PDF** oder **Nur Erklärung als Word** laden Sie die Erklärung auch ohne vollständige Rechnung herunter. Wenn Sie **Beim Speichern der Rechnung als separate PDF beilegen** wählen, erhalten Sie zwei eigenständige Dokumente. [Gesetzestext zu § 127 SGB IV](https://www.gesetze-im-internet.de/sgb_4/__127.html)
+**Zusammen mit der Rechnung** öffnen Sie im Formular **Erklärung nach § 127 SGB IV** und setzen den Haken bei **Beim Speichern der Rechnung als separate PDF beilegen**. Über **PDF und Erklärung speichern** erhalten Sie zwei getrennte PDF-Dateien. Die Erklärung liegt auch dem vollständigen Rechnungspaket bei. **Nur XML speichern** gibt weiterhin ausschließlich die Rechnungsdaten aus.
+
+Prüfen Sie, ob die gesetzlichen Voraussetzungen für Ihren Lehrauftrag erfüllt sind. [Gesetzestext zu § 127 SGB IV](https://www.gesetze-im-internet.de/sgb_4/__127.html)
 
 ### Schrift und Anordnung
 

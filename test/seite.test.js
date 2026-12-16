@@ -148,3 +148,74 @@ test("Lokale Arial: prüft Familie, Schnitt und Einbettungsrechte vor der PDF-Au
   assert.match(pdf, /\/BaseFont \/[A-Z]{6}\+ArialMT\b/);
   assert.match(pdf, /\/BaseFont \/[A-Z]{6}\+Arial-BoldMT\b/);
 });
+
+test("Darstellung folgt dem System, behält die Auswahl und funktioniert auch bei gesperrtem Speicher", () => {
+  const script = skripte.find(s => s.inhalt.includes('getElementById("themeMode")')).inhalt;
+  function fenster(wert, gesperrt = false) {
+    const buttons = ["auto","dark","light"].map(mode => ({
+      dataset:{mode},
+      closest:()=>buttons.find(b=>b.dataset.mode===mode),
+      setAttribute(name,state) { if (name === "aria-pressed") this.aktiv = state === "true"; }
+    }));
+    const events = {};
+    const on = (name,fn) => { events[name]=fn; };
+    const root = {dataset:{}};
+    const system = {matches:true, addEventListener:on};
+    const gruppe = {querySelectorAll:()=>buttons, addEventListener:on};
+    const speicher = {
+      getItem() { if (gesperrt) throw Error(); return wert; },
+      setItem(k,v) { if (gesperrt) throw Error(); wert = v; }
+    };
+    new Function("window","document","localStorage",script)(
+      {matchMedia:()=>system,addEventListener:on},
+      {documentElement:root,getElementById:()=>gruppe,addEventListener:on},
+      speicher);
+    assert.ok(root.dataset.theme);
+    events.DOMContentLoaded();
+    return {
+      pruefe(farbe, modus) {
+        assert.equal(root.dataset.theme,farbe);
+        assert.deepEqual(buttons.filter(b=>b.aktiv).map(b=>b.dataset.mode), [modus]);
+      },
+      waehle(mode) { events.click({target:buttons.find(b=>b.dataset.mode===mode)}); },
+      system(dunkel) { system.matches=dunkel; events.change(); },
+      lade:()=>fenster(wert,gesperrt)
+    };
+  }
+  for (const gesperrt of [false,true]) {
+    const f = fenster("unbekannt",gesperrt);
+    f.pruefe("dark","auto");
+    f.system(false);
+    f.pruefe("light","auto");
+    f.waehle("light");
+    f.system(true);
+    f.pruefe("light","light");
+    f.lade().pruefe(gesperrt ? "dark" : "light", gesperrt ? "auto" : "light");
+    f.waehle("dark");
+    f.system(false);
+    f.pruefe("dark","dark");
+    f.waehle("auto");
+    f.pruefe("light","auto");
+  }
+});
+
+test("§ 127 SGB IV lässt sich aus dem Schnellzugriff ohne Rechnungsdaten als PDF und Word ausgeben", async () => {
+  const {E,mittel} = lade();
+  const start = html.indexOf("async function lehrDatei(");
+  const ende = html.indexOf("async function erklaerungSpeichern(",start);
+  assert.ok(start > 0 && ende > start);
+  const erzeuge = new Function("ERechnung","ladeMittel",html.slice(start,ende)+"return lehrDatei;")(E,()=>mittel);
+  assert.ok(html.indexOf('id="lehrOeffnen"') > 0 && html.indexOf('id="lehrOeffnen"') < html.indexOf('id="angaben"'));
+  for (const sprache of ["de","en"]) {
+    const e = {sprache, datum:"2026-03-10", leistung_von:"2026-03-01", leistung_bis:"2026-03-02",
+      schrift:"times", ausstellungsort:"Bonn", absender:{name:"",ort:"Köln"}, empfaenger:{name:"Lernhaus"},
+      lehrerklaerung:{person:"Erika Muster", thema:"Kunst", wortlaut:["Absatz 1","Absatz 2"]}};
+    const pdf = await erzeuge(e,"pdf"), word = await erzeuge(e,"docx");
+    assert.equal(Buffer.from(pdf.bytes).subarray(0,5).toString(),"%PDF-");
+    assert.equal(Buffer.from(word.bytes).subarray(0,2).toString(),"PK");
+    const name = (sprache === "de" ? "Erklaerung" : "Declaration")+"-127-2026-03-10-Lernhaus";
+    assert.equal(pdf.name,name+".pdf");
+    assert.equal(word.name,name+".docx");
+    await assert.rejects(erzeuge({...e,leistung_bis:"2026-02-28"},"pdf"), /Beginn|start date|its start/);
+  }
+});
