@@ -5,8 +5,36 @@ Die Funktion ist experimentell. Zuerst eine Musterrechnung ausprobieren. Ein
 Namensbild, eine Zeitangabe oder ein PDF-Feld allein belegen keine qualifizierte
 elektronische Signatur (QES).
 
-Schnellstart unter Windows
----------------------------
+Kartenstart direkt aus der HTML-Datei (Windows, optional)
+---------------------------------------------------------
+1. Die gesamte ZIP in Ihren eigenen lokalen, dauerhaften Ordner entpacken.
+   Verwenden Sie aktuelles Python ab 3.12.4 mit dem Windows-Launcher „py“.
+   Den Ordner vor fremden Schreibzugriffen schützen. Keine Netzwerkordner,
+   umgeleiteten Ordner oder Verzeichnisse mit Prozentzeichen verwenden.
+2. Einmal Signatur\Kartenstart.cmd öffnen und 3 wählen. Bei der ersten
+   Installation mit J das Laden der Python-Pakete erlauben. Die Verknüpfung
+   nach Prüfung des angezeigten Ordners mit JA und der Eingabetaste bestätigen.
+3. Künftig E-Rechnung.html öffnen (im Quellarchiv docs/index.html).
+   Vor dem Ausfüllen oben „Kartenstart öffnen“ wählen. Eventuelle Rückfrage des Browsers oder von Windows
+   prüfen. Der Standardbrowser öffnet ein neues Formular mit „Kartenstart
+   aktiv“. Das Konsolenfenster während der Arbeit geöffnet lassen.
+   Die Eingaben des alten Tabs bleiben dort und werden nicht übertragen.
+4. Im neuen Formular „Leser und Karte prüfen“ wählen. Für die Signatur
+   SecSigner oder DATA Boreum verwenden. PIN nur am Leser bzw. in der
+   vertrauenswürdigen Signatursoftware eingeben. Zum Beenden im
+   Konsolenfenster Strg+C drücken.
+
+Die Einrichtung gilt nur für Ihr Windows-Benutzerkonto. Sie verknüpft
+erechnung-kartenstart://start mit dem lokalen Formularstart.
+Auch andere Webseiten können diesen Start anfragen. Der Link übergibt keine
+Rechnungsdaten. Er startet keine Unterschrift. Den direkten Kartenmodus
+über ein eigenes PKCS#11-Modul starten Sie weiter mit Option 2.
+Zum Entfernen vor dem Löschen oder Verschieben Kartenstart.cmd öffnen und
+4 mit JA bestätigen. Im neuen Ordner bei Bedarf wieder 3 wählen.
+Die folgende Anleitung beschreibt den manuellen Start ohne Verknüpfung.
+
+Manueller Start unter Windows
+-----------------------------
 1. Die ZIP vollständig in einen eigenen lokalen Ordner entpacken. Keine vertraulichen
    Rechnungen in geteilten oder automatisch synchronisierten Ordnern ablegen.
 2. Leser anschließen, die Signaturkarte in den Kontaktschacht stecken und im Ordner

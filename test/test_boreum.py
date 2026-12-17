@@ -113,6 +113,15 @@ class Boreum(unittest.TestCase):
                 if clicked:op.assert_not_called()
                 else:op.assert_called_once_with(folder)
 
+    def test_windows_requires_python_with_private_folder_permissions(self):
+        from pathlib import PureWindowsPath
+        for version in [(3, 10, 14), (3, 11, 9), (3, 12, 3)]:
+            with self.subTest(version=version), patch.object(boreum.sys, "version_info", version):
+                with self.assertRaisesRegex(ValueError, "Python-Version"):
+                    boreum._windows_folder(PureWindowsPath(r'C:\folder'))
+
+    # Die simulierten Laufwerke unabhängig von der Python-Version des Testsystems prüfen.
+    @patch.object(boreum.sys, "version_info", (3, 12, 4))
     def test_unsafe_windows_paths(self):
         from pathlib import PureWindowsPath
         m=Mock();m.GetDriveTypeW.return_value=4

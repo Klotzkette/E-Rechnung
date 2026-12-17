@@ -75,3 +75,18 @@ test("Der lokale Kartenstart erkennt die unveraenderte HTML-Datei", () => {
   const digest = crypto.createHash("sha256").update(file("docs/index.html")).digest("hex");
   assert.ok(file("Signatur/start.py").toString().includes("HTML_DIGEST = '" + digest + "'"));
 });
+
+test("Kartenstart verwendet nur feste Startlinks und verweist auf das passende Paket", () => {
+  const fs = require("node:fs"), path = require("node:path");
+  const read = name => fs.readFileSync(path.resolve(__dirname, "..", name), "utf8");
+  const html = read("docs/index.html");
+  const version = /^const VERSION = "([\d.]+)";$/m.exec(html)[1];
+  const scheme = /^SCHEME = '([^']+)'$/m.exec(read("Signatur/Startknopf.py"))[1];
+  const url = "https://github.com/Klotzkette/E-Rechnung/releases/download/v" + version + "/E-Rechnung-Signatur.zip";
+  for (const id of ["qesLaunchTop", "qesLaunch"]) {
+    const link = html.match(new RegExp('<a [^>]*id="' + id + '"[^>]*>'))[0];
+    assert.ok(link.includes('href="' + scheme + '://start"'));
+  }
+  assert.ok(html.includes('href="' + url + '"'));
+  assert.ok(read("README.md").includes("(" + url + ")"));
+});

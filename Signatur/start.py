@@ -19,7 +19,7 @@ from urllib.parse import urlsplit
 import webbrowser
 
 FORM_NAME = 'E-Rechnung.html'
-HTML_DIGEST = 'c1ce22fbb2d372f963a8b24ab07e2e0cf3f43a7669c35a3748f1d903719e82c1'
+HTML_DIGEST = '2fe111ad315472686298a7433a6d7d8143a20b65ae91a0a981a38845197950ac'
 MAX_PDF = 32 * 1024 * 1024
 MAX_FORM = 48 * 1024 * 1024
 

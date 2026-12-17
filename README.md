@@ -13,11 +13,19 @@
 
 ### PDF digital signieren
 
-**[Formular mit Kartenstart herunterladen (ZIP)](https://github.com/Klotzkette/E-Rechnung/archive/refs/tags/v3.0.zip)** · [Anleitung zu Kartenleser, SecSigner und DATA Boreum](Signatur/Anleitung.txt)
+**[Formular mit Kartenstart herunterladen (ZIP)](https://github.com/Klotzkette/E-Rechnung/releases/download/v3.1/E-Rechnung-Signatur.zip)** · [Anleitung zu Kartenleser, SecSigner und DATA Boreum](Signatur/Anleitung.txt)
 
 Die Signaturfunktion ist optional und experimentell. Ohne Zusatzinstallation können Sie über **PDF digital signieren → Extern signieren** ein leeres PDF-Signaturfeld vorbereiten. Wählen Sie **Unsichtbar** oder verschieben Sie den Rahmen in der Vorschau auf eine freie Stelle. Eine Datei mit **UNSIGNIERT** im Namen müssen Sie anschließend in einer Signaturanwendung signieren.
 
-Für den Gerätecheck entpacken Sie das vollständige ZIP in einen lokalen Ordner. Öffnen Sie unter Windows mit aktuellem Python **Signatur\Kartenstart.cmd** und wählen Sie **1**. Die Ersteinrichtung lädt nach Bestätigung Python-Pakete. Im neu geöffneten Browserfenster klicken Sie auf **PDF digital signieren → Leser und Karte prüfen**. Der lokale Helfer fragt den PC/SC-Dienst nach Lesern und eingelegten Karten. Das geht ohne PIN. Eine allein geöffnete HTML-Datei hat darauf keinen Zugriff.
+#### Kartenstart unter Windows
+
+1. **Einmal einrichten.** Entpacken Sie das vollständige ZIP in einen eigenen lokalen Ordner. Sie benötigen ein aktuelles Python ab 3.12.4 mit dem Windows-Launcher `py`. Öffnen Sie `Signatur\Kartenstart.cmd` und wählen Sie **3**. Bestätigen Sie beim ersten Start den Download der Python-Pakete mit **J**. Prüfen Sie den angezeigten Ordner und bestätigen Sie die Verknüpfung mit **JA**.
+2. **Im Alltag.** Öffnen Sie `E-Rechnung.html` per Doppelklick und klicken Sie **vor dem Ausfüllen** auf **Kartenstart öffnen**. Bestätigen Sie gegebenenfalls die Rückfrage im Browser. Arbeiten Sie im neuen Tab mit der Anzeige **Kartenstart aktiv**. Eingaben aus dem ersten Tab werden nicht übernommen.
+3. **Leser und Karte prüfen.** Stecken Sie die Karte ein und klicken Sie auf **Leser und Karte prüfen**. Der lokale Helfer fragt den PC/SC-Dienst ohne PIN nach Lesern und Karten. Lassen Sie das Konsolenfenster geöffnet, bis Sie fertig sind. Mit **Strg+C** beenden Sie den Helfer.
+
+Die Verknüpfung gilt für Ihr Windows-Benutzerkonto. Auch andere Webseiten können den Start anfragen. Der Link öffnet nur das Formular und übergibt keine Rechnungsdaten. Sie geben jede Signatur separat frei. Mit Option **4** in `Kartenstart.cmd` entfernen Sie die Verknüpfung. Option **1** startet den Helfer jederzeit manuell, auch ohne Einrichtung.
+
+#### Signaturverfahren
 
 - **SecSigner** öffnet auf Wunsch einen lokalen Web-Run-Auftrag. Prüfen Sie Rechnung und Zertifikat vor der Freigabe. Die Rückgabe setzt eine passende Installation und eine inkrementelle PAdES-Signatur im bestehenden Feld voraus.
 - **DATA Boreum** können Sie nach dem Export über **An DATA Boreum übergeben** aufrufen. Der Helfer speichert dafür nach Bestätigung eine zusätzliche PDF unter **Signaturauftraege**. Unter Windows nutzt er die registrierte Explorer-Aktion, falls verfügbar. Andernfalls ziehen Sie die PDF selbst in das Programm. Signieren und prüfen Sie die Datei dort.
