@@ -854,6 +854,20 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
 #qesPanel .field select {max-width:100%;text-overflow:ellipsis}
 #qesPanel .qesInfo a {color:var(--teal)}
 #qesDialog .tiny {color:var(--muted)}
+#qesStartBar {margin:0 0 16px;padding:12px 15px;border:1px solid var(--line);border-radius:11px;background:var(--paper);font-size:.89rem;line-height:1.55}
+.qesBarLine {display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}
+#qesLaunchTip {flex:1 1 190px}
+#qesHelpSwitch {border:0;box-shadow:none;background:none;padding:4px 0;color:var(--teal);font-size:.87rem;font-weight:600;min-height:32px;text-decoration:underline;text-underline-offset:3px}
+#qesLaunchHelp {border-top:1px solid var(--line);margin-top:11px;padding-top:5px}
+#qesStartBar #qesLaunchHelp p {margin:5px 0}
+#qesStartBar .qesLaunchButton,#qesPanel .qesLaunchButton {display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;color:white;background:#096451;border-radius:8px;padding:8px 13px;font-size:.92rem;font-weight:600;text-decoration:none;min-height:37px;box-sizing:border-box}
+#qesStartBar .qesLaunchButton:hover,#qesPanel .qesLaunchButton:hover {background:#0b5245}
+#qesStartBar .qesLaunchButton:focus-visible,#qesPanel .qesLaunchButton:focus-visible {outline:3px solid var(--teal);outline-offset:3px}
+#qesStartBar .qesLaunchButton svg {width:20px;height:20px;flex-shrink:0}
+#qesStartBar button {width:auto;white-space:normal}
+#qesStartBar[hidden],#qesStartBar [hidden],#qesPanel .qesLaunchButton[hidden]{display:none!important}
+:root[data-theme=dark] #qesStartBar .qesLaunchButton,:root[data-theme=dark] #qesPanel .qesLaunchButton {background:#85dac7;color:#102624}
+@media print{#qesStartBar,#qesPanel{display:none!important}}
 </style>
 </head>
 <body>
@@ -875,6 +889,18 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
   <div class="seitentitel"><h1 data-en="Create invoice">Rechnung erstellen</h1>
     <span class="marke" id="marke" title="Welches Profil die XML erhält" data-en-title="Which profile the XML uses">ZUGFeRD · EN 16931</span>
   </div>
+<div id="qesStartBar" hidden>
+  <div class="qesBarLine">
+    <a id="qesLaunchTop" class="qesLaunchButton" hidden rel="noopener noreferrer" href="erechnung-kartenstart://start" aria-describedby="qesLaunchTip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><rect x="6" y="9" width="5" height="6" rx="1"/><path d="M15 10h3m-3 4h3"/></svg><span id="qesTopLabel">Kartenstart öffnen</span></a>
+    <button id="qesScanTop" type="button" class="secondary" hidden>Leser und Karte prüfen</button>
+    <span id="qesLaunchTip"></span>
+    <button id="qesHelpSwitch" type="button" class="secondary" aria-expanded="false" aria-controls="qesLaunchHelp">Einrichtung</button>
+  </div>
+  <div id="qesLaunchHelp" hidden>
+    <p><a href="https://github.com/Klotzkette/E-Rechnung/releases/download/v3.1/E-Rechnung-Signatur.zip" rel="noopener noreferrer" target="_blank" data-en="Download the form with the card helper (ZIP)">Formular mit Kartenstart herunterladen (ZIP)</a></p>
+    <p id="qesRegisterInfo"></p><p id="qesWindowInfo"></p></div>
+</div>
+
   <div class="workspace-tools">
     <button type="button" id="archivOeffnen" aria-haspopup="dialog" aria-controls="archivDialog" aria-label="Rechnungsübersicht" data-en-aria-label="Invoice archive" class="with-icon"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 4h18v4H3z M5 8v12h14V8 M10 12h4"/></svg><span class="lang" data-en="Invoice archive">Rechnungsübersicht</span><span class="kurz" data-en="Invoices">Rechnungen</span></button>
     <button type="button" class="with-icon still" id="creditOpen" aria-controls="creditDialog" aria-haspopup="dialog" data-en="Create credit note"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5l-6 6 6 6 M3 11h11a6 6 0 016 6v2"/></svg>Storno erstellen</button>
@@ -1063,7 +1089,7 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
         <option value="secsigner">SecSigner · Test</option>
       </select>
     </div>
-    <div class="qesScanRow"><button class="secondary" type="button" id="qesScan" aria-controls="qesDevices">Leser und Karte prüfen</button><span id="qesScanDetails" class="hint"></span></div>
+    <div class="qesScanRow"><a class="qesLaunchButton" id="qesLaunch" href="erechnung-kartenstart://start" rel="noopener noreferrer" hidden>Kartenstart öffnen</a><button class="secondary" type="button" id="qesScan" aria-controls="qesDevices">Leser und Karte prüfen</button><span id="qesScanDetails" class="hint"></span></div>
     <div id="qesDevices" role="status" aria-live="polite"></div>
     <p id="qesNote" class="hint"></p>
     <div id="qesSettings" hidden>
@@ -1089,7 +1115,7 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
     </div>
     <details id="qesSetup" class="qesInfo"><summary id="qesInfoTitle">Karte und Fernsignatur einrichten</summary>
       <p class="hint" id="qesLocal"></p>
-      <p class="hint"><a href="https://github.com/Klotzkette/E-Rechnung/archive/refs/tags/v3.0.zip" rel="noopener noreferrer" target="_blank" data-en="Download local signing package (ZIP)">Paket mit Kartenstart herunterladen (ZIP)</a></p>
+      <p class="hint"><a href="https://github.com/Klotzkette/E-Rechnung/releases/download/v3.1/E-Rechnung-Signatur.zip" rel="noopener noreferrer" target="_blank" data-en="Download local signing package (ZIP)">Paket mit Kartenstart herunterladen (ZIP)</a></p>
       <p class="hint" id="qesRemote"></p>
       <a href="https://www.governikus.de/service/data-boreum-software-download/" target="_blank" rel="noopener noreferrer" id="qesLink">DATA Boreum</a> · <a href="https://seccommerce.com/download/SecSigner_Handbuch.pdf#page=31" target="_blank" rel="noopener noreferrer">SecSigner</a>
       <h3 id="qesRemoteTitle"></h3>
@@ -3480,7 +3506,7 @@ WFlaIAAAAAAAACSfAAAPhAAAtsNYWVogAAAAAAAAYpcAALeHAAAY2XBhcmEAAAAAAAMAAAACZmYAAPKn
    PDF/A-3b mit eingebetteter XML. Keine fremden Bibliotheken; läuft im Browser und in Node. */
 const ERechnung = (() => {
 "use strict";
-const VERSION = "3.0";
+const VERSION = "3.1";
 const MONATE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const LAENDER = {AT: "Österreich", CH: "Schweiz", FR: "Frankreich", NL: "Niederlande", BE: "Belgien", LU: "Luxemburg", IT: "Italien",
@@ -5681,7 +5707,7 @@ const QES = (() => {
   }
   scan.onclick=async()=>{
     if(probing)return;
-    if(!connected){lastCheck={};showDevices();$("qesSetup").open=true;return;}
+    if(!connected){lastCheck={};showDevices();$("qesSetup").open=true;if(windowsFile)expandHelp(true);return;}
     scan.disabled=probing=true;
     results.textContent=de("Suche läuft …","Checking …");
     try{
@@ -5714,6 +5740,42 @@ const QES = (() => {
     finally{transfer.disabled=false;}
   };
   function clearHandoff(){readyHandoff=null;transfer.hidden=true;}
+  // Only an explicit user gesture follows the OS link. No form values or paths in the URI.
+  const windowsFile=location.protocol==="file:" && !location.hostname &&
+    (/^Win/i.test(navigator.userAgentData?.platform||navigator.platform||"") || /Windows NT/i.test(navigator.userAgent));
+  const helpButton=$("qesHelpSwitch"), launchHelp=$("qesLaunchHelp");
+  function expandHelp(show) {
+    launchHelp.hidden=!show;helpButton.setAttribute("aria-expanded",String(show));
+  }
+  helpButton.onclick=()=>expandHelp(launchHelp.hidden);
+  function openReaderPanel(){
+    $("qesPanel").open=true;
+    $("qesPanel").scrollIntoView({block:"start"});
+    scan.click();
+  }
+  $("qesScanTop").onclick=openReaderPanel;
+  $("qesLaunchTop").addEventListener("click",()=>expandHelp(true));
+  $("qesLaunch").addEventListener("click",()=>{
+    if(!connected) {
+      $("qesSetup").open=true;
+      $("qesDevices").textContent=de("Öffnen im Browser bestätigen. Falls nichts geschieht, einmal Kartenstart.cmd starten und 3 wählen.","Confirm in the browser. If nothing happens, run Kartenstart.cmd once and choose 3.");
+    }
+  });
+  function launchLabels(){
+    $("qesStartBar").hidden=!(windowsFile||connected)||$("rechnungsformat").value==="xml";
+    $("qesLaunchTop").hidden=$("qesLaunch").hidden=helpButton.hidden=!windowsFile;
+    $("qesScanTop").hidden=!connected;
+    $("qesScanTop").textContent=de("Leser und Karte prüfen","Check reader and card");
+    $("qesTopLabel").textContent=$("qesLaunch").textContent=de("Kartenstart öffnen","Open card helper");
+    $("qesLaunchTip").textContent=connected?
+      de("Kartenstart aktiv. In diesem Fenster die Rechnung ausfüllen und signieren.","Card helper active. Complete and sign the invoice here."):
+      de("Vor dem Ausfüllen öffnen. Der Kartenstart öffnet ein neues Formular im Standardbrowser.","Open before filling in the invoice. The helper opens a new form in your default browser.");
+    helpButton.textContent=de("Einmalig einrichten","One-time setup");
+    $("qesRegisterInfo").textContent=de("ZIP vollständig entpacken. Unter Windows mit aktuellem Python im Ordner Signatur einmal Kartenstart.cmd öffnen, 3 wählen und mit JA bestätigen. Danach reicht der Knopf. Windows oder der Browser kann noch nachfragen.","Extract the whole ZIP. On Windows with a current Python installation, run Kartenstart.cmd in the Signatur folder once, choose 3 and type JA to confirm. Then use this button. Windows or the browser may ask for confirmation.");
+    $("qesWindowInfo").textContent=de("Ihre bisherigen Eingaben bleiben in diesem Tab. Der Startlink überträgt keine Daten. Zum Entfernen der Verknüpfung in Kartenstart.cmd die 4 wählen.","Your entries stay in this tab. The link carries no invoice data. To remove the link, choose 4 in Kartenstart.cmd.");
+    if(windowsFile) $("qesScanDetails").textContent=de("Nach der Einrichtung im neuen Tab prüfen","Check in the new tab after setup");
+  }
+
   function deviceLabels(){
     scan.textContent=de("Leser und Karte prüfen","Check reader and card");
     $("qesScanDetails").textContent=connected?de("Lokaler Gerätecheck ohne PIN","Local check without PIN"):de("Lokaler Kartenstart erforderlich","Local helper required");
@@ -5721,6 +5783,7 @@ const QES = (() => {
     $("qesRemoteTitle").textContent=de("Mit dem Handy freigeben","Approve on your phone");
     $("qesMobile").textContent=de("Mit registriertem authentigo starten Sie die Fernsignatur in beA. Der beA-Anhang erhält eine separate Signaturdatei (.p7s). Dieses Formular greift weder auf beA-Token noch auf Ihre PIN zu.","With authentigo registered, start remote signing in beA. Its attachment receives a separate signature (.p7s). This form does not access beA tokens or your PIN.");
     $("qesMobileLink").textContent=de("Kartenlos signieren mit beA und authentigo","Cardless signing with beA and authentigo");
+    launchLabels();
     if(!probing)showDevices();
   }
 
@@ -5752,7 +5815,7 @@ const QES = (() => {
     text("qesZoom","Im Dokument platzieren","Position on page");
     text("qesReset","Zurücksetzen","Reset position");
     text("qesInfoTitle","Karte und Fernsignatur einrichten","Card and remote signing setup");
-    text("qesLocal","ZIP entpacken und im Ordner Signatur den Kartenstart öffnen. Option 1 prüft den Leser und verbindet die Signatursoftware. Option 2 ergänzt den Direktzugriff mit einem passenden PKCS#11-Modul und geschützter PIN-Eingabe. Die Uhrzeit im Feld ist die Rechnerzeit. Einen separaten Zeitstempel gibt es nur mit eingerichtetem Dienst.","Extract the ZIP and start Kartenstart from the Signatur folder. Option 1 checks the reader and connects to your signing software. Option 2 adds direct card signing with a compatible PKCS#11 module and protected PIN entry. The displayed time is the computer clock. A separate timestamp requires a configured service.");
+    text("qesLocal","ZIP entpacken und im Ordner Signatur die Datei Kartenstart.cmd öffnen. Unter Windows richtet Option 3 den Startknopf ein. Option 4 entfernt die Verknüpfung. Option 1 prüft den Leser und verbindet die Signatursoftware. Option 2 ergänzt den Direktzugriff mit einem passenden PKCS#11-Modul und geschützter PIN-Eingabe. Die Uhrzeit im Feld ist die Rechnerzeit. Einen separaten Zeitstempel gibt es nur mit eingerichtetem Dienst.","Extract the ZIP and run Kartenstart.cmd in the Signatur folder. On Windows, option 3 sets up the launch button. Option 4 removes the link. Option 1 checks the reader and connects to your signing software. Option 2 adds direct card signing with a compatible PKCS#11 module and protected PIN entry. The displayed time is the computer clock. A separate timestamp requires a configured service.");
     text("qesRemote","Für die Fernsignatur „Extern signieren“ wählen. In DATA Boreum unter Extras → Einstellungen → BNotK den Fernsignaturdienst aktivieren. Für die lokale Karte wieder ausschalten. Unter PDF die Anzeige und „PDF/A kompatibel“ prüfen. Die Signatur umfasst das PDF samt eingebetteter XML. Getrennte Dateien wie die §-127-Erklärung bleiben unsigniert.","For remote signing, choose Sign externally and enable BNotK in DATA Boreum settings. Turn it off when using the local card. Check PDF/A and the appearance. The signature covers the PDF with its embedded XML. Separate files such as the declaration are unsigned.");
     text("qesLink","DATA Boreum","DATA Boreum");
     $("qesPosition").hidden=!visible;
