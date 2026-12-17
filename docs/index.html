@@ -545,7 +545,7 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
   .kopfhinweis {margin:17px 0 0;max-width:none;line-height:1.55;font-size:.88rem}
   .seitentitel {margin:11px 0 17px}
   .workspace-tools {margin-bottom:20px;padding:6px 9px;border-radius:10px;border:1px solid var(--line);background:#fff;box-shadow:var(--soft-shadow)}
-  .workspace-tools #bsp {margin-left:auto}
+  .workspace-tools #leer {margin-left:auto}
   .workspace-tools #leer {color:#62554f}
   #angaben>summary {border-radius:11px;border-top:0;font:normal 1.5rem/1.26 var(--serif);letter-spacing:-.025em}
   #angaben[open]>summary {border-bottom:1px solid var(--line);border-radius:11px 11px 0 0;background:#f8fbf9;padding-block:17px}
@@ -579,7 +579,7 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
   #po>div:first-child {margin-top:0}
   @media(max-width:899px){
     .workspace-tools {margin-bottom:6px}
-    .workspace-tools #bsp {margin-left:0}
+    .workspace-tools #leer {margin-left:0}
     .workspace-tools button {flex-grow:1}
     .vorschaurahmen {max-height:none}
     #erg .karte:not(.schwebt){max-height:none}
@@ -784,7 +784,7 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
   @media(max-width:1090px) {
     .workspace-tools {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
     .workspace-tools button {padding:8px;justify-content:flex-start}
-    .workspace-tools #bsp {margin-left:0}
+    .workspace-tools #leer {margin-left:0}
   }
   @media(max-width:690px) {
     .workspace-tools {grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -812,7 +812,6 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
   #qesPanel select {width:100%;margin-top:5px}
   #qesInfoTitle {color:var(--teal);font-weight:550;cursor:pointer}
   #qesPanel .qesInfo {margin-top:13px}
-  #qesLink {color:var(--teal);text-underline-offset:2px}
   #qesState {color:var(--teal);margin:10px 0 0;font-size:.85rem;font-weight:600}
   #qesState:empty {display:none}
   #qesState.warn {color:var(--err)}
@@ -860,7 +859,14 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
 #qesDialog .tiny {color:var(--muted)}
 #qesStartBar {margin:0 0 16px;padding:12px 15px;border:1px solid var(--line);border-radius:11px;background:var(--paper);font-size:.89rem;line-height:1.55}
 .qesBarLine {display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}
-#qesLaunchTip {flex:1 1 190px}
+#qesLaunchTip {flex:1 1 190px;overflow-wrap:anywhere}
+#qesLaunchTip strong {display:block}
+#qesLaunchTip.ready strong {color:var(--teal)}
+#qesLaunchHelp,#qesSetup {overflow-wrap:anywhere}
+.elsterCheck {margin:12px 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;line-height:1.45;font-size:.86rem}
+.elsterCheck a {color:var(--teal);font-weight:650;text-underline-offset:3px}
+.elsterCheck span {display:block;font-size:.82rem;margin-top:3px}
+@media print{.elsterCheck{display:none!important}}
 #qesHelpSwitch {border:0;box-shadow:none;background:none;padding:4px 0;color:var(--teal);font-size:.87rem;font-weight:600;min-height:32px;text-decoration:underline;text-underline-offset:3px}
 #qesLaunchHelp {border-top:1px solid var(--line);margin-top:11px;padding-top:5px}
 #qesStartBar #qesLaunchHelp p {margin:5px 0}
@@ -878,6 +884,19 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
 #invoiceFinalResult,#creditFinalResult {overflow-wrap:anywhere;line-height:1.5;max-width:100%;font-size:.94rem}
 @media (max-width:540px){.pocketActions button.secondary {flex:1 1 43%;min-width:0;min-height:46px}}
 
+  .workspace-tools {margin-bottom:8px}
+  .musterwahl,#bspHinweis {display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:8px 12px;border-radius:10px;font-size:.89rem;background:var(--pale);color:var(--deep);margin-bottom:16px}
+  .musterwahl strong {margin-right:4px}
+  .musterwahl button,#bspHinweis button {color:var(--teal);font-weight:600;background:transparent;border:1px solid var(--teal);font-size:.85rem}
+  :root .musterwahl :is(#bsp,#bspX)[aria-pressed=true],:root:not([data-theme="dark"]) :is(.musterwahl,#bspHinweis) button:hover {background:var(--teal);color:var(--pale)}
+  #bspZurueck {margin-left:auto}
+  #bspInfo {flex-basis:100%}
+  .muster-aktiv :is(.workspace-tools,.abschluss,#zielzeile,#folderBookState,#folderBookRetry,#zipBookText,#zipBook) {display:none!important}
+  @media(max-width:600px){
+    .musterwahl {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:8px;padding:8px}
+    .musterwahl :is(strong,#bspInfo,#bspZurueck) {grid-column:1/-1;margin:0}
+    .musterwahl button {padding:5px 2px;min-height:44px;font-size:.81rem}
+  }
 </style>
 </head>
 <body>
@@ -903,11 +922,11 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
   <div class="qesBarLine">
     <a id="qesLaunchTop" class="qesLaunchButton" hidden rel="noopener noreferrer" href="erechnung-kartenstart://start" aria-describedby="qesLaunchTip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><rect x="6" y="9" width="5" height="6" rx="1"/><path d="M15 10h3m-3 4h3"/></svg><span id="qesTopLabel">Kartenstart öffnen</span></a>
     <button id="qesScanTop" type="button" class="secondary" hidden>Leser und Karte prüfen</button>
-    <span id="qesLaunchTip"></span>
+    <span id="qesLaunchTip" role="status" aria-live="polite"></span>
     <button id="qesHelpSwitch" type="button" class="secondary" aria-expanded="false" aria-controls="qesLaunchHelp">Einrichtung</button>
   </div>
   <div id="qesLaunchHelp" hidden>
-    <p><a href="https://github.com/Klotzkette/E-Rechnung/releases/download/v3.2/E-Rechnung-Signatur.zip" rel="noopener noreferrer" target="_blank" data-en="Download the form with the card helper (ZIP)">Formular mit Kartenstart herunterladen (ZIP)</a></p>
+    <p><a href="https://github.com/Klotzkette/E-Rechnung/releases/download/v3.3/E-Rechnung-Signatur.zip" rel="noopener noreferrer" target="_blank" data-en="Download the form with the card helper (ZIP)">Formular mit Kartenstart herunterladen (ZIP)</a></p>
     <p id="qesRegisterInfo"></p><p id="qesWindowInfo"></p></div>
 </div>
 
@@ -916,8 +935,14 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
     <button type="button" class="with-icon still" id="creditOpen" aria-controls="creditDialog" aria-haspopup="dialog" data-en="Create credit note"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5l-6 6 6 6 M3 11h11a6 6 0 016 6v2"/></svg>Storno erstellen</button>
     <button type="button" id="lehrOeffnen" class="with-icon" aria-haspopup="dialog" aria-controls="lehrDialog" data-en="Section 127 SGB IV declaration"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h10l4 4v14H5z M14 3v5h5 M9 14l2 2 4-5"/></svg>Erklärung § 127 SGB IV</button>
     <button type="button" id="bookShortcut" aria-haspopup="dialog" data-en="Address book" class="with-icon"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 3h15v18H5z M3 7h4 M3 12h4 M3 17h4 M13 7a2 2 0 100 4 2 2 0 100-4 M9.5 16a3.5 3.5 0 017 0"/></svg>Adressbuch</button>
-    <button type="button" id="bsp" data-en="Load example" class="with-icon"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 20V4h11v5 M4 20h15v-4 M8 8h3 M8 12h2 M12 14l7-7 2 2-7 7-3 1z"/></svg>Beispiel laden</button>
     <button type="button" id="leer" data-en="Clear form" class="with-icon"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 10a8 8 0 11.6 6 M4 4v6h6"/></svg>Formular leeren</button>
+  </div>
+  <div class="musterwahl" role="group" aria-labelledby="bspTitel">
+    <strong id="bspTitel" data-en="Sample invoice">Musterrechnung</strong>
+    <button type="button" id="bsp" disabled aria-pressed="false" data-en="Try ZUGFeRD">ZUGFeRD testen</button>
+    <button type="button" id="bspX" disabled aria-pressed="false" data-en="Try XRechnung">XRechnung testen</button>
+    <button type="button" id="bspZurueck" hidden data-en="Back to my draft">Zurück zu meinen Eingaben</button>
+    <span role="status" id="bspInfo" hidden data-en="Test mode. Downloads only. No contacts or invoices will be saved.">Testmodus. Nur Downloads. Adressbuch und Rechnungsarchiv bleiben unverändert.</span>
   </div>
   <nav class="quick-access" aria-label="Schnellzugriff" data-en-aria-label="Quick access">
   <button type="button" class="with-icon" id="editJump" data-en="Form"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 20V4h11v5 M4 20h15v-4 M8 8h3 M8 12h2 M12 14l7-7 2 2-7 7-3 1z"/></svg>Formular</button>
@@ -1063,6 +1088,10 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
 </div>
 <aside class="ausgabe" aria-label="Vorschau und Export" data-en-aria-label="Preview and export">
   <section class="exportkarte">
+    <div id="bspHinweis" hidden>
+      <strong data-en="Sample invoice · Do not send or pay">Musterrechnung · Nicht versenden oder bezahlen</strong>
+      <button type="button" id="bspEnde" data-en="Back to my draft">Zurück zu meinen Eingaben</button>
+    </div>
     <div class="abschluss">
       <button type="button" class="haupt" id="invoiceFinal" aria-describedby="finalInfo" data-en="Finalize invoice">Rechnung finalisieren</button>
       <small id="finalInfo" data-en="Keep only the XML in the archive. Create PDF and Word copies later.">Nur XML archivieren. PDF und Word später aus der Rechnungsübersicht erzeugen.</small>
@@ -1091,6 +1120,7 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
   <button type="button" id="zipSave"></button>
   <span id="zipFeedback" role="status"></span>
 </div>
+<p id="elsterHinweis" class="elsterCheck pruefhinweis"><a href="https://www.elster.de/eportal/e-rechnung" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" data-en="Check XML or PDF in ELSTER ↗">XML oder PDF bei ELSTER prüfen ↗</a><span data-en="Choose the file yourself on ELSTER. The visual check does not establish full compliance.">Datei dort selbst auswählen. Die Sichtprüfung ist unverbindlich und bestätigt keine vollständige Konformität.</span></p>
 <div id="erg" role="status" aria-live="polite"></div>
   </section>
 <details id="qesPanel">
@@ -1130,12 +1160,10 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
     </div>
     <details id="qesSetup" class="qesInfo"><summary id="qesInfoTitle">Karte und Fernsignatur einrichten</summary>
       <p class="hint" id="qesLocal"></p>
-      <p class="hint"><a href="https://github.com/Klotzkette/E-Rechnung/releases/download/v3.2/E-Rechnung-Signatur.zip" rel="noopener noreferrer" target="_blank" data-en="Download local signing package (ZIP)">Paket mit Kartenstart herunterladen (ZIP)</a></p>
+      <p class="hint"><a href="https://github.com/Klotzkette/E-Rechnung/releases/download/v3.3/E-Rechnung-Signatur.zip" rel="noopener noreferrer" target="_blank" data-en="Download local signing package (ZIP)">Paket mit Kartenstart herunterladen (ZIP)</a></p>
       <p class="hint" id="qesRemote"></p>
-      <a href="https://www.governikus.de/service/data-boreum-software-download/" target="_blank" rel="noopener noreferrer" id="qesLink">DATA Boreum</a> · <a href="https://seccommerce.com/download/SecSigner_Handbuch.pdf#page=31" target="_blank" rel="noopener noreferrer">SecSigner</a>
       <h3 id="qesRemoteTitle"></h3>
       <p class="hint" id="qesMobile"></p>
-      <a id="qesMobileLink" target="_blank" rel="noopener noreferrer" href="https://onlinehilfe.bnotk.de/einrichtungen/zertifizierungsstelle/kundenportal/funktionen-im-kundenportal/kartenlos-signieren.html">authentigo</a>
     </details>
   </div>
 </details>
@@ -1183,8 +1211,7 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
     <p class="hinweis" data-en="Up to three A4 pages.">Bis zu drei A4-Seiten.</p>
   </section>
 </aside></div>
-<p id="elsterHinweis" class="pruefhinweis"><a href="https://www.elster.de/eportal/e-rechnung" target="_blank" rel="noopener noreferrer" data-en="View the invoice in the ELSTER viewer">Rechnung im ELSTER-Checker ansehen</a>.
-  <span data-en="For a visual check, choose your saved invoice XML file there at your own discretion.">Für eine Sichtprüfung wählen Sie dort auf eigene Verantwortung Ihre gespeicherte Rechnungs-XML aus.</span></p>
+
 </main>
 <dialog id="lehrDialog" class="archivfenster" aria-labelledby="soloTitel" aria-describedby="soloHinweis">
   <div class="adresskopf">
@@ -3527,7 +3554,7 @@ WFlaIAAAAAAAACSfAAAPhAAAtsNYWVogAAAAAAAAYpcAALeHAAAY2XBhcmEAAAAAAAMAAAACZmYAAPKn
    PDF/A-3b mit eingebetteter XML. Keine fremden Bibliotheken; läuft im Browser und in Node. */
 const ERechnung = (() => {
 "use strict";
-const VERSION = "3.2";
+const VERSION = "3.3";
 const MONATE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const LAENDER = {AT: "Österreich", CH: "Schweiz", FR: "Frankreich", NL: "Niederlande", BE: "Belgien", LU: "Luxemburg", IT: "Italien",
@@ -5363,7 +5390,7 @@ const po = $("po");
 let merk = {standardsMerken: false, absender: {}, letzte: "", empfaenger: [], nummern: []};   // was sich die Seite merkt; nummern: vergebene Rechnungsnummern {nr, an, am}; nach „Gemerktes löschen“ dazu geleert: Zeitpunkt
 let beispielAbsender = false, beispielBrief = false;        // Beispielangaben werden nicht gemerkt – weder der Absender noch Nummer und Empfänger des Beispielbriefs
 const BSP = {name: "Max Mustermann", zusatz: "Unternehmensberater", strasse: "Musterstraße 1", plz: "12345", ort: "Musterstadt", steuernummer: "12/345/67890",
-  iban: "DE89 3704 0044 0532 0130 00", kontakt: "Max Mustermann", telefon: "030 1234567", email: "max@mustermann.example"};
+  iban: "DE09 0000 0000 0000 0000 01", kontakt: "Max Mustermann", telefon: "030 23125 000", email: "max@mustermann.example"};
 let mittel = null;
 let fertig = null;                                          // Erfolgskarte samt Formularstand, aus dem sie entstand
 let bereit = false;                                         // vor dem Laden der gemerkten Angaben wird nichts gesichert
@@ -5680,7 +5707,7 @@ const QES = (() => {
   const method=$("qesMode"), style=$("qesStyle"), page=$("qesPage");
   const mode=()=> $("rechnungsformat").value==="xml" ? "off" : method.value;
   method.options[2].disabled=!local;
-  method.value="off";
+  method.value=local?"card":web?"secsigner":"off";
   $("qesStamp").checked=false;
   const W=180,H=46, edge=12, right=595.28-edge-W, bottom=841.89-edge-H;
   let index=null,placed=null,obstacles=[],drag=null;
@@ -5748,7 +5775,40 @@ const QES = (() => {
     if(!connected || !["open","readers","boreum"].includes(route))throw Error("Kartenstart");
     return fetch("/"+session+"/"+route,{method:"POST",body,headers,cache:"no-store",credentials:"omit",redirect:"error",referrerPolicy:"no-referrer"});
   }
+  function readerSummary(){
+    const node=$("qesLaunchTip"),d=lastCheck;
+    node.classList.remove("ready");
+    const title=document.createElement("strong");
+    title.textContent=de("Kartenstart aktiv","Card helper active");
+    node.replaceChildren(title);
+    if(probing||!d){node.append(de("Suche nach Leser und Karte …","Checking reader and card …"));return;}
+    if(d.error){node.append(de("Lokalen Helfer prüfen und erneut versuchen.","Check the local helper and try again."));return;}
+    if(d.pcsc!=="ok"||!d.readers.length){
+      node.append(d.pcsc!=="ok"?de("PC/SC nicht verfügbar. Smartcard-Dienst und Treiber prüfen.","PC/SC unavailable. Check the smart card service and driver."):
+        de("Kein Leser erkannt. Anschließen und erneut prüfen.","No reader detected. Connect it and check again."));
+      return;
+    }
+    const sct=r=>/reiner[\s_-]*sct|cyber[\s_-]*jack/i.test(r.name||"");
+    const inserted=d.readers.filter(r=>r.present===true);
+    const device=inserted.find(sct)||inserted[0]||d.readers.find(sct)||d.readers[0];
+    const label=device.name||de("Kartenleser","Card reader");
+    title.textContent=(sct(device)&&!/reiner/i.test(label)?"REINER SCT · ":"")+label;
+    if(!inserted.length){
+      node.append(device.present===false?de("Karte einstecken und erneut prüfen.","Insert your card and check again."):de("Kartenstatus unbekannt. Bitte erneut prüfen.","Card status unknown. Please check again."));
+      return;
+    }
+    title.append(de(" · Karte erkannt"," · Card detected"));
+    if(mode()==="card"&&(d.module!=="ready"||d.certificates!==1)){
+      node.append(de("Kein eindeutiges Signaturzertifikat. Details unter „Leser und Karte prüfen“.","No unique signing certificate. See Check reader and card."));return;
+    }
+    node.classList.add("ready");
+    if(inserted.length>1)node.append(de("Mehrere Karten. Zertifikat genau prüfen. ","Several cards detected. Check the certificate carefully. "));
+    node.append(mode()==="card"?de("PDF exportieren, Auftrag bestätigen und PIN am Leser eingeben.","Export the PDF, approve the request and enter your PIN on the reader."):
+      mode()==="secsigner"?de("PDF exportieren und in SecSigner freigeben.","Export the PDF and approve it in SecSigner."):
+      mode()==="external"?de("Externe Signatur ausgewählt.","External signing selected."):de("Digitale Signatur ausgeschaltet.","Digital signature disabled."));
+  }
   function showDevices(){
+    if(connected)readerSummary();
     const d=lastCheck;
     results.replaceChildren();
     function line(label,info,ok=false) {
@@ -5777,14 +5837,15 @@ const QES = (() => {
       "unavailable":de("Das gewählte Modul lässt sich nicht laden.","The selected module could not be loaded."),
       "no-cert":de("Kein geeignetes Signaturzertifikat verfügbar. Karte und PIN-Status in der Herstellersoftware prüfen.","No compatible signing certificate available. Check the card and PIN status in the vendor application."),
       "no-protected-path":de("Keine geschützte PIN-Eingabe gemeldet. Bitte über die Signatursoftware arbeiten.","No protected PIN entry reported. Use your signing application."),
-      "ready":de("Passende Zertifikate gefunden ("+d.certificates+"). QES-Status ungeprüft.","Compatible certificates found ("+d.certificates+"). QES status unverified.")
+      "ready":d.certificates>1?de("Mehrere Zertifikate. Bitte SecSigner verwenden und dort gezielt auswählen.","Multiple certificates. Use SecSigner to select the correct one."):de("Signaturzertifikat gefunden. QES-Status ungeprüft.","Signing certificate found. QES status unverified.")
     };
-    line(d.module==="none"?de("Signatursoftware","Signing software"):"PKCS#11",messages[d.module]||de("Modulprüfung fehlgeschlagen.","Module check failed."),d.module==="ready");
+    line(d.module==="none"?de("Signatursoftware","Signing software"):"PKCS#11",messages[d.module]||de("Modulprüfung fehlgeschlagen.","Module check failed."),d.module==="ready"&&d.certificates===1);
   }
   scan.onclick=async()=>{
     if(probing)return;
     if(!connected){lastCheck={};showDevices();$("qesSetup").open=true;if(windowsFile)expandHelp(true);return;}
     scan.disabled=probing=true;
+    readerSummary();
     results.textContent=de("Suche läuft …","Checking …");
     try{
       const answer=await bridgePost("readers");
@@ -5795,6 +5856,8 @@ const QES = (() => {
     }catch{lastCheck={error:true};}
     finally{scan.disabled=probing=false;showDevices();}
   };
+  // Only from a verified loopback session. This checks hardware, never signing in or requesting a signature.
+  if(connected) queueMicrotask(()=>scan.click());
   function handoff(pdf) {
     if(mode()!=="external"||!connected)return;
     readyHandoff={pdf,style:style.value};
@@ -5834,7 +5897,7 @@ const QES = (() => {
   $("qesLaunch").addEventListener("click",()=>{
     if(!connected) {
       $("qesSetup").open=true;
-      $("qesDevices").textContent=de("Öffnen im Browser bestätigen. Falls nichts geschieht, einmal Kartenstart.cmd starten und 3 wählen.","Confirm in the browser. If nothing happens, run Kartenstart.cmd once and choose 3.");
+      $("qesDevices").textContent=de("Falls nichts geschieht, im entpackten Ordner auf Kartenstart.cmd doppelklicken.","If nothing happens, double-click Kartenstart.cmd in the extracted folder.");
     }
   });
   function launchLabels(){
@@ -5843,12 +5906,11 @@ const QES = (() => {
     $("qesScanTop").hidden=!connected;
     $("qesScanTop").textContent=de("Leser und Karte prüfen","Check reader and card");
     $("qesTopLabel").textContent=$("qesLaunch").textContent=de("Kartenstart öffnen","Open card helper");
-    $("qesLaunchTip").textContent=connected?
-      de("Kartenstart aktiv. In diesem Fenster die Rechnung ausfüllen und signieren.","Card helper active. Complete and sign the invoice here."):
-      de("Vor dem Ausfüllen öffnen. Der Kartenstart öffnet ein neues Formular im Standardbrowser.","Open before filling in the invoice. The helper opens a new form in your default browser.");
-    helpButton.textContent=de("Einmalig einrichten","One-time setup");
-    $("qesRegisterInfo").textContent=de("ZIP vollständig entpacken. Unter Windows mit aktuellem Python im Ordner Signatur einmal Kartenstart.cmd öffnen, 3 wählen und mit JA bestätigen. Danach reicht der Knopf. Windows oder der Browser kann noch nachfragen.","Extract the whole ZIP. On Windows with a current Python installation, run Kartenstart.cmd in the Signatur folder once, choose 3 and type JA to confirm. Then use this button. Windows or the browser may ask for confirmation.");
-    $("qesWindowInfo").textContent=de("Ihre bisherigen Eingaben bleiben in diesem Tab. Der Startlink überträgt keine Daten. Zum Entfernen der Verknüpfung in Kartenstart.cmd die 4 wählen.","Your entries stay in this tab. The link carries no invoice data. To remove the link, choose 4 in Kartenstart.cmd.");
+    if(connected)readerSummary();
+    else $("qesLaunchTip").textContent=de("Erster Start? Im entpackten Ordner auf Kartenstart.cmd doppelklicken. Der Knopf öffnet nach der Einrichtung ein neues Formular.","First use? Double-click Kartenstart.cmd in the extracted folder. After setup the button opens a new form.");
+    helpButton.textContent=de("Knopf einrichten","Set up button");
+    $("qesRegisterInfo").textContent=de("Mit aktuellem Python unter Windows im Ordner Signatur einmal Startknopf-einrichten.cmd ausführen. Pfad prüfen und JA eingeben. Danach vor dem Ausfüllen auf „Kartenstart öffnen“ klicken.","With up-to-date Python on Windows, run Startknopf-einrichten.cmd in the Signatur folder once. Check the path and type JA. Then click Open card helper before filling in the form.");
+    $("qesWindowInfo").textContent=de("Kartenstart.cmd funktioniert auch ohne Verknüpfung. Eingaben aus diesem Tab bleiben hier. Zum Entfernen der Verknüpfung Startknopf-entfernen.cmd verwenden.","Kartenstart.cmd also works without the shortcut. Entries stay in this tab. Run Startknopf-entfernen.cmd to remove the shortcut.");
     if(windowsFile) $("qesScanDetails").textContent=de("Nach der Einrichtung im neuen Tab prüfen","Check in the new tab after setup");
   }
 
@@ -5858,7 +5920,6 @@ const QES = (() => {
     transfer.textContent=de("An DATA Boreum übergeben","Send to DATA Boreum");
     $("qesRemoteTitle").textContent=de("Mit dem Handy freigeben","Approve on your phone");
     $("qesMobile").textContent=de("Mit registriertem authentigo starten Sie die Fernsignatur in beA. Der beA-Anhang erhält eine separate Signaturdatei (.p7s). Dieses Formular greift weder auf beA-Token noch auf Ihre PIN zu.","With authentigo registered, start remote signing in beA. Its attachment receives a separate signature (.p7s). This form does not access beA tokens or your PIN.");
-    $("qesMobileLink").textContent=de("Kartenlos signieren mit beA und authentigo","Cardless signing with beA and authentigo");
     launchLabels();
     if(!probing)showDevices();
   }
@@ -5891,9 +5952,8 @@ const QES = (() => {
     text("qesZoom","Im Dokument platzieren","Position on page");
     text("qesReset","Zurücksetzen","Reset position");
     text("qesInfoTitle","Karte und Fernsignatur einrichten","Card and remote signing setup");
-    text("qesLocal","ZIP entpacken und im Ordner Signatur die Datei Kartenstart.cmd öffnen. Unter Windows richtet Option 3 den Startknopf ein. Option 4 entfernt die Verknüpfung. Option 1 prüft den Leser und verbindet die Signatursoftware. Option 2 ergänzt den Direktzugriff mit einem passenden PKCS#11-Modul und geschützter PIN-Eingabe. Die Uhrzeit im Feld ist die Rechnerzeit. Einen separaten Zeitstempel gibt es nur mit eingerichtetem Dienst.","Extract the ZIP and run Kartenstart.cmd in the Signatur folder. On Windows, option 3 sets up the launch button. Option 4 removes the link. Option 1 checks the reader and connects to your signing software. Option 2 adds direct card signing with a compatible PKCS#11 module and protected PIN entry. The displayed time is the computer clock. A separate timestamp requires a configured service.");
+    text("qesLocal","Leser anschließen, Karte einstecken und Kartenstart.cmd neben der HTML-Datei öffnen. Die Geräteprüfung startet automatisch. Für SecSigner ist Web-Run erforderlich. Direkter Kartenbetrieb setzt ein eingerichtetes PKCS#11-Modul und geschützte PIN-Eingabe voraus.","Connect the reader, insert your card and run Kartenstart.cmd next to the HTML file. The device check starts automatically. SecSigner requires Web-Run. Direct signing needs a configured PKCS#11 module and secure PIN entry.");
     text("qesRemote","Für die Fernsignatur „Extern signieren“ wählen. In DATA Boreum unter Extras → Einstellungen → BNotK den Fernsignaturdienst aktivieren. Für die lokale Karte wieder ausschalten. Unter PDF die Anzeige und „PDF/A kompatibel“ prüfen. Die Signatur umfasst das PDF samt eingebetteter XML. Getrennte Dateien wie die §-127-Erklärung bleiben unsigniert.","For remote signing, choose Sign externally and enable BNotK in DATA Boreum settings. Turn it off when using the local card. Check PDF/A and the appearance. The signature covers the PDF with its embedded XML. Separate files such as the declaration are unsigned.");
-    text("qesLink","DATA Boreum","DATA Boreum");
     $("qesPosition").hidden=!visible;
     $("qesPageWrap").hidden=!visible||pages.length<=1;
     $("qesHelp").textContent=(visible?de("Freie Stelle antippen oder Rahmen ziehen. Mit den Pfeiltasten fein verschieben. ","Tap a blank area or drag the frame. Use arrow keys for fine adjustment. "):de("Kein sichtbarer Stempel auf der Seite. ","No visible mark on the page. "))+
@@ -6401,6 +6461,8 @@ function rechne() {
   $("nurPDF").lastChild.data = e.lehrerklaerung
     ? tr("PDF und Erklärung speichern", "Save PDF and declaration") : tr("Nur PDF speichern", "Save PDF only");
   $("go").textContent = nurXML ? tr("XML, Word und Excel speichern", "Save XML, Word and Excel") : tr("PDF, Word und Excel speichern", "Save PDF, Word and Excel");
+  $("bsp").setAttribute("aria-pressed",String(!!eigenerEntwurf && !xr && !nurXML));
+  $("bspX").setAttribute("aria-pressed",String(!!eigenerEntwurf && xr));
   const m = $("marke"), info = $("profilhinweis");
   m.className = "marke" + (xr ? " xr" : "");
   m.textContent = nurXML ? "XRechnung · XML" : xr ? "ZUGFeRD · XRechnung" : "ZUGFeRD · EN 16931";
@@ -6615,6 +6677,7 @@ async function waehleZiel(bestehendenFreigeben = false) {
 // null bedeutet Browser-Download bzw. App, undefined bedeutet Abbruch. Die Bestätigung
 // im Dialog ist eine frische Nutzeraktion für den Ordnerdialog des Browsers.
 async function speicherZiel() {
+  if (eigenerEntwurf) return null;
   await zielBereit;
   if (!kannOrdner || downloadsGewaehlt) return null;
   if (browserOrdner) {
@@ -7372,6 +7435,7 @@ async function archivDownload(bytes, name, status) {
   status.textContent = r.ok ? tr("XML zum Download übergeben.", "XML sent to downloads.") : r.text;
 }
 function angebotArchiv(xml, name) {
+  if (eigenerEntwurf) return;
   const bytes = typeof xml === "string" ? new TextEncoder().encode(xml) : new Uint8Array(xml), dateiname = archivName(name);
   const frage = () => new Promise(resolve => {
     const dialog = $("archivFrage"), ja = $("archivJa"), nein = $("archivNein"), status = $("archivFrageStatus");
@@ -7660,7 +7724,7 @@ $("archivOrdner").onclick = async () => {
 
 async function erzeugen(bestaetigt, auswahl) {
   const nurRechnungsXML = auswahl === "xml" || auswahl === "final", nurPDF = auswahl === "pdf";
-  if (halbGetippt()) return;
+  if (halbGetippt() || (eigenerEntwurf && auswahl === "final")) return;
   zeige(karte("", tr("Rechnung wird erzeugt …", "Creating invoice …")));
   const nrVorher = $("nr").value;
   await lager.aendere();
@@ -7786,6 +7850,10 @@ async function rechnungSpeichern({e, a, dateien, ordner, bestaetigt, auswahl, nu
   // Erst nach allen Rückfragen signieren. Ein Abbruch darf keine unsignierte
   // Ersatzdatei, keinen Nummernverbrauch und keinen Archiveintrag auslösen.
   if (methode !== "off" && !QES.viaSoftware(methode)) {
+    if (eigenerEntwurf && !window.confirm(tr("Nur eine Musterrechnung. Wirklich mit Ihrer persönlichen Signatur signieren?", "This is a sample invoice. Sign it with your personal signature?"))) {
+      zeige(karte("warn",tr("Signatur abgebrochen.","Signing cancelled.")));
+      return;
+    }
     if (JSON.stringify(lies()) !== stand || JSON.stringify(QES.snapshot()) !== signaturStand) {
       zeige(karte("warn", tr("Eingaben geändert. Bitte Rechnung prüfen und erneut speichern.",
         "Details changed. Check the invoice and save again.")));
@@ -7806,7 +7874,7 @@ async function rechnungSpeichern({e, a, dateien, ordner, bestaetigt, auswahl, nu
       merk.nummern = [...merk.nummern.filter(x => x.nr !== a.nummer), {nr: a.nummer, an: a.empfaenger, am: heuteISO()}].slice(-500);
     });
   };
-  await lager.aendere(() => {
+  if (!musterBrief) await lager.aendere(() => {
     // Beim späteren PDF-Export keine gelöschte oder zwischenzeitlich korrigierte Anschrift wiederherstellen.
     if (!musterBrief && !adressVorher && !adressGeloescht) adressEintragen(e.empfaenger);
     if (merk.standardsMerken && !beispielAbsender) merk.absender = lies().absender;
@@ -7888,7 +7956,8 @@ async function rechnungSpeichern({e, a, dateien, ordner, bestaetigt, auswahl, nu
     window.open(url, "_blank", "noopener,noreferrer");
     setTimeout(() => URL.revokeObjectURL(url), 60000);
   }, "fassung"]);
-  knoepfe.push([tr("Nächste Rechnung", "Next invoice"), naechsteRechnung]);
+  if (eigenerEntwurf) knoepfe.push([tr("Zurück zu meinen Eingaben","Back to my draft"),musterBeenden]);
+  else knoepfe.push([tr("Nächste Rechnung", "Next invoice"), naechsteRechnung]);
   const art = !QES.viaSoftware(methode) && !fehler && !appWeg && !erstes?.fluechtig ? "gut" : "warn";
   const meldung = fehler ? tr("Speichern unvollständig – bitte Dateien prüfen", "Save incomplete – please check the files") : tr(`Rechnung ${a.nummer} erzeugt – ${a.profilText}`, `Invoice ${a.nummer} created – ${a.profilText}`);
   const k = karte(art, meldung, zeilen, knoepfe), hinweis = document.createElement("p");
@@ -7899,11 +7968,6 @@ async function rechnungSpeichern({e, a, dateien, ordner, bestaetigt, auswahl, nu
   const status = document.createElement("span");
   status.setAttribute("role", "status");
   k.appendChild(status);
-  const elsterHinweis = $("elsterHinweis").cloneNode(true);
-  elsterHinweis.removeAttribute("id");
-  if (!gespeichert.includes(a.namen.xml)) elsterHinweis.prepend(tr(
-    "Für die Sichtprüfung zuerst „XML speichern“ wählen. ", "For the visual check, select “Save XML” first. "));
-  k.appendChild(elsterHinweis);
   fertig = {karte: k, hinweis, art, nurRechnungsXML, signatur: e.signatur || null, stand: JSON.stringify({...e, signatur: undefined})};
   zeige(k);
   rechne();
@@ -7980,6 +8044,7 @@ function adressImport(zeilen) {
   }
   return konflikte;
 }
+let eigenerEntwurf = null; // Beide Muster kehren zum selben Entwurf zurück.
 let adressGeaendert = false, adressVorher = null, adressFolge = 0, adressBearbeitet = null;
 let adressGeloescht = null;
 function adressSpurZurueck() {
@@ -8006,7 +8071,7 @@ function adressErgaenzung(vorher, jetzt) {
     postFelder.every(f => !vorher[f] || adressVergleich(vorher[f]) === adressVergleich(jetzt[f]));
 }
 async function adressSpeichern(manuell=false, absender=false) {
-  if (!bereit || (!manuell && (!adressGeaendert || beispielBrief))) return;
+  if (eigenerEntwurf || !bereit || (!manuell && (!adressGeaendert || beispielBrief))) return;
   if (absender && beispielAbsender) {
     adressMeldung("adressAutoStatus","Bitte zuerst eigene Absenderdaten eintragen.","Enter your own sender details first.");
     return;
@@ -8237,39 +8302,90 @@ function beispielEin() {                                    // nur solange kein 
   for (const [f, w] of Object.entries(BSP)) $("a_" + f).value = w;
   beispielAbsender = true;
 }
-function beispiel() {
+// Keine echten Zahlungs- oder Kontaktdaten in die Muster übernehmen. Beim
+// Wechsel zwischen beiden Profilen bleibt immer der erste Entwurf erhalten.
+function musterModus(aktiv) {
+  document.body.classList.toggle("muster-aktiv",aktiv);
+  for (const id of ["bspInfo","bspZurueck","bspHinweis"]) $(id).hidden = !aktiv;
+  for (const id of ["adresseMerken","adressbuchOeffnen","absenderInsBuch","bookShortcut","archivOeffnen","creditOpen",
+    "invoiceFinal","standardMerken","sich","lad","vergiss","leer","lehrOeffnen","zipBook"]) $(id).disabled = aktiv;
+  if (aktiv) $("en").removeAttribute("list");
+  else $("en").setAttribute("list","bekannt");
+  clearTimeout(adressWartezeit);
   adressSpurZurueck();
-  erklaerungZuruecksetzen();
+  $("adressAutoStatus").textContent = "";
+  clearOutputBundle();
+  fertig = null;
+  $("erg").replaceChildren();
+  entmarke();
+}
+async function beispiel(xr) {
+  if (!bereit || laeuft) return;
+  await lager.kette;
+  if (laeuft) return;
+  eigenerEntwurf ??= {stand:zustand(), signatur, signaturURL, zeilen:[...po.children],
+    offen:$("angaben").open, merken:$("standardMerken").checked, adressVorher, adressGeloescht, adressGeaendert,
+    daten:datumsfelder.filter(f=>f.unvollstaendig()).map(f=>[f.text,f.text.value])};
+  musterModus(true);
+  $("standardMerken").checked = false;
+  $("erklaerungBeilegen").checked = false;
+  $("lehrperson").value = $("lehrthema").value = "";
   layoutPositionen = {}; layoutMeldung(true);
   setzeSignatur();
-  $("et").value = "";
+  $("rechnungsformat").value = xr ? "hybrid" : "zugferd";
+  $("et").value = xr ? "+49 30 23125 001" : "";
   $("endpunktschema").value = "EM";
   $("steuergrund").value = "";
-  $("lieferantennummer").value = "";
-  $("bestellnummer").value = "";
+  $("lieferantennummer").value = xr ? "TEST-100" : "";
+  $("bestellnummer").value = xr ? "TEST-202" : "";
+  $("schrift").value = "times";
+  $("an").value = ERechnung.standard(sprache).anrede;
+  zeigeAngaben({ustsatz:"19",form:"ich",zahlungsziel:"14"},true);
   beispielEin();
+  $("a_zusatz").value = tr("Unternehmensberater", "Business consultant");
   const h = heuteISO();
-  Object.assign($("en"), {value: "Beispiel GmbH"});
+  $("en").value = "Beispiel GmbH";
   beispielBrief = true;
   $("ez").value = tr("Buchhaltung", "Accounts payable");
   $("es").value = "Hauptstraße 5";
   $("ep").value = "10115";
   $("eo").value = "Berlin";
   $("el").value = "DE";
-  $("em").value = "rechnung@beispiel-gmbh.example";
-  $("re").value = "BEISPIEL-01";
-  if (!$("nr").value.trim()) $("nr").value = $("nummerMitJahr").checked ? "001" : heuteISO().slice(0,4) + "-001";
-  if (!$("da").value) $("da").value = h;
+  $("em").value = xr ? "rechnung@beispiel-gmbh.example" : "";
+  $("re").value = xr ? "BEISPIEL-01" : "";
+  $("nummerMitJahr").checked = false;
+  $("nr").value = xr ? "TEST-XR-001" : "TEST-ZF-001";
+  $("da").value = h;
   $("lv").value = h;
   $("lb").value = "";
   synchronisiereDaten(true);
-  $("le").value = tr("meine Beratung zur Einführung der E-Rechnung am ", "my e-invoicing consultation on ") + new Date(h).toLocaleDateString(tr("de-DE", "en-GB"), {day: "numeric", month: "long", year: "numeric", timeZone: "UTC"});
+  $("le").value = tr("die Beratung zur E-Rechnung (Musterrechnung, bitte nicht bezahlen)", "the e-invoicing consultation (sample invoice, do not pay)");
   po.replaceChildren();
   zeile({text: tr("Honorar", "Fee"), stunden: tr("2,5", "2.5"), satz: "120"});
   zeile({text: tr("Fahrtkosten", "Travel expenses"), betrag: tr("38,40", "38.40")});
-  entmarke();
-  $("erg").replaceChildren();
   rechne();
+}
+function musterBeenden() {
+  if (!eigenerEntwurf || laeuft) return;
+  const alt = eigenerEntwurf;
+  musterModus(false);
+  if (sprache !== alt.stand.sprache) wechsleSprache(alt.stand.sprache);
+  setze(alt.stand);
+  po.replaceChildren(...alt.zeilen); // Auch noch nicht abgerechnete Stundensätze erhalten.
+  setzeSignatur(alt.signatur,alt.signaturURL);
+  $("lehrsignatur").checked = alt.stand.lehrsignatur;
+  $("angaben").open = alt.offen;
+  $("standardMerken").checked = alt.merken;
+  beispielAbsender = alt.stand.beispielAbsender;
+  for (const [feld,wert] of alt.daten) {
+    feld.value = wert;
+    feld.dispatchEvent(new Event("input"));
+  }
+  ({adressVorher,adressGeloescht,adressGeaendert} = alt);
+  eigenerEntwurf = null;
+  rechne();
+  $("bsp").focus();
+  lager.aendere();
 }
 function zustand() {                                       // für das Weiterlaufen nach einer neuen Seitenfassung
   const f = {};
@@ -8305,9 +8421,9 @@ function zeigeAngaben(a, standard) {
   beispielAbsender = false;
 }
 async function abgleich() {                                // Gemerktes neu lesen; was sich anderswo geändert hat, gilt auch hier
-  if (!inApp && !lager.geht) return; // Ungesicherte Änderungen für einen Dateiexport erhalten.
+  if (eigenerEntwurf || (!inApp && !lager.geht)) return; // Ungesicherte Änderungen für einen Dateiexport erhalten.
   const neu = await lager.lade();
-  if (!ding(neu) || !Object.keys(neu).length) return;      // nichts gemerkt oder Speicher nicht erreichbar: eigenen Stand behalten
+  if (eigenerEntwurf || !ding(neu) || !Object.keys(neu).length) return;      // nichts gemerkt oder Speicher nicht erreichbar: eigenen Stand behalten
   const alt = merk, vorschlag = freie(), stand = ordne(neu), weg = (stand.geleert || 0) - (alt.geleert || 0);
   if (weg < 0) return;                                     // hier wurde „Gemerktes löschen“ gewählt, der Speicher hat es noch nicht: sein älterer Stand gilt nicht mehr
   merk = stand;
@@ -8440,6 +8556,7 @@ async function start(alt = {}) {
   $("standardMerken").checked = merk.standardsMerken;
   bereit = true;
   signalBookReady();
+  $("bsp").disabled = $("bspX").disabled = false;
   for (const f of A_FELDER) if (typeof merk.absender[f] === "string" && merk.absender[f] !== "") $("a_" + f).value = merk.absender[f];
   if (merk.absender.unterzeile === undefined) $("a_unterzeile").value = ERechnung.standard(sprache).unterzeile; else $("a_unterzeile").value = merk.absender.unterzeile;
   if (!$("a_zahlungsziel").value) $("a_zahlungsziel").value = ERechnung.STANDARD.zahlungsziel;
@@ -8461,9 +8578,9 @@ document.addEventListener("input", ev => {
   if (["layoutBearbeiten", "layoutFeld", "schrift"].includes(el.id)) return;
   if (!pruefeEingabe(el)) return;
   el.removeAttribute?.("aria-invalid");
-  if (el.id === "en") beispielBrief = false;               // wer den Empfänger selbst einträgt, schreibt eine echte Rechnung
+  if (!eigenerEntwurf && el.id === "en") beispielBrief = false;               // wer den Empfänger selbst einträgt, schreibt eine echte Rechnung
   if (el.id && el.id.startsWith("a_")) {
-    if (beispielAbsender && el.id.slice(2) in BSP) beispielAus(el.id);   // erst ein überschriebenes Beispielfeld beendet das Beispiel
+    if (!eigenerEntwurf && beispielAbsender && el.id.slice(2) in BSP) beispielAus(el.id);   // erst ein überschriebenes Beispielfeld beendet das Beispiel
     if (merk.standardsMerken && !beispielAbsender) lager.aendere(() => {
       if (merk.standardsMerken && !beispielAbsender) merk.absender = lies().absender;
     });
@@ -8498,6 +8615,7 @@ function adressWaehlen(a) {
   adressVorher = {...a};
 }
 $("en").addEventListener("change", () => {
+  if (eigenerEntwurf) return;
   const treffer=merk.empfaenger.filter(x=>x.name===$("en").value);
   if (treffer.length !== 1) return;
   const k = treffer[0];
@@ -8526,6 +8644,7 @@ $("sprache").addEventListener("change", () => {
     return;
   }
   wechsleSprache(wahl);
+  if (eigenerEntwurf) return;
   lager.aendere(() => {
     if (typeof merk.absender.stundensatz === "string")
       merk.absender.stundensatz = ERechnung.zahlWechseln(merk.absender.stundensatz, merk.sprache || "de", wahl);
@@ -9043,7 +9162,10 @@ $("nurPDF").addEventListener("click", ev => speichern(undefined, ev, "pdf"));
 $("go").addEventListener("click", ev => speichern(undefined, ev));
 $("go").addEventListener("keydown", ev => { if (ev.repeat) ev.preventDefault(); });   // eine gehaltene Eingabetaste löst nur einmal aus
 $("pp").addEventListener("click", () => { zeile(); rechne(); });
-$("bsp").addEventListener("click", () => mitRueckweg(tr("Beispiel eingesetzt.", "Example loaded."), beispiel));
+$("bsp").addEventListener("click", () => beispiel(false));
+$("bspX").addEventListener("click", () => beispiel(true));
+$("bspZurueck").addEventListener("click", musterBeenden);
+$("bspEnde").addEventListener("click", musterBeenden);
 $("leer").addEventListener("click", () => mitRueckweg(tr("Formular geleert.", "Form cleared."), naechsteRechnung));
 $("standardMerken").addEventListener("change", ev => {
   const merken = ev.target.checked;
@@ -9350,7 +9472,6 @@ const initialBookReady = new Promise(resolve=>{signalBookReady=resolve;});
 document.addEventListener("formularsprache",labelStorage);
 document.querySelector(".eingaben").addEventListener("input",clearOutputBundle);
 $("leer").addEventListener("click",clearOutputBundle);
-$("bsp").addEventListener("click",clearOutputBundle);
 // Final gibt die XML nur nach einer ausdrücklichen Benutzeraktion an andere Apps weiter.
 window.invoicePocket = (() => {
   const text = tr;
@@ -9535,7 +9656,7 @@ window.invoicePocket = (() => {
 const zielBereit = ladeZiel();
 initialisiereDaten();
 const hot = window.claude?.hot;
-hot?.snapshot?.(zustand);
+hot?.snapshot?.(() => eigenerEntwurf?.stand || zustand());
 if (hot?.ready) hot.ready(start); else start(hot?.data ?? {});
 })();
 </script>

@@ -8,6 +8,7 @@ import hashlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import io
 import json
+import os
 from pathlib import Path
 import re
 import secrets
@@ -19,7 +20,7 @@ from urllib.parse import urlsplit
 import webbrowser
 
 FORM_NAME = 'E-Rechnung.html'
-HTML_DIGEST = '2bef124e20318023f1f8b19eccdf8b2da564b15f3a291b0d97429912845a4ee1'
+HTML_DIGEST = '6eb916ce462808f4af89d8b6b4295d56253ffe276349222386cb30d7a33eca70'
 MAX_PDF = 32 * 1024 * 1024
 MAX_FORM = 48 * 1024 * 1024
 
@@ -458,15 +459,92 @@ def get_font(html):
     return base64.b64decode(b''.join(face[1].split()), validate=True)
 
 
+def _trusted_module(value):
+    """Nur ein vom Benutzer ausdrücklich eingerichteter lokaler Herstellerpfad."""
+    from boreum import _check_path, _windows_folder
+    path = Path(value)
+    if not path.is_absolute() or str(path).startswith(('//', '\\\\')):
+        raise ValueError
+    if sys.platform == 'win32':
+        if path.suffix.casefold() != '.dll' or ':' in str(path)[2:]:
+            raise ValueError
+        _windows_folder(path.parent)
+        _check_path(path.parent)
+        import stat
+        if path.lstat().st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+            raise ValueError
+    path = path.resolve(strict=True)
+    if not path.is_file() or str(path).startswith(('//', '\\\\')):
+        raise ValueError
+    return str(path)
+
+
+def _automatic_mode(module):
+    """Nur Geräte und öffentliche Zertifikate lesen, niemals anmelden oder signieren."""
+    from reader import scan_readers
+    if module:
+        try:
+            env = Path(__file__).resolve().parent / '.sec-env'
+            if (not (sys.stdin and sys.stdin.isatty())
+                    or not (env / 'karte-bereit.txt').is_file() or not env.samefile(sys.prefix)):
+                raise ValueError
+            module = _trusted_module(module)
+        except (ValueError, OSError, RuntimeError):
+            print('Direkter Kartenstart nicht möglich. Kartenumgebung, Herstellerpfad und Konsole prüfen.')
+            module = None
+    status = scan_readers(module)
+    if status['pcsc'] != 'ok':
+        print('PC/SC nicht verfügbar. Bitte den Smartcard-Dienst und Lesertreiber prüfen.')
+    elif not status['readers']:
+        print('Kein Kartenleser erkannt. Bitte den Leser anschließen und im Formular erneut prüfen.')
+    for device in status['readers']:
+        name = _text(device['name'])
+        brand = 'REINER SCT' if re.search(r'reiner[\s_-]*sct|cyber[\s_-]*jack', name, re.I) else 'Kartenleser'
+        state = {True: 'Karte eingelegt', False: 'Bitte Karte einstecken', None: 'Status unbekannt'}
+        print(brand, '·', name, '·', state[device['present']])
+    if not module:
+        return None
+    if status['module'] == 'unavailable':
+        print('Der eingerichtete PKCS#11-Treiber ist nicht verfügbar. Start mit Signatursoftware.')
+        return None
+    print('Direkter Kartenmodus. Geeignete Signaturzertifikate:', status['certificates'])
+    if status['certificates'] > 1:
+        print('Mehrere Signaturzertifikate. Bitte nur eine passende Karte verwenden.')
+    return module
+
+
+def _certificate(module, automatic, signer_name):
+    from reader import signing_options
+    status, choices = signing_options(module)
+    if status != 'ready' or not choices:
+        raise Hinweis('Kein geeignetes Signaturzertifikat mit geschützter PIN-Eingabe gefunden.')
+    if automatic and len(choices) != 1:
+        raise Hinweis('Mehrere Signaturzertifikate gefunden. Bitte nur eine passende Karte verwenden '
+                      'oder in der Signatursoftware gezielt auswählen.')
+    for i, choice in enumerate(choices, 1):
+        print(f'[{i}]' if len(choices) > 1 else 'Signatur mit', _text(signer_name(choice.cert)),
+              '·', choice.cert.public_key.algorithm.upper(), '·', _text(choice.token_label),
+              '· gültig bis', choice.cert.not_valid_after.date())
+        print('    Zertifikat SHA-256', choice.fingerprint)
+    if len(choices) == 1:
+        return choices[0]
+    selected = input('Zertifikat auswählen (Nummer, sonst Abbruch): ').strip()
+    if selected not in map(str, range(1, len(choices) + 1)):
+        raise Hinweis('Zertifikatauswahl abgebrochen.')
+    return choices[int(selected) - 1]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--secsigner', action='store_true', help='SecSigner Web-Run über die installierte Anwendung')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--auto', action='store_true', help='Leser prüfen und eingerichteten Kartenweg öffnen')
+    mode.add_argument('--secsigner', action='store_true', help='SecSigner Web-Run über die installierte Anwendung')
     parser.add_argument('--modul', help='Absoluter Pfad zur vertrauenswürdigen PKCS#11-Bibliothek des Herstellers')
     parser.add_argument('--zeitstempel-url', help='Optionaler RFC-3161-Dienst mit HTTPS')
     args = parser.parse_args()
     if args.secsigner and (args.modul is not None or args.zeitstempel_url is not None):
         parser.error('SecSigner verwaltet Karte und Zeitstempel selbst. Bitte nur --secsigner angeben.')
-    if not args.secsigner and not sys.stdin.isatty():
+    if not (args.auto or args.secsigner) and not sys.stdin.isatty():
         parser.error('Bitte in einem eigenen Terminal mit Tastatureingabe starten.')
     tsa_url = args.zeitstempel_url
     if tsa_url is not None:
@@ -490,13 +568,19 @@ def main():
         return _run(make_server(html, css, webrun_callback=result_bytes,
                                 handoff_callback=lambda pdf: handoff(pdf, folder), **kwargs))
 
+    if args.auto:
+        configured = args.modul if args.modul is not None else os.environ.get('ERECHNUNG_PKCS11')
+        args.modul = _automatic_mode(configured)
+        args.secsigner = not args.modul
+        if args.secsigner and tsa_url is not None:
+            parser.error('Kein direkter Kartenmodus verfügbar. Bitte --zeitstempel-url weglassen.')
     if args.secsigner:
         print('Leserprüfung, DATA Boreum und SecSigner Web-Run. Aufträge sind zehn Minuten gültig.')
         print('Die Rechnung in der Signatursoftware prüfen und dort freigeben. Im Browser niemals die PIN eingeben.')
         return connect()
     font = get_font(html)
 
-    from card import available_certificates, protected_signer, CardError
+    from card import protected_signer, CardError
     from pades import signer_name, sign_document
     from pyhanko.sign.timestamps import HTTPTimeStamper
 
@@ -532,21 +616,7 @@ def main():
         print('  PDF SHA-256  ', hashlib.sha256(pdf).hexdigest())
         print('  Anzeige      ', {'hidden': 'unsichtbar', 'name': 'Name', 'date': 'Name und Datum',
                                    'time': 'Name, Datum und Uhrzeit'}[style], '(' + lang + ')')
-        choices = [c for c in available_certificates(module) if c.protected]
-        if not choices:
-            raise Hinweis('Kein geeignetes Signaturzertifikat mit geschützter PIN-Eingabe gefunden.')
-        for i, choice in enumerate(choices, 1):
-            print(f'[{i}]', _text(signer_name(choice.cert)), '·', choice.cert.public_key.algorithm.upper(),
-                  '·', _text(choice.token_label),
-                  '· gültig bis', choice.cert.not_valid_after.date())
-            print('    Zertifikat SHA-256', choice.fingerprint)
-        if len(choices) > 1:
-            selected = input('Zertifikat auswählen (Nummer, sonst Abbruch): ').strip()
-            if selected not in map(str, range(1, len(choices) + 1)):
-                raise Hinweis('Zertifikatauswahl abgebrochen.')
-            choice = choices[int(selected) - 1]
-        else:
-            choice = choices[0]
+        choice = _certificate(module, args.auto, signer_name)
         tsa = None
         if stamp:
             print('Externer Zeitstempel über', url.netloc)
@@ -577,6 +647,10 @@ def main():
 
 if __name__ == '__main__':
     try:
+        # Im isolierten Start fehlt der Skriptordner. Nur mitgelieferte
+        # Helfer von dort importieren, kein Arbeitsverzeichnis übernehmen.
+        if sys.flags.isolated:
+            sys.path.append(str(Path(__file__).resolve().parent))
         main()
     except (KeyboardInterrupt, EOFError):
         print('\nSitzung beendet.')

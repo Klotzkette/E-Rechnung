@@ -11,6 +11,12 @@
 3. Prüfen Sie den Brief über **Vergrößern** in der Vorschau. Auf dem Handy wechseln Sie oben mit **Formular**, **Vorschau** und **Ausgabe** zwischen den Ansichten.
 4. Mit **Nur PDF speichern** erhalten Sie die fertige Rechnung mit eingebetteter XML. Mit **PDF, Word und Excel speichern** erhalten Sie die Rechnung als ZUGFeRD-PDF mit eingebetteter XML sowie eine Word- und eine Excel-Datei.
 
+### Mit einer Musterrechnung ausprobieren
+
+Klicken Sie oben auf **ZUGFeRD testen** oder **XRechnung testen**. Beide Beispiele laden fiktive Absender-, Empfänger- und Leistungsdaten. Sie können die Angaben ändern und die Rechnung als PDF oder XML herunterladen. Das erste Beispiel nutzt das Profil EN 16931. Beim zweiten können Sie die XRechnung als eigene XML oder eingebettet im PDF testen.
+
+**Zurück zu meinen Eingaben** stellt Ihren Entwurf wieder her. Die Muster belegen keine Rechnungsnummer und werden weder im Adressbuch noch im Rechnungsarchiv abgelegt. Bitte keine Muster versenden oder bezahlen.
+
 ### Rechnung finalisieren
 
 Mit **Rechnung finalisieren** prüfen Sie die Eingaben und legen die Original-XML in der **Rechnungsübersicht** auf diesem Gerät ab. Mit **Storno finalisieren** geht das auch für eine Stornorechnung. Dabei entstehen keine zusätzlichen PDF-, Word- oder Excel-Dateien. Dieselbe XML wird nur einmal archiviert. Weicht der Inhalt bei derselben Belegnummer und demselben Aussteller ab, bleibt der frühere Beleg erhalten.
@@ -23,23 +29,23 @@ Prüfen Sie die Meldung nach dem Finalisieren. Wenn die App den lokalen Speicher
 
 ### PDF digital signieren
 
-**[Formular mit Kartenstart herunterladen (ZIP)](https://github.com/Klotzkette/E-Rechnung/releases/download/v3.2/E-Rechnung-Signatur.zip)** · [Anleitung zu Kartenleser, SecSigner und DATA Boreum](Signatur/Anleitung.txt)
+**[Formular mit Kartenstart herunterladen (ZIP)](https://github.com/Klotzkette/E-Rechnung/releases/download/v3.3/E-Rechnung-Signatur.zip)** · [Anleitung zu Kartenleser, SecSigner und DATA Boreum](Signatur/Anleitung.txt)
 
 Die Signaturfunktion ist optional und experimentell. Ohne Zusatzinstallation können Sie über **PDF digital signieren → Extern signieren** ein leeres PDF-Signaturfeld vorbereiten. Wählen Sie **Unsichtbar** oder verschieben Sie den Rahmen in der Vorschau auf eine freie Stelle. Eine Datei mit **UNSIGNIERT** im Namen müssen Sie anschließend in einer Signaturanwendung signieren.
 
 #### Kartenstart unter Windows
 
-1. **Einmal einrichten.** Entpacken Sie das vollständige ZIP in einen eigenen lokalen Ordner. Sie benötigen ein aktuelles Python ab 3.12.4 mit dem Windows-Launcher `py`. Öffnen Sie `Signatur\Kartenstart.cmd` und wählen Sie **3**. Bestätigen Sie beim ersten Start den Download der Python-Pakete mit **J**. Prüfen Sie den angezeigten Ordner und bestätigen Sie die Verknüpfung mit **JA**.
-2. **Im Alltag.** Öffnen Sie `E-Rechnung.html` per Doppelklick und klicken Sie **vor dem Ausfüllen** auf **Kartenstart öffnen**. Bestätigen Sie gegebenenfalls die Rückfrage im Browser. Arbeiten Sie im neuen Tab mit der Anzeige **Kartenstart aktiv**. Eingaben aus dem ersten Tab werden nicht übernommen.
-3. **Leser und Karte prüfen.** Stecken Sie die Karte ein und klicken Sie auf **Leser und Karte prüfen**. Der lokale Helfer fragt den PC/SC-Dienst ohne PIN nach Lesern und Karten. Lassen Sie das Konsolenfenster geöffnet, bis Sie fertig sind. Mit **Strg+C** beenden Sie den Helfer.
+1. Entpacken Sie das vollständige ZIP in einen eigenen lokalen Ordner. Installieren Sie bei Bedarf aktuelles Python ab 3.12.4 mit dem Windows-Launcher `py`.
+2. Schließen Sie den Leser an, stecken Sie die Karte ein und öffnen Sie **`Kartenstart.cmd`** neben der HTML-Datei. Beim ersten Start lädt das Skript die benötigten Python-Pakete in eine eigene lokale Umgebung. Im Browser sehen Sie den Leser und den Kartenstatus. Nach einem Kartenwechsel klicken Sie auf **Leser und Karte prüfen**.
+3. Erstellen Sie Ihre Rechnung und starten Sie den PDF-Export. Ohne eingerichtetes Kartenmodul ist SecSigner Web-Run voreingestellt. Klicken Sie auf **SecSigner öffnen**, prüfen Sie den Auftrag und geben Sie ihn dort frei. Eine erkannte Karte garantiert keine QES. Geben Sie die PIN niemals im Formular oder im Konsolenfenster ein. Beenden Sie den Helfer nach der Arbeit mit **Strg+C**.
 
-Die Verknüpfung gilt für Ihr Windows-Benutzerkonto. Auch andere Webseiten können den Start anfragen. Der Link öffnet nur das Formular und übergibt keine Rechnungsdaten. Sie geben jede Signatur separat frei. Mit Option **4** in `Kartenstart.cmd` entfernen Sie die Verknüpfung. Option **1** startet den Helfer jederzeit manuell, auch ohne Einrichtung.
+**Optional direkt aus der HTML starten.** Eine normale Webseite kann den PC/SC-Dienst von Windows nicht direkt ansprechen. Öffnen Sie einmal `Signatur\Startknopf-einrichten.cmd`, prüfen Sie den Pfad und bestätigen Sie mit **JA**. Klicken Sie künftig vor dem Ausfüllen auf **Kartenstart öffnen**. Der Link öffnet das Formular in einem neuen Tab. Eingaben aus dem alten Tab bleiben dort. Die Verknüpfung gilt für Ihr Windows-Konto. Andere Webseiten können den Start anfragen. Der Link übergibt keine Daten. Jede Signatur erfordert eine Freigabe. Mit `Signatur\Startknopf-entfernen.cmd` entfernen Sie die Verknüpfung.
 
 #### Signaturverfahren
 
 - **SecSigner** öffnet auf Wunsch einen lokalen Web-Run-Auftrag. Prüfen Sie Rechnung und Zertifikat vor der Freigabe. Die Rückgabe setzt eine passende Installation und eine inkrementelle PAdES-Signatur im bestehenden Feld voraus.
 - **DATA Boreum** können Sie nach dem Export über **An DATA Boreum übergeben** aufrufen. Der Helfer speichert dafür nach Bestätigung eine zusätzliche PDF unter **Signaturauftraege**. Unter Windows nutzt er die registrierte Explorer-Aktion, falls verfügbar. Andernfalls ziehen Sie die PDF selbst in das Programm. Signieren und prüfen Sie die Datei dort.
-- **Direkte Karte** ist mit Option **2** und einem geeigneten PKCS#11-Modul des Kartenanbieters möglich. Die PIN gehört ausschließlich an den geschützten Leser. Für [DGN-Signaturkarten](https://www.dgn.de/support/article/signatursoftware-fuer-dgn-signaturkarten/) das ECC-Zertifikat wählen.
+- **Direkte Karte** setzt ein geeignetes, ausdrücklich eingerichtetes PKCS#11-Modul des Kartenanbieters voraus. Die [Anleitung](Signatur/Anleitung.txt) erläutert die Einrichtung über `ERECHNUNG_PKCS11`. Bei mehreren geeigneten Zertifikaten stoppt die Automatik. Die PIN gehört ausschließlich an den geschützten Leser. Für [DGN-Signaturkarten](https://www.dgn.de/support/article/signatursoftware-fuer-dgn-signaturkarten/) das ECC-Zertifikat wählen.
 
 Der Kartenstart verwendet pro Sitzung eine eigene lokale Browseradresse. Sichern Sie Ihre Daten vorher und wählen Sie den Rechnungsordner erneut. Eine eingescannte Unterschrift oder die angezeigte Uhrzeit belegen weder eine QES noch einen qualifizierten Zeitstempel. Ein optionaler Zeitstempeldienst erhält einen Prüfwert der Signatur. Signaturprogramme können eigene Verbindungen aufbauen.
 
@@ -107,7 +113,7 @@ Sie können Leistungsbeschreibung, Nettobetrag, Umsatzsteuer und Gesamtbetrag in
 
 ## Rechnung bei ELSTER ansehen
 
-Nach dem Speichern finden Sie den ELSTER-Link direkt bei den erzeugten Dateien. Für die Sichtprüfung speichern Sie bei Bedarf über **„XML speichern“** die Rechnungs-XML. Öffnen Sie dann den Link und wählen Sie die XML-Datei bei ELSTER selbst aus. [E-Rechnung bei ELSTER ansehen](https://www.elster.de/eportal/e-rechnung)
+Klicken Sie bei der Ausgabe auf [XML oder PDF bei ELSTER prüfen](https://www.elster.de/eportal/e-rechnung). Wählen Sie dort selbst die gespeicherte Rechnungs-XML oder das ZUGFeRD-PDF aus. Das Formular übermittelt keine Rechnung an ELSTER. Die Anzeige dient der Sichtprüfung und belegt keine vollständige Konformität.
 
 <details>
 <summary>Anwendungsbereich und technische Prüfung</summary>

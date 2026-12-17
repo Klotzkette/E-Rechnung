@@ -100,40 +100,48 @@ def _probe(lib, platform):
         release(ctx)
 
 
-def _module_status(module_path):
+def signing_options(module_path):
+    """Lesend prüfen. Für Diagnose und Freigabe gelten dieselben Kriterien.
+
+    Die Zertifikate bleiben im lokalen Prozess. protected_signer wiederholt
+    die Kontrolle vor der PIN-Eingabe und nach der geschützten Anmeldung.
+    """
     if not module_path:
-        return 'none', 0
+        return 'none', []
     try:
         path = Path(module_path)
         if not path.is_absolute() or str(path).startswith(('//', '\\\\')):
-            return 'unavailable', 0
+            return 'unavailable', []
         import card
         # Derselbe Lock wie beim Signieren. Niemals parallel anmelden.
         with card._lock:
             try:
                 path, driver = card._module(path)
             except card.CardError:
-                return 'unavailable', 0
-            slots = {s.slot_id: s for s in driver.get_slots(token_present=True)}
+                return 'unavailable', []
+            present = list(driver.get_slots(token_present=True))
+            slots = {s.slot_id: s for s in present}
+            if len(slots) != len(present):
+                return 'error', []
             if not slots:
-                return 'no-card', 0
+                return 'no-card', []
             candidates = card.available_certificates(path)
             protected = [c for c in candidates if c.protected]
             if candidates and not protected:
-                return 'no-protected-path', 0
+                return 'no-protected-path', []
             # Der Signierer kann pro Token und Schlüssel-ID nur genau
             # ein öffentlich sichtbares Zertifikat eindeutig auswählen.
             matches = Counter((c.binding, c.key_id) for c in candidates)
-            count = 0
+            usable = []
             for choice in protected:
                 if matches[choice.binding, choice.key_id] != 1:
                     continue
                 slot = slots.get(choice.binding[1])
                 if slot is None:
-                    return 'error', 0
+                    return 'error', []
                 token = slot.get_token()
                 if card._binding(path, token) != choice.binding:
-                    return 'error', 0
+                    return 'error', []
                 if not token.flags & card.F.PROTECTED_AUTHENTICATION_PATH:
                     continue
                 if token.flags & (card.F.USER_PIN_LOCKED | card.F.USER_PIN_FINAL_TRY |
@@ -143,13 +151,18 @@ def _module_status(module_path):
                     card._mechanism(slot, choice.cert.public_key.algorithm)
                 except card.CardError:
                     continue
-                count += 1
-            return ('ready' if count else 'no-cert'), count
+                usable.append(choice)
+            return ('ready' if usable else 'no-cert'), usable
     except (ImportError, OSError):
-        return 'unavailable', 0
+        return 'unavailable', []
     except Exception:
         # Treiberfehler können lokale Pfade oder personenbezogene Daten enthalten.
-        return 'error', 0
+        return 'error', []
+
+
+def _module_status(module_path):
+    status, choices = signing_options(module_path)
+    return status, len(choices)
 
 
 def scan_readers(module_path=None):

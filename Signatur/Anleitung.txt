@@ -5,56 +5,44 @@ Die Funktion ist experimentell. Zuerst eine Musterrechnung ausprobieren. Ein
 Namensbild, eine Zeitangabe oder ein PDF-Feld allein belegen keine qualifizierte
 elektronische Signatur (QES).
 
-Kartenstart direkt aus der HTML-Datei (Windows, optional)
----------------------------------------------------------
-1. Die gesamte ZIP in Ihren eigenen lokalen, dauerhaften Ordner entpacken.
-   Verwenden Sie aktuelles Python ab 3.12.4 mit dem Windows-Launcher „py“.
-   Den Ordner vor fremden Schreibzugriffen schützen. Keine Netzwerkordner,
-   umgeleiteten Ordner oder Verzeichnisse mit Prozentzeichen verwenden.
-2. Einmal Signatur\Kartenstart.cmd öffnen und 3 wählen. Bei der ersten
-   Installation mit J das Laden der Python-Pakete erlauben. Die Verknüpfung
-   nach Prüfung des angezeigten Ordners mit JA und der Eingabetaste bestätigen.
-3. Künftig E-Rechnung.html öffnen (im Quellarchiv docs/index.html).
-   Vor dem Ausfüllen oben „Kartenstart öffnen“ wählen. Eventuelle Rückfrage des Browsers oder von Windows
-   prüfen. Der Standardbrowser öffnet ein neues Formular mit „Kartenstart
-   aktiv“. Das Konsolenfenster während der Arbeit geöffnet lassen.
-   Die Eingaben des alten Tabs bleiben dort und werden nicht übertragen.
-4. Im neuen Formular „Leser und Karte prüfen“ wählen. Für die Signatur
-   SecSigner oder DATA Boreum verwenden. PIN nur am Leser bzw. in der
-   vertrauenswürdigen Signatursoftware eingeben. Zum Beenden im
-   Konsolenfenster Strg+C drücken.
+Mit Karte starten · Windows
+---------------------------
+1. Die vollständige ZIP in einen eigenen lokalen Ordner entpacken. Er sollte
+   gegen fremde Schreibzugriffe geschützt sein. Keine Netzwerkordner, umgeleiteten
+   Ordner oder Verzeichnisse mit Prozentzeichen verwenden. Aktuelles Python
+   ab 3.12.4 mit Windows-Launcher „py“ wird empfohlen.
+2. Leser anschließen, Karte einstecken und neben der HTML auf Kartenstart.cmd
+   doppelklicken. Beim ersten Start lädt das Skript die benötigten Python-Pakete
+   in den Ordner Signatur\.sec-env. Dafür ist Internetzugriff erforderlich.
+   Das Fenster geöffnet lassen. Im Browser erscheint das Formular mit dem
+   Ergebnis der Leserprüfung. Nach einem Kartenwechsel erneut prüfen.
+3. Rechnung prüfen und PDF-Export starten. SecSigner Web-Run ist voreingestellt,
+   wenn kein direktes Kartenmodul eingerichtet ist. Auf „SecSigner öffnen“
+   klicken, die Rechnung prüfen und die Signatur dort freigeben. Die PIN nur
+   am Leser bzw. in der vertrauenswürdigen Signatursoftware eingeben. Die
+   Kartenerkennung allein bestätigt keine Signaturfähigkeit oder QES.
+4. Über „PDF digital signieren“ können Sie die Anzeige im PDF ändern, das
+   Feld verschieben oder die Signatur abschalten. Nur die geprüfte, signierte
+   Original-PDF weitergeben und separat aufbewahren. Am Ende den Kartenstart
+   im Konsolenfenster mit Strg+C beenden.
 
-Die Einrichtung gilt nur für Ihr Windows-Benutzerkonto. Sie verknüpft
-erechnung-kartenstart://start mit dem lokalen Formularstart.
-Auch andere Webseiten können diesen Start anfragen. Der Link übergibt keine
-Rechnungsdaten. Er startet keine Unterschrift. Den direkten Kartenmodus
-über ein eigenes PKCS#11-Modul starten Sie weiter mit Option 2.
-Zum Entfernen vor dem Löschen oder Verschieben Kartenstart.cmd öffnen und
-4 mit JA bestätigen. Im neuen Ordner bei Bedarf wieder 3 wählen.
-Die folgende Anleitung beschreibt den manuellen Start ohne Verknüpfung.
+Start aus der HTML-Datei · optional
+-----------------------------------
+Einmal Signatur\Startknopf-einrichten.cmd öffnen. Ordner prüfen, dann mit JA
+bestätigen. Künftig in der HTML-Datei vor dem Ausfüllen „Kartenstart öffnen“
+anklicken und die Rückfrage des Browsers prüfen. Der Standardbrowser öffnet
+ein neues Formular mit Geräteprüfung. Bisherige Eingaben bleiben im alten Tab.
+Die Verknüpfung gilt nur für Ihr Windows-Konto. Andere Webseiten können den
+Start anfragen. Es werden keine Daten aus dem Link übernommen. Jede Unterschrift
+erfordert eine Freigabe. Mit Signatur\Startknopf-entfernen.cmd entfernen Sie
+die Verknüpfung. Nach einem Umzug oder Update im neuen Ordner erneut einrichten.
 
-Manueller Start unter Windows
------------------------------
-1. Die ZIP vollständig in einen eigenen lokalen Ordner entpacken. Keine vertraulichen
-   Rechnungen in geteilten oder automatisch synchronisierten Ordnern ablegen.
-2. Leser anschließen, die Signaturkarte in den Kontaktschacht stecken und im Ordner
-   Signatur die Datei Kartenstart.cmd öffnen. Empfohlen wird eine aktuelle Python-
-   Version ab 3.12.4 mit dem Windows-Launcher „py“. Zur Ersteinrichtung lädt der
-   Kartenstart nach Ihrer Bestätigung Python-Pakete in eine eigene lokale Umgebung.
-3. Option 1 für den Gerätecheck, SecSigner und DATA Boreum wählen. Das gestartete
-   Fenster geöffnet lassen. Im neu geöffneten Browserfenster weiterarbeiten.
-4. Über der Vorschau „PDF digital signieren“ und „Leser und Karte prüfen“ wählen.
-   PC/SC meldet die Geräte und ob jeweils eine Karte steckt. Für diesen Schritt
-   werden keine PIN und kein Signaturauftrag benötigt. Nach einem Kartenwechsel
-   erneut prüfen. Bei fehlendem Leser den PC/SC-Dienst und Lesertreiber prüfen.
-   Ein erkannter Chip sagt noch nichts über die Signaturfähigkeit aus.
-5. Rechnung und Empfänger kontrollieren. Die Anzeige kann unsichtbar bleiben. Ein
-   sichtbares Feld lässt sich in der Vorschau und der Vergrößerung verschieben,
-   antippen oder mit den Pfeiltasten bewegen. Das Signaturprogramm bestimmt die
-   endgültige Darstellung. Die grafische Unterschrift entfällt im vorbereiteten PDF.
-6. Nur die geprüfte, signierte PDF weitergeben und diese Originaldatei aufbewahren.
-   Beim erneuten Export aus dem XML-Archiv geht die frühere Signatur nicht auf die
-   neue PDF über. Am Ende den Kartenstart mit Strg+C beenden.
+Muster und Sichtprüfung
+------------------------
+„ZUGFeRD“ oder „XRechnung“ bei den Musterrechnungen anklicken. Die Testdaten
+sind fiktiv. Die erzeugte XML oder das ZUGFeRD-PDF können Sie selbst unter
+https://www.elster.de/eportal/e-rechnung auswählen. Die Sichtprüfung ist
+unverbindlich und ersetzt keine technische oder rechtliche Prüfung.
 
 Der lokale Helfer verwendet pro Start eine neue Sitzungsadresse auf 127.0.0.1.
 Adresse geheim halten. Alte Browserdaten und Ordnerfreigaben sind dabei unter
@@ -114,11 +102,17 @@ verwenden. Dieser Ablauf hängt von der installierten Ausgabe und dem Vertrag ab
 
 C. Direkte Signatur mit einem PKCS#11-Modul
 -------------------------------------------
-Nur bei einem bekannten, vertrauenswürdigen Signaturmodul des Herstellers
-Option 2 wählen. Der Lesertreiber allein reicht nicht aus. Den absoluten Pfad
-der lokalen Herstellerbibliothek im Startfenster angeben. Ein solches Modul ist
-ausführbarer Programmcode. Die Webseite kann keinen Pfad vorgeben. Für eine
-DGN-Karte ohne bestätigtes Modul empfiehlt sich Option 1.
+Für die DGN-Karte genügt im Regelfall die bereits funktionierende Signatursoftware.
+Für den direkten Weg brauchen Sie zusätzlich zum Lesertreiber ein kompatibles
+PKCS#11-Modul Ihres Kartenanbieters. Nur eine ausdrücklich verifizierte lokale
+Hersteller-DLL verwenden. Diese Bibliothek führt Code auf Ihrem Rechner aus.
+Setzen Sie die Windows-Benutzervariable ERECHNUNG_PKCS11 auf den absoluten
+DLL-Pfad ohne Anführungszeichen. Danach Windows neu anmelden und einmal die
+Kartenstart.cmd öffnen. Sie richtet die Kartenunterstützung in .sec-env ein.
+Bei einem nicht ladbaren Modul öffnet sich der Weg über SecSigner. Ein
+unbrauchbares Zertifikat oder ein abgebrochener Auftrag löst keine weitere
+Signatur aus. Bei mehreren geeigneten Zertifikaten in SecSigner gezielt wählen.
+Zum Abschalten die Variable entfernen und Windows erneut anmelden.
 
 Der direkte Weg setzt einen geschützten PIN-Weg, ein vor der Anmeldung sichtbares
 Signaturzertifikat mit contentCommitment und dieselbe CKA_ID für Schlüssel und
@@ -183,7 +177,7 @@ Gerätecheck und Signaturprogramme starten
 
     .venv/bin/python start.py --secsigner
 
-Für Option 2 zusätzlich im Ordner Signatur ausführen
+Für das PKCS#11-Modul zusätzlich im Ordner Signatur ausführen
 
     .venv/bin/python -m pip install --only-binary=:all: -r karte.txt
     .venv/bin/python start.py
@@ -194,7 +188,3 @@ Unter Windows bei manuellem Start statt python3 den Aufruf py -3 und statt
 Herstellerinformationen
 -----------------------
 https://www.dgn.de/support/article/signatursoftware-fuer-dgn-signaturkarten/
-https://www.governikus.de/service/data-boreum-software-download/
-https://seccommerce.com/download/SecSigner_Handbuch.pdf
-https://seccommerce.com/secsigner/secsigner-faq-pdf-signieren/
-https://onlinehilfe.bnotk.de/einrichtungen/zertifizierungsstelle/kundenportal/funktionen-im-kundenportal/kartenlos-signieren.html
