@@ -68,7 +68,7 @@ class Kartenstart(unittest.TestCase):
         with patch.dict(sys.modules, {'start': start}), patch.object(sys, 'argv', argv):
             launch.open_form(self.folder)
             start.main.assert_called_once_with()
-            self.assertEqual(sys.argv, [str(self.folder / 'start.py'), '--secsigner'])
+            self.assertEqual(sys.argv, [str(self.folder / 'start.py'), '--auto'])
 
     def test_install_and_remove_require_confirmation(self):
         for reply in ['', 'J', 'ja', 'NEIN']:

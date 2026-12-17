@@ -1,55 +1,42 @@
 @echo off
-setlocal
+setlocal DisableDelayedExpansion
 cd /d "%~dp0" || exit /b 1
-echo Lokaler Signaturstart fuer das Rechnungsformular
-echo.
-echo 1  Leser pruefen, SecSigner oder DATA Boreum
-echo 2  Zusaetzlich direkte Karte mit bekanntem PKCS#11-Modul
-echo 3  Startknopf in der HTML-Datei einmalig einrichten
-echo 4  Eigene Windows-Verknuepfung entfernen
-echo 5  Beenden
-choice /c 12345 /n /m "Auswahl [1/2/3/4/5] "
-if errorlevel 5 exit /b
-if errorlevel 4 goto remove
-if errorlevel 3 goto install
-if errorlevel 2 goto hardware
-if not errorlevel 1 exit /b
-set "MODE=--secsigner"
-goto soft
-:install
-set "MODE=install"
-:soft
-set "DEPS=requirements.txt"
-set "ENV=.sec-env"
-goto run
-:hardware
-set "MODE="
-set "DEPS=karte.txt"
-set "ENV=.karte-env"
-:run
-if exist "%ENV%\bereit.txt" if exist "%ENV%\Scripts\python.exe" goto start
-echo Fuer den ersten Start wird aktuelles Python ab 3.12.4 empfohlen.
-echo Die Installation laedt Python-Pakete aus dem Internet. Es werden keine Rechnungen gesendet.
-choice /c JN /m "Pakete in eine lokale Umgebung im entpackten Ordner installieren"
-if errorlevel 2 exit /b
-if not errorlevel 1 exit /b
-py -3 -I -m venv "%ENV%" || goto problem
-"%ENV%\Scripts\python.exe" -I -m pip install --only-binary=:all: -r "%DEPS%" || goto problem
-echo OK>"%ENV%\bereit.txt"
+title E-Rechnung - Kartenstart
+echo E-Rechnung - Kartenstart
+echo Bitte den Leser anschliessen und die Signaturkarte einstecken.
+echo Dieses Fenster offen lassen. Die PIN niemals hier eingeben.
+if "%~1"=="entfernen" goto remove
+set "PY=.sec-env\Scripts\python.exe"
+if exist ".sec-env\bereit.txt" if exist "%PY%" goto ready
+echo Erster Start: Python ab 3.12.4 mit dem Windows-Launcher py empfohlen.
+echo Lade die benoetigten Python-Pakete in den lokalen Signaturordner.
+py -3 -I -m venv .sec-env || goto problem
+"%PY%" -I -m pip --disable-pip-version-check install --only-binary=:all: -r requirements.txt || goto problem
+echo OK>".sec-env\bereit.txt"
+:ready
+if not defined ERECHNUNG_PKCS11 goto start
+if exist ".sec-env\karte-bereit.txt" goto start
+echo Richte die Schnittstelle fuer das angegebene Kartenmodul ein.
+"%PY%" -I -m pip --disable-pip-version-check install --only-binary=:all: -r karte.txt || goto fallback
+echo OK>".sec-env\karte-bereit.txt"
+goto start
+:fallback
+echo Kartenmodul nicht verfuegbar. Weiter mit SecSigner.
 :start
-if "%MODE%"=="install" goto register
-"%ENV%\Scripts\python.exe" start.py %MODE%
+if "%~1"=="einrichten" goto register
+"%PY%" -I -B Startknopf.py --open
 if errorlevel 1 goto problem
-exit /b
+exit /b 0
 :register
-".sec-env\Scripts\python.exe" -I -B Startknopf.py --install || goto problem
+"%PY%" -I -B Startknopf.py --install || goto problem
 pause
-exit /b
+exit /b 0
 :remove
 py -3 -I -B Startknopf.py --remove || goto problem
 pause
-exit /b
+exit /b 0
 :problem
-echo Bitte Anleitung und Fehlermeldung pruefen. Alternativ die HTML direkt oeffnen und extern signieren.
+echo Kartenstart abgebrochen. Python und entpackten Ordner pruefen.
+echo Die HTML-Datei kann auch ohne lokalen Helfer geoeffnet werden.
 pause
 exit /b 1

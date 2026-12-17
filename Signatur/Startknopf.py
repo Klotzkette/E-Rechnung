@@ -73,7 +73,7 @@ def update(reg, folder, remove=False, confirm=input):
             print('Bisheriger eigener Kartenstart in', old)
         print('Neuer Kartenstart in', folder)
         print('Nur für Ihr Windows-Benutzerkonto wird der Link', SCHEME + '://start', 'eingerichtet.')
-        print('Auch andere Webseiten können einen Start anfragen. Es wird nur das Formular geöffnet.')
+        print('Auch andere Webseiten können einen Start anfragen. Das Formular öffnet sich und prüft den Kartenleser.')
         print('Keine Anmeldung, keine PIN-Abfrage und keine automatische Signatur.')
     if confirm('Änderung bestätigen? JA eingeben, sonst Eingabetaste: ').strip() != 'JA':
         print('Keine Änderung vorgenommen.')
@@ -113,7 +113,7 @@ def update(reg, folder, remove=False, confirm=input):
 
 def open_form(folder):
     # Keine Parameter aus der URI auswerten, selbst wenn Windows sie anhängt.
-    sys.argv[:] = [str(folder / 'start.py'), '--secsigner']
+    sys.argv[:] = [str(folder / 'start.py'), '--auto']
     import start
     start.main()
 
@@ -132,7 +132,7 @@ def main():
     command(folder)
     exe = folder / '.sec-env' / 'Scripts' / 'python.exe'
     if not exe.is_file() or not exe.samefile(sys.executable):
-        raise ValueError('Bitte Kartenstart.cmd öffnen und Option 3 wählen.')
+        raise ValueError('Bitte Startknopf-einrichten.cmd ausführen.')
     sys.path.insert(0, str(folder))
     from boreum import _check_path, _windows_folder
     _windows_folder(folder)

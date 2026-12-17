@@ -7,6 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 # Ausschließlich auslieferbare Dateien. Keine lokalen Umgebungen oder Nutzerdaten.
 FILES = (
     "LICENSE-APACHE", "LICENSE-MIT", "Signatur/Anleitung.txt",
+    "Kartenstart.cmd", "Signatur/Startknopf-einrichten.cmd", "Signatur/Startknopf-entfernen.cmd",
     "Signatur/Kartenstart.cmd", "Signatur/Startknopf.py",
     "Signatur/boreum.py", "Signatur/card.py", "Signatur/desktop.py",
     "Signatur/karte.txt", "Signatur/pades.py", "Signatur/reader.py",

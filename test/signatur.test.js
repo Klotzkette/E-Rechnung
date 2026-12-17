@@ -90,3 +90,19 @@ test("Kartenstart verwendet nur feste Startlinks und verweist auf das passende P
   assert.ok(html.includes('href="' + url + '"'));
   assert.ok(read("README.md").includes("(" + url + ")"));
 });
+
+test("Kartenstart prüft ohne Auswahlmenü und die Einrichtung bleibt separat", () => {
+  const fs = require("node:fs"), path = require("node:path");
+  const read = name => fs.readFileSync(path.resolve(__dirname, "..", name), "utf8");
+  const main = read("Kartenstart.cmd"), start = read("Signatur/Kartenstart.cmd");
+  assert.doesNotMatch(main + start, /\bchoice\b|\bset\s+\/p\b|%\*/i);
+  assert.match(main, /Signatur\\Kartenstart\.cmd/);
+  assert.match(start, /Startknopf\.py --open/);
+  for (const action of ["einrichten", "entfernen"]) {
+    assert.ok(read("Signatur/Startknopf-" + action + ".cmd").includes("Kartenstart.cmd " + action));
+    assert.ok(read("scripts/signaturpaket.py").includes("Signatur/Startknopf-" + action + ".cmd"));
+  }
+  const html = read("docs/index.html");
+  assert.ok(html.includes('href="https://www.elster.de/eportal/e-rechnung"'));
+  assert.doesNotMatch(html, /href="https:\/\/(?:seccommerce\.com|www\.governikus\.de|onlinehilfe\.bnotk\.de)/i);
+});
