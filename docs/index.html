@@ -556,6 +556,10 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
   .raster,.felder{align-items:stretch}
   .felder label:has(.datumgruppe),.raster label,.felder label {min-width:0}
   #adressbuchOeffnen {margin:0 0 15px}
+  .exportkarte .abschluss {display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+  .abschluss small {color:var(--muted);flex:1 1 152px;line-height:1.45}
+  #invoiceFinal {flex:1 1 auto;min-height:44px}
+  @media(max-width:690px){#invoiceFinal{flex-basis:100%}}
   .exportkarte .leiste {gap:9px}
   #rechnungswerkzeuge {padding-top:12px;margin-top:13px;border-top:1px solid #e0e7e2}
   .exportkarte button:not(.haupt),.eingaben button:not(.kalender button,.datumgruppe button) {min-height:37px;border-radius:6px}
@@ -868,6 +872,12 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
 #qesStartBar[hidden],#qesStartBar [hidden],#qesPanel .qesLaunchButton[hidden]{display:none!important}
 :root[data-theme=dark] #qesStartBar .qesLaunchButton,:root[data-theme=dark] #qesPanel .qesLaunchButton {background:#85dac7;color:#102624}
 @media print{#qesStartBar,#qesPanel{display:none!important}}
+.pocketActions {display:flex;flex-wrap:wrap;gap:8px;margin:.65rem 0;align-items:stretch}
+.pocketActions button.secondary {width:auto;min-height:42px;padding:8px 13px;white-space:normal;line-height:1.35;font-size:.92rem}
+.pocketNote:empty {display:none}
+#invoiceFinalResult,#creditFinalResult {overflow-wrap:anywhere;line-height:1.5;max-width:100%;font-size:.94rem}
+@media (max-width:540px){.pocketActions button.secondary {flex:1 1 43%;min-width:0;min-height:46px}}
+
 </style>
 </head>
 <body>
@@ -897,7 +907,7 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
     <button id="qesHelpSwitch" type="button" class="secondary" aria-expanded="false" aria-controls="qesLaunchHelp">Einrichtung</button>
   </div>
   <div id="qesLaunchHelp" hidden>
-    <p><a href="https://github.com/Klotzkette/E-Rechnung/releases/download/v3.1/E-Rechnung-Signatur.zip" rel="noopener noreferrer" target="_blank" data-en="Download the form with the card helper (ZIP)">Formular mit Kartenstart herunterladen (ZIP)</a></p>
+    <p><a href="https://github.com/Klotzkette/E-Rechnung/releases/download/v3.2/E-Rechnung-Signatur.zip" rel="noopener noreferrer" target="_blank" data-en="Download the form with the card helper (ZIP)">Formular mit Kartenstart herunterladen (ZIP)</a></p>
     <p id="qesRegisterInfo"></p><p id="qesWindowInfo"></p></div>
 </div>
 
@@ -981,6 +991,7 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
     <label><span data-en="Country (two-letter code)">Land (Länderkürzel)</span><input id="el" value="DE" placeholder="DE" maxlength="60"></label>
     <label><span data-en="Supplier number assigned by this recipient (optional)">Lieferantennummer bei diesem Empfänger (optional)</span><input id="lieferantennummer" autocomplete="off"></label>
     <div class="breit"><button type="button" class="still" id="adresseMerken" data-en="Save address">Anschrift speichern</button>
+    <button type="button" class="still" id="invoiceVcard" data-en="Save contact card (.vcf)">Kontaktkarte speichern (.vcf)</button>
     <p class="hinweis" aria-live="polite" id="adressAutoStatus" data-en="The address is saved on this device when you leave the address fields.">Beim Verlassen der Adressfelder wird die Anschrift auf diesem Gerät gespeichert.</p></div>
     <label><span data-en="Salutation">Anrede</span><input id="an"></label>
   </div>
@@ -1052,6 +1063,10 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
 </div>
 <aside class="ausgabe" aria-label="Vorschau und Export" data-en-aria-label="Preview and export">
   <section class="exportkarte">
+    <div class="abschluss">
+      <button type="button" class="haupt" id="invoiceFinal" aria-describedby="finalInfo" data-en="Finalize invoice">Rechnung finalisieren</button>
+      <small id="finalInfo" data-en="Keep only the XML in the archive. Create PDF and Word copies later.">Nur XML archivieren. PDF und Word später aus der Rechnungsübersicht erzeugen.</small>
+    </div>
     <div class="leiste">
       <button type="button" class="haupt" id="go">PDF, Word und Excel speichern</button>
       <button type="button" class="still" id="entwurf" data-en="Override · Download a draft…">Override · Entwurf ausgeben …</button>
@@ -1115,7 +1130,7 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
     </div>
     <details id="qesSetup" class="qesInfo"><summary id="qesInfoTitle">Karte und Fernsignatur einrichten</summary>
       <p class="hint" id="qesLocal"></p>
-      <p class="hint"><a href="https://github.com/Klotzkette/E-Rechnung/releases/download/v3.1/E-Rechnung-Signatur.zip" rel="noopener noreferrer" target="_blank" data-en="Download local signing package (ZIP)">Paket mit Kartenstart herunterladen (ZIP)</a></p>
+      <p class="hint"><a href="https://github.com/Klotzkette/E-Rechnung/releases/download/v3.2/E-Rechnung-Signatur.zip" rel="noopener noreferrer" target="_blank" data-en="Download local signing package (ZIP)">Paket mit Kartenstart herunterladen (ZIP)</a></p>
       <p class="hint" id="qesRemote"></p>
       <a href="https://www.governikus.de/service/data-boreum-software-download/" target="_blank" rel="noopener noreferrer" id="qesLink">DATA Boreum</a> · <a href="https://seccommerce.com/download/SecSigner_Handbuch.pdf#page=31" target="_blank" rel="noopener noreferrer">SecSigner</a>
       <h3 id="qesRemoteTitle"></h3>
@@ -1249,7 +1264,8 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
   <div class="adresskopf"><h2 id="adressTitel" data-en="Address book">Adressbuch</h2><button type="button" id="adressSchliessen" data-en="Close">Schließen</button></div>
   <label><span data-en="Search addresses">Anschriften durchsuchen</span><input type="search" id="adressSuche" autocomplete="off"></label>
   <label><span data-en="Saved addresses">Gespeicherte Anschriften</span><select id="adressListe" size="5"></select></label>
-  <div class="leiste"><button type="button" id="adressUebernehmen" data-en="Use recipient">Empfänger übernehmen</button><button type="button" id="adressBearbeiten" data-en="Edit">Bearbeiten</button><button type="button" id="adressLoeschen" data-en="Delete …">Löschen …</button></div>
+  <div class="leiste"><button type="button" id="adressUebernehmen" data-en="Use recipient">Empfänger übernehmen</button><button type="button" id="bookVcard" data-en="Save contact card (.vcf)">Kontaktkarte speichern (.vcf)</button>
+<button type="button" id="adressBearbeiten" data-en="Edit">Bearbeiten</button><button type="button" id="adressLoeschen" data-en="Delete …">Löschen …</button></div>
   <div hidden id="adressEditor"><h3 data-en="Edit address">Anschrift bearbeiten</h3><div class="felder" id="adressEingaben"></div>
   <div class="leiste"><button type="button" id="adressAnwenden" data-en="Save changes">Änderungen speichern</button><button type="button" id="adressAbbruch" data-en="Cancel">Abbrechen</button></div></div>
   <div hidden id="adressFrage"><p data-en="Remove the selected address from the address book?">Ausgewählte Anschrift aus dem Adressbuch entfernen?</p><p id="adressOpfer"></p>
@@ -1272,6 +1288,7 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
     <label class="breit"><span data-en="Reason (optional)">Begründung (optional)</span><textarea rows="2" id="creditReason" maxlength="1000"></textarea></label>
   </div>
   <div class="leiste">
+    <button id="creditFinal" type="button" class="haupt" data-en="Finalize credit note · XML">Storno finalisieren · XML</button>
     <button id="creditPdf" type="button" class="haupt" data-en="Download PDF">PDF herunterladen</button>
     <button id="creditWord" type="button" data-en="Download Word">Word herunterladen</button>
     <button id="creditXml" type="button" data-en="Download XML">XML herunterladen</button>
@@ -1279,6 +1296,7 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
     <button id="creditClose" type="button" data-en="Close">Schließen</button>
   </div>
   <p id="creditStatus" role="status" style="white-space:pre-line"></p>
+  <div id="creditFinalResult"></div>
 </dialog>
 <dialog id="archivFrage" class="archivfenster" aria-labelledby="archivFrageTitel">
   <h2 id="archivFrageTitel" data-en="Keep the original XML in the invoice archive?">Original-XML in der Rechnungsübersicht hinterlegen?</h2>
@@ -1301,12 +1319,15 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
   <div class="leiste">
     <button id="archivAnsicht" type="button" disabled data-en="View details">Beleg ansehen</button>
     <button id="archivXml" type="button" disabled data-en="Download original XML">Original-XML herunterladen</button>
-    <button id="archivPdf" type="button" disabled data-en="PDF reading copy">Leseansicht als PDF</button>
-    <button id="archivWord" type="button" disabled data-en="Word reading copy">Leseansicht als Word</button>
+    <button id="archivPdf" type="button" disabled data-en="Create PDF">PDF erzeugen</button>
+    <button id="archivWord" type="button" disabled data-en="Create Word document">Word erzeugen</button>
+    <button id="archivKontakt" type="button" disabled data-en="Contact from XML (.vcf)">Kontakt aus XML (.vcf)</button>
     <button id="archivStorno" type="button" disabled data-en="Create credit note …">Stornorechnung erstellen …</button>
   </div>
   <div id="archivDetail" hidden></div>
+  <p class="hinweis" data-en="Copies created from XML use standard formatting without signatures. If the original cannot be reproduced, you get a reading copy. Credit notes also require the original invoice.">Aus der XML entstehen neue Fassungen im Standardlayout ohne Unterschrift. Lässt sich die Rechnung nicht nachbilden, erhalten Sie eine Leseansicht. Für Stornos auch die Ursprungsrechnung einlesen.</p>
   <div class="leiste">
+    <button id="archivOrdner" type="button" hidden data-en="Sync XML folder">XML-Ordner abgleichen</button>
     <button id="archivImportWahl" type="button" data-en="Add XML files …">XML-Dateien hinzufügen …</button>
     <input id="archivImport" type="file" accept=".xml,application/xml,text/xml" multiple hidden>
     <button id="archivZu" type="button" data-en="Close">Schließen</button>
@@ -3506,7 +3527,7 @@ WFlaIAAAAAAAACSfAAAPhAAAtsNYWVogAAAAAAAAYpcAALeHAAAY2XBhcmEAAAAAAAMAAAACZmYAAPKn
    PDF/A-3b mit eingebetteter XML. Keine fremden Bibliotheken; läuft im Browser und in Node. */
 const ERechnung = (() => {
 "use strict";
-const VERSION = "3.1";
+const VERSION = "3.2";
 const MONATE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const LAENDER = {AT: "Österreich", CH: "Schweiz", FR: "Frankreich", NL: "Niederlande", BE: "Belgien", LU: "Luxemburg", IT: "Italien",
@@ -5348,21 +5369,76 @@ let fertig = null;                                          // Erfolgskarte samt
 let bereit = false;                                         // vor dem Laden der gemerkten Angaben wird nichts gesichert
 const MERKT = $("merkt").textContent;                       // Fußtext für den Browser, solange das Merken klappt
 
+// Einige Webansichten verweigern localStorage, lassen aber IndexedDB zu.
+// Erst eine abgeschlossene Transaktion gilt als gespeicherte Änderung.
+async function ersatzLager(daten) {
+  const db = await new Promise((ok,fehl)=>{
+    const req=indexedDB.open("e-rechnung-formulardaten",1);
+    let beendet=false;
+    const timeout=setTimeout(()=>{beendet=true; fehl(Error("storage"));},1800);
+    req.onupgradeneeded=()=>req.result.createObjectStore("daten");
+    req.onblocked=req.onerror=()=>{ clearTimeout(timeout); beendet=true; fehl(Error("storage")); };
+    req.onsuccess=()=>{clearTimeout(timeout); beendet ? req.result.close() : ok(req.result);};
+  });
+  try {
+    return await new Promise((ok,fehl)=>{
+      const tx=db.transaction("daten",daten===undefined ? "readonly" : "readwrite");
+      const store=tx.objectStore("daten");
+      const r=daten===undefined ? store.get(SCHLUESSEL) : store.put(daten,SCHLUESSEL);
+      tx.oncomplete=()=>ok(r.result);
+      tx.onabort=()=>fehl(tx.error);
+    });
+  } finally { db.close(); }
+}
+
 const lager = {
+  ersatz: null,
   geht: true,                                               // false: Speichern ist gescheitert – die Seite läuft weiter und sagt es
   kette: Promise.resolve(),
   async lade() {                                            // null: Speicher nicht erreichbar oder (App) Datei nicht lesbar
     if (inApp) { try { const a = await fetch("/daten", {headers: {"X-Token": APP}}); return a.ok ? await a.json() || {} : null; } catch { return null; } }
-    let roh;
-    try { roh = localStorage.getItem(SCHLUESSEL); } catch { this.geht = false; return null; }
-    try { return JSON.parse(roh || "{}") || {}; } catch { return {}; }   // ein kaputter Wert heißt nicht, dass der Speicher gesperrt ist
+    if (this.ersatz!==false) {
+      try {
+        const stand=await ersatzLager();
+        if (stand!==undefined || this.ersatz===true) {
+          this.ersatz=true;
+          return stand || {};
+        }
+      } catch {
+        if (this.ersatz===true) { this.geht=false; this.lesefehler=true; return null; }
+        this.ersatz=false;
+      }
+    }
+    try {
+      const roh=localStorage.getItem(SCHLUESSEL);
+      this.ersatz=false;
+      return JSON.parse(roh || "{}") || {};
+    } catch {
+      // Bei erfolgreichem Lesen der leeren Ersatzdatenbank dort neu beginnen.
+      if (this.ersatz===null) { this.ersatz=true; return {}; }
+      this.geht=false;
+      this.lesefehler=true;
+      return null;
+    }   // ein kaputter Wert heißt nicht, dass der Speicher gesperrt ist
   },
   async sichere() {
     if (!bereit) return;
     let ok = true;
     if (inApp) ok = await fetch("/daten", {method: "POST", headers: {"Content-Type": "application/json", "X-Token": APP}, body: JSON.stringify(merk)})
       .then(a => a.json()).then(a => !!a.ok, () => false);
-    else try { localStorage.setItem(SCHLUESSEL, JSON.stringify(merk)); } catch { ok = false; }
+    else {
+      if (this.lesefehler) return; // Ungelesene Daten nicht überschreiben.
+      try {
+        const text=JSON.stringify(merk);
+        if (!this.ersatz) {
+          try {
+            localStorage.setItem(SCHLUESSEL,text);
+            if (localStorage.getItem(SCHLUESSEL)!==text) this.ersatz=true;
+          } catch { this.ersatz=true; }
+        }
+        if (this.ersatz) await ersatzLager(merk);
+      } catch { ok=false; }
+    }
     if (ok !== this.geht) { this.geht = ok; rechne(); }
   },
   // Nie den eigenen, vielleicht veralteten Stand zurückschreiben: erst übernehmen, was ein anderes Fenster (oder eine zweite App)
@@ -7180,9 +7256,13 @@ async function archivDb() {
   return new Promise((ok, fehl) => {
     const r = indexedDB.open("e-rechnung-belegarchiv", 1);
     let blockiert = false;
+    const timeout=setTimeout(()=>{ blockiert=true; fehl(Error("storage")); },3000);
+    r.addEventListener?.("success",()=>clearTimeout(timeout));
+    r.addEventListener?.("error",()=>clearTimeout(timeout));
     r.onblocked = () => {
+      clearTimeout(timeout);
       blockiert = true;
-      fehl(Error(tr("Bitte andere Fenster des Formulars schließen und erneut versuchen.", "Close the other form windows and try again.")));
+      fehl(Object.assign(Error(tr("Bitte andere Fenster des Formulars schließen und erneut versuchen.", "Close the other form windows and try again.")),{blocked:true}));
     };
     r.onupgradeneeded = () => {
       const index = r.result.createObjectStore("belege", {keyPath:"key", autoIncrement:true});
@@ -7198,7 +7278,15 @@ async function archivDb() {
     r.onerror = () => fehl(r.error);
   });
 }
+function xmlUseWebStorage() {
+  return window.invoicePocket.fallback(async()=>{ (await archivDb()).close(); });
+}
 async function archivAnfrage(laden, key) {
+  if (await xmlUseWebStorage()) {
+    const store=window.invoicePocket, list=store.rows();
+    const item=r=>laden==="xml" ? store.bytes(r) : r?.meta;
+    return key==null ? list.map(item) : item(list.find(r=>r.meta.key===key));
+  }
   const db = await archivDb();
   try {
     return await new Promise((ok, fehl) => {
@@ -7209,23 +7297,38 @@ async function archivAnfrage(laden, key) {
     });
   } finally { db.close(); }
 }
-async function archivAblegen(bytes, dateiname) {
+async function archivAblegen(bytes, dateiname, final = false) {
   const {meta} = leseArchivXml(bytes);
+  if (await xmlUseWebStorage()) {
+    const store=window.invoicePocket;
+    return withOutputLock(store.shelf,()=>{
+      const list=store.rows(), eigene=list.filter(x=>x.meta.absenderId===meta.absenderId);
+      const gleiche=eigene.filter(x=>x.meta.nr===meta.nr);
+      const alt=gleiche.find(x=>store.same(store.bytes(x),bytes));
+      if (alt) return {key:alt.meta.key,doppelt:true,andereFassung:false};
+      if (final && (gleiche.length || (meta.typ==="381" && eigene.some(x=>
+          x.meta.typ==="381" && x.meta.bezuege.some(nr=>meta.bezuege.includes(nr)))))) throw archivKollision();
+      const key=list.reduce((nr,x)=>Math.max(nr,x.meta.key),0)+1;
+      store.save(list,{...meta,key,dateiname,folge:gleiche.length+1,gespeichert:Date.now()},bytes);
+      return {key,doppelt:false,andereFassung:!!gleiche.length};
+    });
+  }
   const db = await archivDb();
   try {
     return await new Promise((ok, fehl) => {
       const t = db.transaction(["belege", "xml"], "readwrite");
       const index = t.objectStore("belege"), xml = t.objectStore("xml");
       const r = index.index("nummer").getAllKeys([meta.absenderId, meta.nr]);
-      let key, doppelt = false, andereFassung = false;
+      let key, doppelt = false, andereFassung = false, konflikt;
       t.oncomplete = () => ok({key, doppelt, andereFassung});
-      t.onabort = () => fehl(t.error || Error(tr("Speichern abgebrochen.", "Saving cancelled.")));
+      t.onabort = () => fehl(konflikt || t.error || Error(tr("Speichern abgebrochen.", "Saving cancelled.")));
       r.onsuccess = () => {
         const keys = r.result;
         // Bytevergleich unter derselben Schreibsperre wie die Einfügung, auch für parallele Tabs.
         function weiter(i) {
           if (i === keys.length) {
             andereFassung = i > 0;
+            if (final && andereFassung) { konflikt = archivKollision(); t.abort(); return; }
             const put = index.add({...meta, dateiname, folge:i+1, gespeichert:Date.now()});
             put.onsuccess = () => { key = put.result; xml.add(bytes, key); };
             return;
@@ -7237,7 +7340,15 @@ async function archivAblegen(bytes, dateiname) {
             else weiter(i+1);
           };
         }
-        weiter(0);
+        if (final && meta.typ === "381" && !keys.length) {
+          const alle = index.getAll();
+          alle.onsuccess = () => {
+            if (alle.result.some(row => row.absenderId === meta.absenderId && row.typ === "381" &&
+                row.bezuege.some(nr => meta.bezuege.includes(nr)))) {
+              konflikt = archivKollision(); t.abort();
+            } else weiter(0);
+          };
+        } else weiter(0);
       };
     });
   } finally { db.close(); }
@@ -7332,7 +7443,7 @@ function archivZeilen(beleg) {
 const archivAktiv = () => archivEintraege.find(z => z.key === Number($("archivListe").value));
 function archivAuswahl() {
   const m = archivAktiv();
-  for (const id of ["archivAnsicht","archivXml","archivPdf","archivWord"]) $(id).disabled = !m;
+  for (const id of ["archivAnsicht","archivXml","archivPdf","archivWord","archivKontakt"]) $(id).disabled = !m;
   $("archivStorno").disabled = !m?.cii || m.typ !== "380";
   $("archivDetail").replaceChildren(); $("archivDetail").hidden = true;
 }
@@ -7356,10 +7467,12 @@ async function archivLaden(gewaehlt) {
   archivEintraege = (await archivAnfrage("belege")).sort((a,b) => b.am.localeCompare(a.am) || b.key-a.key);
   archivListe(gewaehlt);
 }
-$("archivOeffnen").onclick = async () => {
+$("archivOeffnen").onclick = () => oeffneArchiv();
+async function oeffneArchiv(key) {
+  $("archivOrdner").hidden = !browserOrdner;
   $("archivDialog").showModal(); $("archivSuche").value = "";
   archivEintraege = []; archivListe();
-  try { await archivLaden(); } catch { $("archivStatus").textContent = archivSpeicherfehler(); }
+  try { await archivLaden(key); } catch { $("archivStatus").textContent = archivSpeicherfehler(); }
 };
 $("archivZu").onclick = () => $("archivDialog").close();
 $("archivDialog").onclose = () => { archivEintraege = []; $("archivListe").replaceChildren(); archivAuswahl(); };
@@ -7380,6 +7493,14 @@ async function archivAktion(aktion) {
   }
   try {
     if (aktion === "xml") return await archivDownload(bytes, m.dateiname, status);
+    if (aktion === "vcf") {
+      const card = await window.invoicePocket.cardFromXml(new Blob([bytes]));
+      if (!$("archivDialog").open || archivAktiv()?.key !== m.key) return;
+      if (!card) throw Error(tr("Empfänger nicht lesbar.", "Recipient unavailable."));
+      window.invoicePocket.download(card);
+      status.textContent = tr("Kontaktkarte zum Speichern übergeben.","Contact card sent for saving.");
+      return;
+    }
     if (aktion === "storno") {
       // Das Stornofenster prüft zusätzlich Originalprofil, Steuerbeträge und unterstützte Strukturen.
       if (await stornoAusArchiv(bytes)) $("archivDialog").close();
@@ -7400,13 +7521,19 @@ async function archivAktion(aktion) {
       details.append(summary, pre); box.append(details); box.hidden = false;
       return;
     }
-    const out = await ERechnung.briefdatei({titel, autor:m.aussteller, sprache, schrift:$("schrift").value, zeilen}, ladeMittel(), aktion);
-    const name = archivName(m.dateiname).slice(0,-4) + tr("-Leseansicht.", "-Reading-copy.") + aktion;
+    const original = await stornoWerkzeug.wiederherstellen(bytes, beleg, aktion).catch(() => null);
+    const out = original?.datei || await ERechnung.briefdatei({titel, autor:m.aussteller, sprache, schrift:$("schrift").value, zeilen}, ladeMittel(), aktion);
+    if (!$("archivDialog").open || archivAktiv()?.key !== m.key) return;
+    const name = original?.name || archivName(m.dateiname).slice(0,-4) + tr("-Leseansicht.", "-Reading-copy.") + aktion;
     const r = await speichere(name, out, aktion === "pdf" ? "application/pdf" : "application/vnd.openxmlformats-officedocument.wordprocessingml.document", true);
-    status.textContent = r.ok ? tr("Leseansicht zum Download übergeben.", "Reading copy sent to downloads.") : r.text;
+    const hinweis = original ? (aktion === "pdf"
+      ? tr("PDF mit Original-XML zum Download übergeben.", "PDF with original XML sent to downloads.")
+      : tr("Word-Fassung zum Download übergeben.", "Word copy sent to downloads."))
+      : tr("Leseansicht zum Download übergeben.", "Reading copy sent to downloads.");
+    status.textContent = r.ok ? hinweis : r.text;
   } catch (x) { status.textContent = x.message; }
 }
-for (const [id, aktion] of [["archivAnsicht","ansicht"],["archivXml","xml"],["archivStorno","storno"],["archivPdf","pdf"],["archivWord","docx"]]) {
+for (const [id, aktion] of [["archivAnsicht","ansicht"],["archivXml","xml"],["archivKontakt","vcf"],["archivStorno","storno"],["archivPdf","pdf"],["archivWord","docx"]]) {
   $(id).onclick = () => archivAktion(aktion);
 }
 $("archivImportWahl").onclick = () => $("archivImport").click();
@@ -7441,8 +7568,98 @@ async function importiereArchivDateien(dateien) {
     fassungen && tr("Zusätzliche Fassungen: ", "Additional versions: ") + fassungen, ...meldungen].filter(Boolean).join(" · ");
 }
 
+// Der Abschluss ist ein eigener Weg. Es wird nur die geprüfte Rechnungs-XML
+// abgelegt. Weitere Ausgaben bleiben explizite Aktionen in der Übersicht.
+function archivKollision() {
+  const fehler = Error(tr("Zu dieser Nummer oder zur stornierten Rechnung liegt bereits eine andere Fassung vor. Bitte die Rechnungsübersicht prüfen.",
+    "A different document for this number or cancelled invoice already exists. Please check the invoice archive."));
+  fehler.archivKonflikt = true;
+  return fehler;
+}
+
+async function finalAblage(bytes, name, kontakt) {
+  const datei = new File([bytes], archivName(name), {type:"application/xml"});
+  const hinweise = [];
+  let archiv, kopie, warn = false;
+  await zielBereit;
+  const ordner = browserOrdner;
+  try {
+    archiv = await archivAblegen(bytes, datei.name, true);
+    hinweise.push(archiv.doppelt
+      ? tr("Diese XML ist bereits in der Rechnungsübersicht.", "This XML is already in the invoice archive.")
+      : tr("Original-XML in der Rechnungsübersicht gespeichert.", "Original XML saved in the invoice archive."));
+  } catch (x) {
+    if (x.archivKonflikt) throw x;
+    warn = true;
+    hinweise.push(archivSpeicherfehler());
+  }
+  if (ordner) {
+    try {
+      if (!await freigegeben(zielVorgabe) || ordner !== browserOrdner) throw Error(tr("Bitte den Ordner erneut freigeben.", "Allow folder access again."));
+      kopie = await window.invoicePocket.store(ordner, datei);
+      hinweise.push((kopie.duplicate ? tr("Bereits vorhanden in ", "Already in ") : tr("Gesichert in ", "Saved in ")) + ordner.name + "/XML/" + datei.name);
+    } catch (x) {
+      warn = true;
+      hinweise.push(tr("Keine neue Ordnerkopie. ", "No new folder copy. ") + (x.message || ""));
+    }
+  }
+  if (!kopie) hinweise.push(tr("Für eine unabhängige Kopie die XML über „Teilen“ oder „Speichern“ in Dateien ablegen.",
+    "Use Share or Save to keep a separate XML copy in Files."));
+  if (kontakt && (archiv || kopie)) {
+    try { if (!await window.invoicePocket.contact()) throw Error(); }
+    catch { warn = true; hinweise.push(tr("Bitte die Adresse im Adressbuch prüfen.", "Check the contact in your address book.")); }
+  }
+  const ok = !!(archiv || kopie);
+  return {ok, warn, archiv, zeigeIn(el) { window.invoicePocket.present(datei, el, hinweise.join(" ")); }};
+}
+
+async function rechnungFinal(a, e) {
+  if (vergeben(a.nummer)?.stornoBezug) throw archivKollision();
+  const r = await finalAblage(a.xml, a.namen.xml, !beispielBrief);
+  if (r.ok && !beispielBrief) {
+    await lager.aendere(() => {
+      if (vergeben(a.nummer)) return;
+      merk.letzte = a.nummer;
+      merk.nummern = [...merk.nummern, {nr:a.nummer, an:a.empfaenger, am:heuteISO()}].slice(-500);
+    });
+  }
+  const aktionen = [];
+  if (r.archiv) aktionen.push([tr("Rechnungsübersicht", "Invoice archive"), () => oeffneArchiv(r.archiv.key)]);
+  if (r.ok) aktionen.push([tr("Nächste Rechnung", "Next invoice"), naechsteRechnung]);
+  const art = r.warn ? "warn" : "gut";
+  const titel = r.ok ? tr("Rechnung ", "Invoice ") + a.nummer + " · Final · " + a.profilText
+    : tr("Noch nicht gesichert", "Not yet saved");
+  const k = karte(art, titel, beispielBrief || beispielAbsender ? [tr("Beispieldaten. Bitte nicht versenden.", "Sample data. Do not send.")] : [], aktionen);
+  const exportBox = document.createElement("div"), hinweis = document.createElement("p");
+  hinweis.textContent = tr("Das Formular wurde seit dem Abschluss geändert.", "The form has changed since finalization.");
+  hinweis.hidden = true;
+  exportBox.id = "invoiceFinalResult";
+  k.append(hinweis,exportBox);
+  r.zeigeIn(exportBox);
+  fertig = {karte:k, hinweis, art, nurRechnungsXML:true, signatur:e.signatur || null, stand:JSON.stringify({...e, signatur:undefined})};
+  zeige(k);
+  rechne();
+}
+
+$("archivOrdner").onclick = async () => {
+  const status = $("archivStatus"), ordner = browserOrdner;
+  $("archivOrdner").disabled = $("archivImportWahl").disabled = true;
+  try {
+    if (!ordner || !await freigegeben(zielVorgabe)) throw Error(tr("Bitte den Ordner erneut freigeben.", "Allow folder access again."));
+    const unterordner = await ordner.getDirectoryHandle("XML");
+    const xml = [];
+    for await (const h of unterordner.values()) {
+      if (h.kind === "file" && /\.xml$/i.test(h.name)) xml.push(await h.getFile());
+    }
+    if (!xml.length) { status.textContent = tr("Keine XML-Dateien gefunden.", "No XML files found."); return; }
+    if (ordner === browserOrdner && $("archivDialog").open) await importiereArchivDateien(xml);
+  } catch (x) {
+    status.textContent = x.name === "NotFoundError" ? tr("Kein XML-Unterordner gefunden.", "No XML subfolder found.") : x.message;
+  } finally { $("archivOrdner").disabled = $("archivImportWahl").disabled = false; }
+};
+
 async function erzeugen(bestaetigt, auswahl) {
-  const nurRechnungsXML = auswahl === "xml", nurPDF = auswahl === "pdf";
+  const nurRechnungsXML = auswahl === "xml" || auswahl === "final", nurPDF = auswahl === "pdf";
   if (halbGetippt()) return;
   zeige(karte("", tr("Rechnung wird erzeugt …", "Creating invoice …")));
   const nrVorher = $("nr").value;
@@ -7489,6 +7706,13 @@ async function erzeugen(bestaetigt, auswahl) {
       $("lehrerklaerung").open = true;
       return;
     }
+  }
+  if (auswahl === "final") {
+    return withOutputLock(SCHLUESSEL+".storno", async () => {
+      await lager.aendere();
+      if (JSON.stringify(lies()) !== stand) throw Error(tr("Eingaben geändert. Bitte Rechnung prüfen.", "Details changed. Please check the invoice."));
+      await rechnungFinal(a, e);
+    });
   }
   const ordner = await speicherZiel();
   if (ordner === undefined) {
@@ -7824,13 +8048,21 @@ async function adressSpeichern(manuell=false, absender=false) {
     "The contact has changed. Check the address book before saving.");
   else if (folge === adressFolge) adressGesichert("adressAutoStatus");
 }
+let adressWartezeit;
 for (const id of Object.keys(E_FELDER)) {
   const el=$(id);
-  for (const evt of ["input","change"]) el.addEventListener(evt,()=>{ adressGeaendert = true; });
+  for (const evt of ["input","change"]) el.addEventListener(evt,e=>{
+    adressGeaendert = true;
+    clearTimeout(adressWartezeit);
+    const a=adressForm();
+    if (a.name && a.strasse && a.plz && a.ort && !e.isComposing)
+      adressWartezeit=setTimeout(()=>adressSpeichern(),1000);
+  });
   el.addEventListener("focusout", ev => {
     if (!Object.hasOwn(E_FELDER,ev.relatedTarget?.id || "")) adressSpeichern();
   });
 }
+document.addEventListener("visibilitychange",()=>{ if (document.hidden) void adressSpeichern(); });
 $("adresseMerken").onclick = () => adressSpeichern(true);
 $("absenderInsBuch").onclick = () => adressSpeichern(true,true);
 
@@ -7847,13 +8079,14 @@ function adressListeZeigen() {
   liste.replaceChildren(...zeilen.map(a => new Option(adressTitel(a),adressKey(a))));
   if (zeilen.some(a => adressKey(a) === vorher)) liste.value = vorher;
   else liste.selectedIndex = zeilen.length ? 0 : -1;
-  for (const id of ["adressUebernehmen","adressBearbeiten","adressLoeschen"]) $(id).disabled = !zeilen.length;
+  for (const id of ["adressUebernehmen","adressBearbeiten","adressLoeschen","bookVcard"]) $(id).disabled = !zeilen.length;
 }
 function adressEditorZu() {
   adressBearbeitet = null;
   $("adressFrage").hidden = $("adressEditor").hidden = true;
 }
 $("adressbuchOeffnen").onclick = async () => {
+  await adressSpeichern();
   await lager.aendere();
   adressEditorZu();
   $("adressStatus").textContent = "";
@@ -8555,7 +8788,69 @@ const stornoWerkzeug = (() => {
     return {o,nr,tag,lang,title,art,grund,ruecknahme,xml,kopf,d:{titel:title,autor:o.A.name,sprache:lang,schrift,zeilen},
       stamm:(en?"Credit-note-":"Stornorechnung-")+nr.replace(/[^\p{L}\p{N}_.-]+/gu,"-").slice(0,120), druckDatum};
   }
-  return {lese,baue,gueltigesDatum};
+  // Nur rückwärts abbildbare Originale wieder als Hybridrechnung ausgeben.
+  // Eine abweichende XML bleibt als Originaldatei und Leseansicht verfügbar.
+  async function wiederherstellen(bytes, beleg, format) {
+    const m = beleg.meta;
+    if (!m.cii || bytes.byteLength > 4e6) return;
+    const schrift = $("schrift").value;
+    const gleich = xml => xml.length === bytes.length && xml.every((b,i) => b === bytes[i]);
+    if (m.typ === "381" && m.bezuege.length === 1) {
+      // Den vollständigen Stornobeleg mit der archivierten Ursprungsrechnung
+      // reproduzieren. Alle Beträge und die Referenz müssen übereinstimmen.
+      const nr = m.bezuege[0], notiz = beleg.notizen[0] || "";
+      const lang = notiz.startsWith("This credit note ") ? "en" : "de";
+      for (const z of archivEintraege.filter(r => r.absenderId === m.absenderId && r.nr === nr && r.typ === "380")) {
+        const quelle = await archivAnfrage("xml", z.key);
+        if (!quelle) continue;
+        const s = baue(quelle, m.nr, m.am, "", lang, schrift);
+        if (!notiz.startsWith(s.ruecknahme)) continue;
+        const a = baue(quelle, m.nr, m.am, notiz.slice(s.ruecknahme.length).trim(), lang, schrift);
+        if (!gleich(a.xml)) continue;
+        const datei = await ERechnung.briefdatei(a.d, ladeMittel(), format, {kopf:a.kopf, xml:bytes, profil:a.o.profil});
+        return {datei, name:a.stamm+"."+format};
+      }
+      return;
+    }
+    if (m.typ !== "380") return;
+    const o = lese(bytes);
+    const tx = kinder(o.d.documentElement, "SupplyChainTradeTransaction", "rsm")[0];
+    const ag = knoten(tx, "ApplicableHeaderTradeAgreement");
+    function partner(name) {
+      const p = knoten(ag,name), ad = knoten(p,"PostalTradeAddress");
+      const k = knoten(p,"DefinedTradeContact");
+      return {
+        name:wert(p,"Name"), strasse:wert(ad,"LineOne"), zusatz:wert(ad,"LineTwo"),
+        plz:wert(ad,"PostcodeCode"), ort:wert(ad,"CityName"), land:wert(ad,"CountryID"),
+        kontakt:wert(k,"PersonName"), telefon:wert(k,"TelephoneUniversalCommunication","CompleteNumber"),
+        email:wert(k,"EmailURIUniversalCommunication","URIID"),
+        endpunktschema:knoten(p,"URIUniversalCommunication","URIID")?.getAttribute("schemeID")
+      };
+    }
+    const pm = knoten(o.st,"SpecifiedTradeSettlementPaymentMeans");
+    const konto = knoten(pm,"PayeePartyCreditorFinancialAccount");
+    const frist = knoten(o.st,"SpecifiedTradePaymentTerms");
+    const en = wert(frist,"Description").startsWith("Payable ");
+    const dez = s => en ? s : s.replace(".",",");
+    const steuer = Object.fromEntries(o.A.steuer);
+    const a = await ERechnung.erzeuge({
+      nummer:o.ursprung, datum:o.tag, sprache:en ? "en" : "de", schrift, format:"hybrid",
+      leistung_von:o.von || o.leistung, leistung_bis:o.bis || o.leistung,
+      leistung:o.positionen[0].beschreibung, bestellnummer:o.bestellung, steuergrund:o.steuergrund,
+      zahlungsziel_tage:String((Date.parse(datum(knoten(frist,"DueDateDateTime"))) - Date.parse(o.tag)) / 86400000),
+      absender:{...partner("SellerTradeParty"), ustid:steuer.VA, steuernummer:steuer.FC, unterzeile:"",
+        ustsatz:o.kategorie === "S" ? dez(o.rate) : o.kategorie,
+        iban:wert(konto,"IBANID"), kontoinhaber:wert(konto,"AccountName"),
+        bic:wert(pm,"PayeeSpecifiedCreditorFinancialInstitution","BICID")},
+      empfaenger:{...partner("BuyerTradeParty"), referenz:o.referenz,
+        lieferantennummer:o.A.kennung === steuer.FC && !steuer.VA ? "" : o.A.kennung},
+      positionen:o.positionen.map(p => p.einheit === "HUR"
+        ? {text:p.name, stunden:dez(p.menge), satz:dez(p.preis)}
+        : {text:p.name, betrag:dez(p.preis)})
+    }, ladeMittel(), new Date(), false, format === "pdf");
+    if (a.ok && gleich(a.xml)) return {datei:a[format], name:a.namen.pdf.slice(0,-4)+"."+format};
+  }
+  return {lese,baue,gueltigesDatum,wiederherstellen};
 })();
 const stornoDialog=$("creditDialog"), stornoVergeben=new Map(), stornoUrspruenge=new Map();
 let stornoQuelle=null, stornoLaeuft=false, stornoAnhang="pdf";
@@ -8569,6 +8864,7 @@ function zeigeStorno(original=null) {
     if (!eigene.length && !a.name.trim() && !window.confirm(tr("Die Ursprungsrechnung wurde ausgestellt von "+o.A.name+". Stellen Sie die Stornorechnung für diesen Aussteller aus?",
       "The original invoice was issued by "+o.A.name+". Are you issuing this credit note on that issuer’s behalf?"))) return false;
   }
+  $("creditFinalResult").replaceChildren();
   stornoQuelle=original ? original.slice() : null; stornoAnhang=e.format==="xml"?"xml":"pdf";
   $("creditOriginalNumber").value=o?o.ursprung:e.nummer;
   $("creditOriginalDate").value=o?o.tag:e.datum;
@@ -8588,6 +8884,7 @@ $("creditOpen").addEventListener("click",()=>zeigeStorno());
 $("creditClose").addEventListener("click",()=>stornoDialog.close());
 stornoDialog.addEventListener("input",ev=>{
   ev.stopPropagation();
+  $("creditFinalResult").replaceChildren();
   $("creditDate").min=$("creditOriginalDate").value;
   $("creditStatus").textContent="";
   stornoAnhang=$("rechnungsformat").value==="xml" ? "xml" : "pdf";
@@ -8617,7 +8914,7 @@ async function stornoAusgabe(format) {
     const inhalt=new TextDecoder().decode(a.xml), schon=stornoVergeben.get(key);
     if (schon && schon!==inhalt || (stornoUrspruenge.has(refKey) && stornoUrspruenge.get(refKey)!==nr))
       throw new Error(t("Für diese Nummer oder diesen Ursprungsbeleg wurde bereits eine andere Stornorechnung erstellt.","A different credit note has already been created for this number or original invoice."));
-    if (!schon && vergeben(nr)) throw new Error(t("Diese Belegnummer ist bereits vergeben.","This document number has already been used."));
+    if (format !== "final" && !schon && vergeben(nr)) throw new Error(t("Diese Belegnummer ist bereits vergeben.","This document number has already been used."));
     if (format==="mail") {
       const anrede= !stornoQuelle && e.sprache===lang && e.anrede?.trim() ? e.anrede.trim() : t("Sehr geehrte Damen und Herren,","Dear Sir or Madam:");
       const anhang=a.stamm+"."+stornoAnhang;
@@ -8631,6 +8928,22 @@ async function stornoAusgabe(format) {
         t("Mit freundlichen Grüßen","Best regards,")+"\n"+a.o.A.name].join("\n\n");
       $("mailAnhang").textContent=anhang; aktualisiereMail(); mailDialog.showModal();
       return;
+    }
+    if (format==="final") {
+      return await withOutputLock(SCHLUESSEL+".storno", async () => {
+        await lager.aendere();
+        const bereits = vergeben(nr);
+        if ((bereits && (bereits.stornoBezug!==original || bereits.stornoAussteller!==aussteller)) ||
+            merk.nummern.some(v=>v.stornoBezug===original && v.stornoAussteller===aussteller && v.nr!==nr)) throw archivKollision();
+        const res = await finalAblage(a.xml, a.stamm+".xml", !stornoQuelle && !beispielBrief);
+        res.zeigeIn($("creditFinalResult"));
+        if (!res.ok) return;
+        stornoAnhang="xml"; stornoVergeben.set(key,inhalt); stornoUrspruenge.set(refKey,nr);
+        status.textContent = a.title + " · Final";
+        if (!bereits && (!beispielBrief || stornoQuelle)) await lager.aendere(()=> {
+          if (!vergeben(nr)) merk.nummern=[...merk.nummern,{nr,an:a.o.E.name,am:heuteISO(),stornoBezug:original,stornoAussteller:aussteller}].slice(-500);
+        });
+      });
     }
     const ziel = await speicherZiel();
     if (ziel === undefined) { status.textContent = t("Speichern abgebrochen.", "Saving cancelled."); return; }
@@ -8664,7 +8977,7 @@ async function stornoAusgabe(format) {
   } catch (x) { status.textContent=String(x.message||x); }
   finally {stornoLaeuft=false; for(const b of knoepfe)b.disabled=false;}
 }
-for (const [id,format] of [["creditPdf","pdf"],["creditWord","docx"],["creditXml","xml"],["creditMail","mail"]])
+for (const [id,format] of [["creditFinal","final"],["creditPdf","pdf"],["creditWord","docx"],["creditXml","xml"],["creditMail","mail"]])
   $(id).addEventListener("click",()=>stornoAusgabe(format));
 
 const mailDialog = $("mailDialog");
@@ -8723,6 +9036,8 @@ $("mailKopieren").addEventListener("click", async () => {
   }
 });
 
+$("invoiceFinal").addEventListener("click", ev => speichern(undefined, ev, "final"));
+$("invoiceFinal").addEventListener("keydown", ev => { if (ev.repeat) ev.preventDefault(); });
 $("nurXML").addEventListener("click", ev => speichern(undefined, ev, "xml"));
 $("nurPDF").addEventListener("click", ev => speichern(undefined, ev, "pdf"));
 $("go").addEventListener("click", ev => speichern(undefined, ev));
@@ -9036,6 +9351,187 @@ document.addEventListener("formularsprache",labelStorage);
 document.querySelector(".eingaben").addEventListener("input",clearOutputBundle);
 $("leer").addEventListener("click",clearOutputBundle);
 $("bsp").addEventListener("click",clearOutputBundle);
+// Final gibt die XML nur nach einer ausdrücklichen Benutzeraktion an andere Apps weiter.
+window.invoicePocket = (() => {
+  const text = tr;
+  const shelf = "e-rechnung.xml-archive.local.v1";
+  const xmlError = () => Error(text("Lokaler XML-Speicher nicht verfügbar. Bitte die XML als Datei sichern.",
+    "Local XML storage unavailable. Please save a copy of the XML file."));
+  // Webansichten mit deaktivierter IndexedDB können Web Storage erlauben.
+  // Vorhandene Ersatzarchive bleiben auch nach einem App-Update lesbar.
+  let useLocal;
+  async function fallback(probe) {
+    if (!useLocal) useLocal = (async () => {
+      try { if (localStorage.getItem(shelf) !== null) return true; } catch {}
+      try { await probe(); return false; }
+      catch (err) {
+        if (err?.blocked) throw err;
+        try { localStorage.getItem(shelf); return true; } catch { throw xmlError(); }
+      }
+    })();
+    try { return await useLocal; } catch (e) { useLocal = null; throw e; }
+  }
+  function rows() {
+    try {
+      const raw = localStorage.getItem(shelf);
+      if (raw === null) return [];
+      const list = JSON.parse(raw);
+      if (!Array.isArray(list) || list.some(x=>!x?.meta?.key || typeof x.data !== "string")) throw xmlError();
+      return list;
+    } catch { throw xmlError(); }
+  }
+  function bytes(row) {
+    if (row) return Uint8Array.from(atob(row.data), c=>c.charCodeAt(0));
+  }
+  function save(list, meta, xml) {
+    let binary = "";
+    for (let i=0; i<xml.length; i+=8192) binary += String.fromCharCode(...xml.subarray(i,i+8192));
+    const data = JSON.stringify([...list,{meta,data:btoa(binary)}]);
+    try {
+      localStorage.setItem(shelf,data);
+      if (localStorage.getItem(shelf)!==data) throw xmlError();
+    } catch { throw xmlError(); }
+  }
+  function same(a,b) { return a.length===b.length && a.every((byte,i)=>byte===b[i]); }
+  async function store(dir,file) {
+    const current = () => dir===browserOrdner;
+    if (!current() || !file.size || !/^[^/\\\x00-\x1f]+\.xml$/i.test(file.name))
+      throw Error(text("Bitte den XML-Speicherort prüfen.", "Check the XML destination."));
+    const folder = await dir.getDirectoryHandle("XML",{create:true});
+    const old = await outputHandle(folder,file.name);
+    if (old) {
+      const previous = await old.getFile();
+      if (previous.size === file.size && same(new Uint8Array(await previous.arrayBuffer()),new Uint8Array(await file.arrayBuffer())))
+        return {duplicate:true};
+      throw Error(text("Eine andere Datei dieses Namens ist bereits vorhanden. Sie bleibt unverändert.",
+        "A different file with that name already exists. It has been left unchanged."));
+    }
+    await writeOutputSet(folder,[{name:file.name,blob:file}],current);
+    return {duplicate:false};
+  }
+  function download(file) {
+    const url=URL.createObjectURL(file), link=document.createElement("a");
+    link.href=url; link.download=file.name; link.hidden=true;
+    document.body.append(link);
+    try { link.click(); } finally { link.remove(); setTimeout(()=>URL.revokeObjectURL(url),60000); }
+  }
+  function canSend(file) {
+    try { return typeof navigator.share==="function" && navigator.canShare?.({files:[file]}); }
+    catch { return false; }
+  }
+  function action(box,caption,name,handler) {
+    const b=document.createElement("button");
+    b.type="button"; b.className="secondary"; b.dataset.export=name;
+    b.textContent=caption; b.onclick=handler; box.append(b);
+  }
+  function offer(box,note,file,kind,saveLabel,shareLabel) {
+    action(box,saveLabel,kind,()=>{
+      try {
+        download(file);
+        note.textContent=text("Zum Speichern übergeben. Bitte die Ablage prüfen.","Sent for saving. Check your destination.");
+      } catch { note.textContent=text("Download nicht verfügbar. Bitte in einem anderen Browser versuchen.","Download unavailable. Try another browser."); }
+    });
+    if (canSend(file)) action(box,shareLabel,"share-"+kind,async e=>{
+      const button=e.currentTarget;
+      button.disabled=true;
+      try {
+        await navigator.share({files:[file]});
+        note.textContent=text("Übergeben. Bitte den Zielordner prüfen.","Shared. Check the destination folder.");
+      } catch (err) {
+        note.textContent=err.name==="AbortError" ? text("Teilen abgebrochen.","Sharing cancelled.") :
+          text("Teilen nicht möglich. Bitte die Datei über die Speichertaste sichern.","Sharing unavailable. Use the save button instead.");
+      } finally { button.disabled=false; }
+    });
+  }
+  function present(file,container,message) {
+    const info=document.createElement("p"), box=document.createElement("div"), note=document.createElement("p");
+    info.textContent=message;
+    note.setAttribute("role","status"); note.className="pocketNote";
+    box.className="pocketActions";
+    container.replaceChildren(info,box,note);
+    offer(box,note,file,"xml",text("XML speichern","Save XML"),text("XML teilen","Share XML"));
+    // Die Kontaktkarte gehört zum Beleg, auch wenn das Formular inzwischen geändert wurde.
+    cardFromXml(file).then(card=>{
+      if (card && box.parentNode===container)
+        offer(box,note,card,"vcf",text("Kontaktkarte speichern","Save contact"),text("Kontakt teilen","Share contact"));
+    }).catch(()=>{ /* Die Rechnung bleibt auch ohne Kontakt exportierbar. */ });
+  }
+  async function contact() {
+    try {
+      if (beispielBrief) return false;
+      const a=adressForm(), key=adressKey(a);
+      await adressSpeichern();
+      await lager.kette;
+      const exists=()=>merk.empfaenger.some(x=>adressKey(x)===key);
+      if (!exists() && adressGeloescht!==key && adressBrauchbar(a)) {
+        await lager.aendere(()=>adressEintragen(a));
+        fuelleBekannt();
+        void syncAddressFile();
+      }
+      return lager.geht && exists();
+    } catch { return false; }
+  }
+  // vCard 3.0 mit UTF-8-Faltung nach 75 Oktetten und maskierten Textwerten.
+  function card(a) {
+    const clean=x=>String(x||"").replace(/[\x00-\x1f\x7f-\x9f\u2028\u2029]/g," ").trim();
+    const esc=x=>clean(x).replace(/[\\;,]/g,"\\$&");
+    const name=clean(a?.name);
+    if (!name) throw Error(text("Bitte einen Empfängernamen angeben.","Enter the recipient’s name."));
+    const country=a.land||"DE";
+    const lines=["BEGIN:VCARD","VERSION:3.0","FN:"+esc(name),"N:"+esc(name)+";;;;",
+      "ADR;TYPE=WORK:"+["",a.zusatz,a.strasse,a.ort,"",a.plz,country].map(esc).join(";")];
+    if (/^[A-Za-z]{2}$/.test(country)) lines.push("X-ABADR:"+country.toLowerCase());
+    if (a.email) lines.push("EMAIL;TYPE=INTERNET,WORK:"+esc(a.email));
+    if (a.telefon) lines.push("TEL;TYPE=WORK,VOICE:"+esc(a.telefon));
+    lines.push("END:VCARD");
+    const encoder=new TextEncoder(), result=[];
+    for (const line of lines) {
+      let part="", size=0;
+      for (const ch of line) {
+        const n=encoder.encode(ch).length;
+        if (size+n>75) { result.push(part); part=" "; size=1; }
+        part+=ch; size+=n;
+      }
+      result.push(part);
+    }
+    const label=Array.from(name.replace(/[<>:"/\\|?*]/g,"_")).slice(0,48).join("");
+    return new File([result.join("\r\n")+"\r\n"],text("Kontakt - ","Contact - ")+label+".vcf",{type:"text/vcard"});
+  }
+  async function cardFromXml(file) {
+    const xml=new Uint8Array(await file.arrayBuffer());
+    const {root}=leseArchivDokument(xml,()=>Error("XML"));
+    const ram="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
+    const k=root.getElementsByTagNameNS(ram,"BuyerTradeParty")[0];
+    if (!k) {
+      const urn="urn:oasis:names:specification:ubl:schema:xsd:";
+      const agg=(n,tag)=>n?.getElementsByTagNameNS(urn+"CommonAggregateComponents-2",tag)[0];
+      const basic=(n,tag)=>n?.getElementsByTagNameNS(urn+"CommonBasicComponents-2",tag)[0]?.textContent.trim() || "";
+      const party=agg(agg(root,"AccountingCustomerParty"),"Party");
+      if (!party) return null;
+      const ad=agg(party,"PostalAddress"), ct=agg(party,"Contact");
+      return card({name:basic(agg(party,"PartyLegalEntity"),"RegistrationName") || basic(agg(party,"PartyName"),"Name"),
+        strasse:basic(ad,"StreetName"),zusatz:basic(ad,"AdditionalStreetName"),ort:basic(ad,"CityName"),
+        plz:basic(ad,"PostalZone"),land:basic(agg(ad,"Country"),"IdentificationCode"),
+        email:basic(ct,"ElectronicMail"),telefon:basic(ct,"Telephone")});
+    }
+    const field=(tag,source=k)=>source?.getElementsByTagNameNS(ram,tag)[0];
+    const v=(tag,source)=>field(tag,source)?.textContent.trim() || "";
+    const addr=field("PostalTradeAddress");
+    return card({name:v("Name"),zusatz:v("LineTwo",addr),strasse:v("LineOne",addr),
+      ort:v("CityName",addr),plz:v("PostcodeCode",addr),land:v("CountryID",addr),
+      email:v("URIID",field("EmailURIUniversalCommunication")||null),telefon:v("CompleteNumber")});
+  }
+  for (const [id,read,target] of [["invoiceVcard",adressForm,"adressAutoStatus"],["bookVcard",adressAuswahl,"adressStatus"]]) {
+    $(id).onclick=()=>{
+      try {
+        download(card(read()));
+        adressMeldung(target,"Kontaktkarte zum Speichern übergeben.","Contact card sent for saving.");
+      } catch (error) { $(target).textContent=error.message; }
+    };
+  }
+  return {present,store,contact,download,cardFromXml,fallback,rows,bytes,save,same,shelf};
+})();
+
 const zielBereit = ladeZiel();
 initialisiereDaten();
 const hot = window.claude?.hot;

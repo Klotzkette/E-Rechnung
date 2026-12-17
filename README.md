@@ -11,9 +11,19 @@
 3. Prüfen Sie den Brief über **Vergrößern** in der Vorschau. Auf dem Handy wechseln Sie oben mit **Formular**, **Vorschau** und **Ausgabe** zwischen den Ansichten.
 4. Mit **Nur PDF speichern** erhalten Sie die fertige Rechnung mit eingebetteter XML. Mit **PDF, Word und Excel speichern** erhalten Sie die Rechnung als ZUGFeRD-PDF mit eingebetteter XML sowie eine Word- und eine Excel-Datei.
 
+### Rechnung finalisieren
+
+Mit **Rechnung finalisieren** prüfen Sie die Eingaben und legen die Original-XML in der **Rechnungsübersicht** auf diesem Gerät ab. Mit **Storno finalisieren** geht das auch für eine Stornorechnung. Dabei entstehen keine zusätzlichen PDF-, Word- oder Excel-Dateien. Dieselbe XML wird nur einmal archiviert. Weicht der Inhalt bei derselben Belegnummer und demselben Aussteller ab, bleibt der frühere Beleg erhalten.
+
+- **Auf dem Rechner** wählen Sie einmal den Formularordner und erlauben den Schreibzugriff. Solange er freigegeben ist, legt das Formular zusätzlich eine Kopie in `Rechnungen/XML` ab. Dort stehen nur XML-Dateien. Über **XML-Ordner abgleichen** in der Übersicht können Sie diese wieder einlesen.
+- **Auf dem iPhone** können Sie die HTML-Datei zum Beispiel in [Sitecase](https://apps.apple.com/de/app/html-viewer-sitecase/id6762896369) mit aktiviertem JavaScript öffnen. Nach dem Finalisieren tippen Sie für eine unabhängige Sicherung auf **XML speichern** oder, falls verfügbar, **XML teilen**. Wählen Sie „In Dateien sichern“ oder Ihr gewünschtes Laufwerk. Das lokale Archiv in Sitecase wird [laut Anbieter](https://dennisbortmes.github.io/legal/datenschutz#sitecase) auch bei Verwendung von iCloud Drive nicht synchronisiert.
+- **Kontaktkarte** erzeugt eine `.vcf` für den Empfänger. Sie finden diese Funktion beim Ausfüllen, im Adressbuch und nach dem Finalisieren. In der Rechnungsübersicht holt **Kontakt aus XML** die Daten aus dem gewählten Beleg. Zum Übernehmen in die Kontakte-App öffnen und bestätigen Sie die Karte dort.
+
+Prüfen Sie die Meldung nach dem Finalisieren. Wenn die App den lokalen Speicher sperrt oder dieser voll ist, sichern Sie die XML direkt als Datei. Bewahren Sie vor einem Gerätewechsel, einer Aktualisierung oder dem Löschen der App Kopien von XML und Adressbuch auf.
+
 ### PDF digital signieren
 
-**[Formular mit Kartenstart herunterladen (ZIP)](https://github.com/Klotzkette/E-Rechnung/releases/download/v3.1/E-Rechnung-Signatur.zip)** · [Anleitung zu Kartenleser, SecSigner und DATA Boreum](Signatur/Anleitung.txt)
+**[Formular mit Kartenstart herunterladen (ZIP)](https://github.com/Klotzkette/E-Rechnung/releases/download/v3.2/E-Rechnung-Signatur.zip)** · [Anleitung zu Kartenleser, SecSigner und DATA Boreum](Signatur/Anleitung.txt)
 
 Die Signaturfunktion ist optional und experimentell. Ohne Zusatzinstallation können Sie über **PDF digital signieren → Extern signieren** ein leeres PDF-Signaturfeld vorbereiten. Wählen Sie **Unsichtbar** oder verschieben Sie den Rahmen in der Vorschau auf eine freie Stelle. Eine Datei mit **UNSIGNIERT** im Namen müssen Sie anschließend in einer Signaturanwendung signieren.
 
@@ -47,7 +57,7 @@ Das Formular legt dort den Unterordner `Rechnungen` an. Sie können einen bereit
 
 Prüfen Sie vor dem Ersetzen vorhandener Dateien die angezeigten Namen. Wenn sich eine Datei zwischenzeitlich geändert hat, fragt das Formular erneut. Bei einem Schreibfehler zeigt es an, welche Dateien schon gespeichert sind und welche noch fehlen. Der Hauptbeleg wird zuletzt gespeichert. Prüfen Sie nach einem Abbruch den Ordner, bevor Sie den Vorgang wiederholen.
 
-Das Formular aktualisiert im selben Unterordner die Datei `E-Rechnung-Adressbuch.json`. Beim Verbinden liest es fehlende Kontakte aus dieser Datei ein. Bei Konflikten mit externen Änderungen oder einer beschädigten Datei erscheint ein Hinweis. Sichern Sie in diesem Fall beide Datenstände, bevor Sie erneut speichern. Das XML-Archiv in der Rechnungsübersicht bleibt im Browser.
+Das Formular aktualisiert im selben Unterordner die Datei `E-Rechnung-Adressbuch.json`. Beim Verbinden liest es fehlende Kontakte aus dieser Datei ein. Bei Konflikten mit externen Änderungen oder einer beschädigten Datei erscheint ein Hinweis. Sichern Sie in diesem Fall beide Datenstände, bevor Sie erneut speichern. Der Unterordner `XML` für finalisierte Rechnungen bleibt von dieser Adressbuchsicherung getrennt.
 
 Je nach Browser müssen Sie beim nächsten Öffnen die Freigabe bestätigen. Über **Browser-Downloads verwenden** trennen Sie die Ordnerverbindung. Bereits gespeicherte Dateien bleiben erhalten.
 
@@ -63,11 +73,13 @@ Mit **Übersendungs-E-Mail** erstellen Sie einen Nachrichtentext in der Rechnung
 
 ### Adressen wiederverwenden
 
-Wenn Sie den Adressbereich verlassen, merkt sich das Formular den Empfänger auf diesem Gerät. Über **Adressbuch öffnen** können Sie auch unvollständige Anschriften wiederfinden, korrigieren, in eine Rechnung übernehmen oder löschen. Beim Wechsel zu einem anderen gespeicherten Empfänger übernimmt das Formular dessen Käuferreferenz und elektronische Adresse. Prüfen Sie die Bestellnummer für den neuen Auftrag. Ohne Länderangabe gilt Deutschland. Unter **Meine Angaben** können Sie eine Sicherung für einen anderen Browser oder Rechner exportieren und dort einlesen.
+Eine vollständige Empfängeranschrift speichert das Formular nach einer kurzen Eingabepause automatisch. Auch beim Verlassen des Adressbereichs versucht es, die Daten auf dem Gerät zu sichern. Über **Adressbuch öffnen** können Sie auch unvollständige Anschriften wiederfinden, korrigieren, in eine Rechnung übernehmen oder löschen. Beim Wechsel zu einem anderen gespeicherten Empfänger übernimmt das Formular dessen Käuferreferenz und elektronische Adresse. Prüfen Sie die Bestellnummer für den neuen Auftrag. Ohne Länderangabe gilt Deutschland. Unter **Meine Angaben** können Sie eine Sicherung für einen anderen Browser oder Rechner exportieren und dort einlesen.
 
 ### Rechnungen aufbewahren und stornieren
 
-Nach der Ausgabe können Sie die Original-XML in der **Rechnungsübersicht** hinterlegen. Dort können Sie Belege suchen, die ursprüngliche XML wieder herunterladen und eine Leseansicht als PDF oder Word erzeugen. Über **XML-Dateien hinzufügen** können Sie auch mehrere Rechnungen auf einmal einlesen. Das Formular prüft jede Datei einzeln und überspringt beschädigte oder zu große Dateien (über 16 MB). Laden Sie wichtige XML-Dateien zusätzlich in Ihren eigenen Rechnungsordner herunter. Der lokale Browserspeicher kann beim Löschen des Profils oder beim Gerätewechsel verloren gehen.
+Mit **Rechnung finalisieren** oder über die Nachfrage nach der Ausgabe hinterlegen Sie die Original-XML in der **Rechnungsübersicht**. Dort können Sie Belege suchen, die ursprüngliche XML herunterladen und **PDF erzeugen** oder **Word erzeugen** wählen. Lässt sich eine eigene Rechnung aus den XML-Angaben bytegenau rekonstruieren, wird die Original-XML in die neue PDF eingebettet. Für andere Belege erhalten Sie eine Leseansicht. Eine individuelle Anrede, das komplette Layout, Anlagen und Unterschriften lassen sich aus der XML allein nicht zuverlässig wiederherstellen. Bewahren Sie insbesondere eine signierte Original-PDF gesondert auf.
+
+Über **XML-Dateien hinzufügen** können Sie auch mehrere Rechnungen auf einmal einlesen. Das Formular prüft jede Datei einzeln und überspringt beschädigte oder zu große Dateien (über 16 MB). Laden Sie wichtige XML-Dateien zusätzlich in Ihren eigenen Rechnungsordner herunter. Der lokale Browserspeicher kann beim Löschen des Profils oder beim Gerätewechsel verloren gehen.
 
 Für einen **Vollstorno** wählen Sie eine eigene Rechnung in der Übersicht aus. Alternativ tragen Sie die ursprünglichen Rechnungsdaten von Hand ein und öffnen **Storno erstellen**. Geben Sie eine eigene Stornonummer und das Stornodatum an. Der Beleg übernimmt Positionen und Steuer der Ursprungsrechnung und nennt deren Nummer und Datum. Die normale Rechnung trägt den Typcode `380`, der vollständige Storno den Typcode `381`. Die Beträge stehen im Storno positiv. Der Belegtyp gibt an, dass sie gutgeschrieben werden. Die automatische Übernahme unterstützt eigene CII-Rechnungen in EUR mit einem Steuersatz. Bei widersprüchlichen Beträgen, mehrfach belegten Pflichtfeldern oder ungültigen Datumsangaben bricht die Übernahme ab. Prüfen Sie in diesem Fall die Originalrechnung. Bei einer UBL-Rechnung können Sie die archivierte XML ansehen und die Angaben für den Storno manuell eintragen. Sie können den Storno auf Deutsch oder Englisch als PDF mit eingebetteter XML, als einzelne XML oder als Word-Datei ausgeben und eine passende Übersendungs-E-Mail vorbereiten.
 
