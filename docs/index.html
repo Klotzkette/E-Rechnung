@@ -2,6 +2,8 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<meta name="local-signing" content="off">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>E-Rechnung-Formular</title>
 <!--
@@ -795,6 +797,63 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
   }
   @media(max-height:480px) {#lehrDialog .soloAusgabe {position:static}}
 }
+@media screen {
+  #qesPanel {margin:0 0 16px;padding:0 16px;border:1px solid var(--line);border-radius:11px;background:var(--paper);box-shadow:var(--soft-shadow)}
+  #qesPanel>summary {padding:13px 0;font-weight:650;color:var(--teal);line-height:1.55;cursor:pointer}
+  #qesBadge {float:right;border:1px solid var(--line);padding:2px 8px;background:var(--pale);color:var(--teal);font-size:.77rem;line-height:1.45;border-radius:6px}
+  .qesInner {border-top:1px solid var(--line);padding:13px 0 16px;font-size:.89rem}
+  #qesPanel .hint {margin:8px 0 12px;line-height:1.48}
+  #qesPanel .row {gap:10px}
+  #qesPanel .field {min-width:0}
+  #qesPanel select {width:100%;margin-top:5px}
+  #qesInfoTitle {color:var(--teal);font-weight:550;cursor:pointer}
+  #qesPanel .qesInfo {margin-top:13px}
+  #qesLink {color:var(--teal);text-underline-offset:2px}
+  #qesState {color:var(--teal);margin:10px 0 0;font-size:.85rem;font-weight:600}
+  #qesState:empty {display:none}
+  #qesState.warn {color:var(--err)}
+  #qesStampLine {margin-top:12px}
+  #qesPanel [hidden] {display:none!important}
+  .ausgabe:has(#qesPanel[open]) {position:static}
+  [data-qes-box] {cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+  [data-qes-box]:focus-visible rect {stroke-width:2.4}
+  [data-qes-box]:active {cursor:grabbing}
+  [data-qes-box] text {pointer-events:none}
+  [data-qes-page] {cursor:crosshair}
+  @media(max-width:500px) {#qesPanel .row {grid-template-columns:1fr}}
+}
+#qesDialog {width:min(92vw,460px);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:24px;line-height:1.55;overflow-wrap:anywhere}
+#qesDialog::backdrop {background:#0d252980}
+#qesFingerprint {font-family:monospace;font-size:.81rem}
+#qesRequest:not([hidden]) {display:inline-block;background:#096451;color:white;border-radius:8px;padding:9px 13px;text-decoration:none;margin:0 12px 12px 0}
+#qesDialog [hidden] {display:none!important}
+#qesPanel>summary {display:flex;align-items:center;justify-content:space-between;gap:6px}
+#qesHeading::before {content:"▸ ";font-size:.92em}
+#qesPanel[open] #qesHeading::before {content:"▾ "}
+#qesPanel summary::-webkit-details-marker {display:none}
+#qesPanel .qesInfo summary::-webkit-details-marker {display:inline}
+
+#qesPanel .qesScanRow {display:flex;align-items:center;gap:7px 12px;flex-wrap:wrap;margin:11px 0}
+#qesPanel .qesScanRow .hint {margin:0;line-height:1.35;font-size:.81rem}
+#qesPanel #qesDevices:not(:empty) {padding:0 12px;border:1px solid var(--line);border-radius:8px;overflow-wrap:anywhere;line-height:1.45}
+#qesPanel #qesDevices>div {display:grid;gap:2px;padding:8px 0;font-size:.85rem}
+#qesPanel #qesDevices>div+div {border-top:1px solid var(--line)}
+#qesDevices strong:before {content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;vertical-align:.12em;background:#b48943}
+#qesDevices .ready strong:before {background:#27a586}
+#qesPanel #qesRemoteTitle {font-family:inherit;font-weight:600;font-size:.92rem;margin:14px 0 0;color:inherit}
+#qesPanel a {color:var(--teal);text-underline-offset:2px}
+#qesOpenApp {display:block;margin:10px 0 14px}
+#qesPanel button,#qesDialog button {width:auto;max-width:100%;white-space:normal}
+#qesPanel #qesPosition {display:flex;gap:9px;flex-wrap:wrap}
+#qesPanel .hint {color:var(--muted);font-size:.87rem}
+#qesPanel .row {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))}
+#qesPanel .actions {display:flex;flex-wrap:wrap;gap:8px}
+#qesPanel .field>label {font-weight:600;color:var(--ink)}
+#qesPanel .check {display:flex;gap:7px;align-items:flex-start}
+#qesPanel .check input {flex-shrink:0}
+#qesPanel .field select {max-width:100%;text-overflow:ellipsis}
+#qesPanel .qesInfo a {color:var(--teal)}
+#qesDialog .tiny {color:var(--muted)}
 </style>
 </head>
 <body>
@@ -955,12 +1014,14 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
   </details>
 </section>
 <section>
-  <h2 data-en="Signature">Unterschrift</h2>
+  <h2 data-en="Signature image">Grafische Unterschrift</h2>
+  <p class="hinweis" data-en="An image alone is not a qualified electronic signature. For digital signing, the invoice omits the image and the default “electronically signed” line.">Ein Bild allein ist keine qualifizierte elektronische Signatur. Bei digitaler Signatur entfallen das Bild und die Standardzeile „elektronisch unterzeichnet“ auf der Rechnung.</p>
   <div class="signaturwahl"><label class="eingabefeld" for="signaturDatei" data-en="Local image (PNG or JPEG, optional)">Lokale Bilddatei (PNG oder JPEG, optional)</label>
   <input id="signaturDatei" type="file" accept="image/png,image/jpeg" hidden>
   <button id="signaturWahl" type="button" data-en="Choose image …">Bild wählen …</button>
   <button id="signaturWeg" type="button" hidden data-en="Remove image">Bild entfernen</button></div>
   <p id="signaturMeldung" class="hinweis" role="status"></p>
+  <button type="button" class="still" id="qesJump" aria-controls="qesPanel" data-en="Card reader and digital signature …">Kartenleser und digitale Signatur …</button>
 </section>
 </div>
 <aside class="ausgabe" aria-label="Vorschau und Export" data-en-aria-label="Preview and export">
@@ -991,6 +1052,52 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
 </div>
 <div id="erg" role="status" aria-live="polite"></div>
   </section>
+<details id="qesPanel">
+  <summary><span id="qesHeading">PDF digital signieren</span><span id="qesBadge">Aus</span></summary>
+  <div class="qesInner">
+    <div class="field"><label for="qesMode" id="qesModeLabel">Signaturverfahren</label>
+      <select id="qesMode" autocomplete="off">
+        <option value="off">Ohne digitale Signatur</option>
+        <option value="external">Extern signieren</option>
+        <option value="card" disabled>Karte · Zusatzstart</option>
+        <option value="secsigner">SecSigner · Test</option>
+      </select>
+    </div>
+    <div class="qesScanRow"><button class="secondary" type="button" id="qesScan" aria-controls="qesDevices">Leser und Karte prüfen</button><span id="qesScanDetails" class="hint"></span></div>
+    <div id="qesDevices" role="status" aria-live="polite"></div>
+    <p id="qesNote" class="hint"></p>
+    <div id="qesSettings" hidden>
+      <div class="row two">
+        <div class="field"><label for="qesStyle" id="qesStyleLabel">Anzeige in der PDF</label>
+          <select id="qesStyle" autocomplete="off">
+            <option value="hidden">Unsichtbar</option><option value="name" selected>Name</option>
+            <option value="date">Name und Datum</option><option value="time">Name, Datum und Uhrzeit</option>
+          </select>
+        </div>
+        <div class="field" id="qesPageWrap"><label for="qesPage" id="qesPageLabel">Rechnungsseite</label>
+          <select id="qesPage" autocomplete="off"></select>
+        </div>
+      </div>
+      <p class="hint" id="qesHelp"></p>
+      <div id="qesPosition" class="actions">
+        <button type="button" class="secondary" id="qesZoom">Im Dokument platzieren</button>
+        <button type="button" class="secondary" id="qesReset">Zurücksetzen</button>
+      </div>
+      <label id="qesStampLine" hidden class="check"><input type="checkbox" id="qesStamp" autocomplete="off"><span id="qesStampText"></span></label>
+      <button type="button" id="qesTransfer" hidden>An DATA Boreum übergeben</button>
+      <p id="qesState" role="status" aria-live="polite"></p>
+    </div>
+    <details id="qesSetup" class="qesInfo"><summary id="qesInfoTitle">Karte und Fernsignatur einrichten</summary>
+      <p class="hint" id="qesLocal"></p>
+      <p class="hint"><a href="https://github.com/Klotzkette/E-Rechnung/archive/refs/tags/v3.0.zip" rel="noopener noreferrer" target="_blank" data-en="Download local signing package (ZIP)">Paket mit Kartenstart herunterladen (ZIP)</a></p>
+      <p class="hint" id="qesRemote"></p>
+      <a href="https://www.governikus.de/service/data-boreum-software-download/" target="_blank" rel="noopener noreferrer" id="qesLink">DATA Boreum</a> · <a href="https://seccommerce.com/download/SecSigner_Handbuch.pdf#page=31" target="_blank" rel="noopener noreferrer">SecSigner</a>
+      <h3 id="qesRemoteTitle"></h3>
+      <p class="hint" id="qesMobile"></p>
+      <a id="qesMobileLink" target="_blank" rel="noopener noreferrer" href="https://onlinehilfe.bnotk.de/einrichtungen/zertifizierungsstelle/kundenportal/funktionen-im-kundenportal/kartenlos-signieren.html">authentigo</a>
+    </details>
+  </div>
+</details>
   <section class="vorschaukarte">
     <div class="vorschaukante"><h2 data-en="Invoice preview">Rechnungsvorschau</h2><span id="seitenzahl"></span><button type="button" id="openPreview" class="with-icon wide-view" aria-label="Vorschau vergrößern" aria-controls="zoomView" aria-haspopup="dialog" data-en-aria-label="Enlarge preview"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4H4v5 M15 4h5v5 M4 15v5h5 M15 20h5v-5"/></svg><span data-en="Enlarge">Vergrößern</span></button></div>
     <div class="layoutwahl">
@@ -1081,6 +1188,7 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
 <dialog id="zielDialog" class="archivfenster" aria-labelledby="zielTitel" aria-describedby="zielAnleitung">
   <h2 id="zielTitel" data-en="Where should the form save your files?">Wo soll das Formular Ihre Dateien speichern?</h2>
   <p id="zielErinnerung" hidden></p>
+  <p id="zielPaket" hidden data-en="Choose the extracted folder containing the “Signatur” subfolder, or another private folder. Grant write access. Invoices and contacts are saved in “Rechnungen”. Only if you send a PDF to DATA Boreum will the helper also place an unsigned copy in “Signaturauftraege” inside the extracted folder.">Wählen Sie den entpackten Ordner mit dem Unterordner „Signatur“ oder einen anderen privaten Ordner und erlauben Sie das Schreiben. Rechnungen und Adressbuch landen im Unterordner „Rechnungen“. Nur bei Übergabe an DATA Boreum legt der Kartenstart zusätzlich eine unsignierte Kopie unter „Signaturauftraege“ im entpackten Paketordner ab.</p>
   <p id="zielAnleitung" data-en="Choose the folder containing this HTML file and allow write access. Invoices and your address book will be saved in the “Rechnungen” subfolder. You can also select an existing “Rechnungen” folder directly.">Wählen Sie den Ordner dieser HTML-Datei und erlauben Sie das Schreiben. Rechnungen und Adressbuch landen im Unterordner „Rechnungen“. Einen vorhandenen Ordner „Rechnungen“ können Sie auch direkt auswählen.</p>
   <p class="hinweis" data-en="Use a private folder. Other people with access to it can read your documents and contacts.">Wählen Sie einen privaten Ordner. Wer Zugriff darauf hat, kann Ihre Belege und Adressen lesen.</p>
   <div class="leiste">
@@ -1090,6 +1198,15 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
     <button id="zielAbbruch" type="button" data-en="Cancel">Abbrechen</button>
   </div>
   <p id="zielFehler" role="alert"></p>
+</dialog>
+<dialog id="qesDialog" aria-labelledby="qesTitle">
+  <h2 id="qesTitle"></h2>
+  <p id="qesAbout"></p>
+  <p class="tiny" id="qesFingerprint"></p>
+  <p id="qesInstructions" role="status"></p>
+  <button type="button" id="qesOpenApp" hidden>SecSigner öffnen</button>
+  <a id="qesRequest" href="#" hidden></a>
+  <button type="button" class="secondary" id="qesAbort" hidden></button>
 </dialog>
 <dialog id="zoomView" aria-labelledby="zoomTitle">
   <div class="zoom-bar">
@@ -1189,7 +1306,7 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
 
 
 <footer class="spalte">
-  <p data-en="Your invoice is created entirely on this device. Nothing is uploaded.">Die Rechnung entsteht vollständig auf diesem Gerät. Es wird nichts hochgeladen. <span id="merkt">Ihre Absender- und Standardangaben werden auf Wunsch gespeichert. Dieser Browser merkt sich außerdem die zuletzt verwendeten Empfänger und die vergebenen Rechnungsnummern – solange er die Daten dieser Seite behält. In privaten Fenstern, beim Löschen der Website-Daten und in manchen Browsern nach längerer Pause gehen sie verloren; unter „Meine Angaben“ lassen sie sich deshalb als Datei sichern.</span> <button type="button" class="still" id="vergiss" data-en="Delete saved details">Gemerktes löschen</button></p>
+  <p data-en="This form creates your invoice locally. Third-party signing apps may use external services. If requested, the local card helper sends a digest to the configured timestamp service.">Das Formular erstellt die Rechnung lokal. Signaturprogramme können externe Dienste nutzen. Nur auf Wunsch schickt der Kartenstart einen Prüfwert an den eingerichteten Zeitstempeldienst. <span id="merkt">Ihre Absender- und Standardangaben werden auf Wunsch gespeichert. Dieser Browser merkt sich außerdem die zuletzt verwendeten Empfänger und die vergebenen Rechnungsnummern – solange er die Daten dieser Seite behält. In privaten Fenstern, beim Löschen der Website-Daten und in manchen Browsern nach längerer Pause gehen sie verloren; unter „Meine Angaben“ lassen sie sich deshalb als Datei sichern.</span> <button type="button" class="still" id="vergiss" data-en="Delete saved details">Gemerktes löschen</button></p>
   <p id="dateihinweis" hidden data-en="You opened a local HTML file. Chrome and Edge may allow other local HTML files to read saved details. Only open HTML files from trusted sources.">Diese Seite wurde als lokale Datei geöffnet. In Chrome und Edge können andere lokal geöffnete HTML-Dateien unter Umständen die gemerkten Angaben lesen. Öffnen Sie nur HTML-Dateien aus vertrauenswürdigen Quellen.</p>
   <p data-en="The default is a ZUGFeRD PDF/A-3. It embeds XRechnung XML when all XRechnung details are provided and EN 16931 XML otherwise. You can also choose a ZUGFeRD EN 16931 PDF or a standalone XRechnung XML. Choose one VAT treatment for the entire invoice: 19%, 7%, zero-rated (Z) or exempt (E) with the reason for exemption. The form covers invoices payable in full. Excluded cases include reverse charge, intra-Community supplies, mixed VAT rates, disbursements, advance or final invoices, early-payment discounts, partial credits and replacement invoices. You can cancel a supported invoice in full using a separate credit note.">Voreingestellt ist ein ZUGFeRD-PDF/A-3. Bei vollständigen XRechnungsangaben enthält es XRechnungs-XML, andernfalls XML im Profil EN 16931. Alternativ können Sie ein ZUGFeRD-PDF im Profil EN 16931 oder eine eigenständige XRechnungs-XML wählen. Für die gesamte Rechnung gilt eine Steuerkategorie: 19 %, 7 %, Nullsteuersatz (Z) oder Steuerbefreiung (E) mit Begründung. Das Formular geht von einer Zahlung ohne Abzug aus. Nicht abgedeckt sind Reverse Charge, innergemeinschaftliche Lieferungen, mehrere Steuersätze in einer Rechnung, durchlaufende Posten (etwa verauslagte Gerichtskosten), Voraus-, Anzahlungs- und Schlussrechnungen, Skonto, Teilstornos und Ersatzrechnungen. Eine unterstützte Rechnung können Sie mit einer eigenen Stornorechnung vollständig aufheben.</p>
   <p data-en="Printing this page does not include the invoice XML. To print your invoice, open the saved PDF.">Der Druck dieser Seite über den Browser ergibt keine E-Rechnung, weil dabei keine XML eingebettet wird. Drucken Sie bei Bedarf die gespeicherte PDF.</p>
@@ -3363,7 +3480,7 @@ WFlaIAAAAAAAACSfAAAPhAAAtsNYWVogAAAAAAAAYpcAALeHAAAY2XBhcmEAAAAAAAMAAAACZmYAAPKn
    PDF/A-3b mit eingebetteter XML. Keine fremden Bibliotheken; läuft im Browser und in Node. */
 const ERechnung = (() => {
 "use strict";
-const VERSION = "2.9";
+const VERSION = "3.0";
 const MONATE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const LAENDER = {AT: "Österreich", CH: "Schweiz", FR: "Frankreich", NL: "Niederlande", BE: "Belgien", LU: "Luxemburg", IT: "Italien",
@@ -4496,7 +4613,7 @@ function xmpPaket(prof, titel, autor, betreff, werkzeug, zeit) {
     `</rdf:RDF>\n</x:xmpmeta>\n<?xpacket end="w"?>`);
 }
 
-async function pdfBauen(r, satz, xml, reg, fett, icc, jetzt) {
+async function pdfBauen(r, satz, xml, reg, fett, icc, jetzt, box = null) {
   const en = r.sprache === "en", art = r.dokumentart || (en ? "Invoice" : "Rechnung");
   const seitenzahl = satz.seiten.length;
   const objs = [];
@@ -4543,10 +4660,36 @@ async function pdfBauen(r, satz, xml, reg, fett, icc, jetzt) {
     const bild = obj(await strom(`/Type /XObject /Subtype /Image /Width ${width} /Height ${height} /ColorSpace [/ICCBased ${iccO} 0 R] /BitsPerComponent 8 /Filter /DCTDecode`, bytes, false));
     res += ` /XObject << /Signatur ${bild} 0 R >>`;
   }
+  // Nur im Hybrid-PDF. Das Widget bleibt leer, bis die Signaturanwendung
+  // die inkrementelle Revision mit /V, /ByteRange und /Contents ergänzt.
   const kids = [];
+  let acroForm = "", feld = null;
+  if (box) {
+    const {x,y,w,h,page} = box;
+    const unsichtbar = x === 0 && y === 0 && w === 0 && h === 0;
+    if (!xml || !Number.isInteger(page) || page < 0 || page >= seitenzahl ||
+        ![x,y,w,h].every(Number.isFinite) || (!unsichtbar &&
+          (w !== 180 || h !== 46 || x < 12 || y < 12 || x+w > SEITE_B-12 || y+h > SEITE_H-12)))
+      throw new Error(en ? "Invalid position or size of the PDF signature field." : "Position oder Größe des PDF-Signaturfelds ist ungültig.");
+    feld = neu();
+    const formular = obj("<< /SigFlags 3 /Fields [" + feld + " 0 R] >>");
+    acroForm = " /AcroForm " + formular + " 0 R";
+  }
   for (const text of satz.seiten) {
     const inhalt = obj(await strom("", lat(text)));
-    const seite = obj(`<< /Type /Page /Parent ${pages} 0 R /MediaBox [0 0 ${z2(SEITE_B)} ${z2(SEITE_H)}] /Resources << ${res} >> /Contents ${inhalt} 0 R >>`);
+    const seite = neu();
+    let annots = "";
+    if (feld && box.page === kids.length) {
+      const {x,y,w,h} = box;
+      const rect = w ? [x,SEITE_H-y-h,x+w,SEITE_H-y].map(z2).join(" ") : "0 0 0 0";
+      const normal = obj(await strom("/Type /XObject /Subtype /Form /FormType 1 /BBox [0 0 " +
+        (w || 1) + " " + (h || 1) + "] /Resources << >>", lat("q Q"), false));
+      setze(feld, "<< /Type /Annot /Subtype /Widget /FT /Sig /T (Unterschrift) /F 4 /Rect [" +
+        rect + "] /P " + seite + " 0 R /AP << /N " + normal + " 0 R >> >>");
+      annots = " /Annots [" + feld + " 0 R]";
+    }
+    setze(seite, "<< /Type /Page /Parent " + pages + " 0 R /MediaBox [0 0 " + z2(SEITE_B) + " " +
+      z2(SEITE_H) + "] /Resources << " + res + " >> /Contents " + inhalt + " 0 R" + annots + " >>");
     kids.push(seite + " 0 R");
   }
   setze(pages, `<< /Type /Pages /Count ${seitenzahl} /Kids [${kids.join(" ")}] >>`);
@@ -4567,7 +4710,7 @@ async function pdfBauen(r, satz, xml, reg, fett, icc, jetzt) {
     const oi = obj(`<< /Type /OutputIntent /S /GTS_PDFA1 /OutputConditionIdentifier (sRGB IEC61966-2.1) /Info (sRGB IEC61966-2.1) /DestOutputProfile ${iccO} 0 R >>`);
     const md = obj(await strom("/Type /Metadata /Subtype /XML", xmpPaket(prof, titel, autor, betreff, werkzeug, xmpZeit), false));
     setze(root, `<< /Type /Catalog /Pages ${pages} 0 R /Lang (${en ? "en-GB" : "de-DE"}) /PageLayout /OneColumn /Metadata ${md} 0 R /OutputIntents [${oi} 0 R] ` +
-      `/Names << /EmbeddedFiles << /Names [(${prof.datei}) ${fs} 0 R] >> >> /AF [${fs} 0 R] >>`);
+      `/Names << /EmbeddedFiles << /Names [(${prof.datei}) ${fs} 0 R] >> >> /AF [${fs} 0 R]${acroForm} >>`);
   } else {
     setze(root, `<< /Type /Catalog /Pages ${pages} 0 R /Lang (${en ? "en-GB" : "de-DE"}) >>`);
   }
@@ -4954,7 +5097,7 @@ function officeDocx(r, scene) {
 
 /* erzeuge(eingabe, {normal, fett, icc}, jetzt) → {ok:false, fehler, hinweise[, zeichen: nicht druckbare Zeichen]} oder
    {ok:true, pdf:Uint8Array|null, xml:Uint8Array, docx:Uint8Array, xlsx:Uint8Array, xmlText, profil, profilText, namen:{pdf, xml}, summen, seiten, hinweise} */
-async function erzeuge(e, mittel, jetzt = new Date(), nurRechnungsXML = false, nurPDF = false) {
+async function erzeuge(e, mittel, jetzt = new Date(), nurRechnungsXML = false, nurPDF = false, signaturFeld = null) {
   if (umfangZuGross(e)) return {ok: false, fehler: [seitenmeldung("de")], fehlerText: [seitenmeldung(e?.sprache)], hinweise: [], hinweisText: []};
   const {r, fehler, fehlerText, hinweise, hinweisText} = aufbereiten(e, jetzt);
   if (fehler.length) return {ok: false, fehler, fehlerText, hinweise, hinweisText};
@@ -4990,7 +5133,7 @@ async function erzeuge(e, mittel, jetzt = new Date(), nurRechnungsXML = false, n
   satz.brief(t, r.signatur);
   satz.abschliessen(r, e.layoutPositionen);
   if (!satz.passt) return {ok: false, fehler: [seitenmeldung("de")], fehlerText: [seitenmeldung(r.sprache)], hinweise, hinweisText};
-  const {pdf, seiten} = e.format === "xml" ? {pdf: null, seiten: satz.seiten.length} : await pdfBauen(r, satz, xml, reg, fett, mittel.icc, jetzt);
+  const {pdf, seiten} = e.format === "xml" ? {pdf: null, seiten: satz.seiten.length} : await pdfBauen(r, satz, xml, reg, fett, mittel.icc, jetzt, signaturFeld?.(satz.layout));
   if (nurPDF) return {...ergebnis, pdf, seiten, nurPDF:true};
   const docx = officeDocx(r, satz.layout), xlsx = officeXlsx(r);
   return {...ergebnis, docx, xlsx, layout: satz.layout, pdf, seiten};
@@ -5421,7 +5564,404 @@ let layoutPositionen = {}, szene = null, ziehen = null, vorschauSchrift = "times
 const layoutNamen = () => [...$("layoutFeld").options].map(option => option.value);
 const layoutName = id => [...$("layoutFeld").options].find(option => option.value === id)?.textContent || id;
 
+// Only invoice PDF export enters this flow. The SVG is a positioning aid, never the signature.
+const QES = (() => {
+  const locale=()=>sprache==="en"?"en-GB":"de-DE";
+  const de = (a,b) => sprache === "en" ? b : a;
+  // Dieser Pfad gehört ausschließlich zur lokal gestarteten Sitzung.
+  const session=/^\/([A-Za-z0-9_-]{43})\/$/.exec(location.pathname)?.[1];
+  const source = document.querySelector('meta[name="local-signing"]').content;
+  const local = location.protocol==="http:" && location.hostname==="127.0.0.1" &&
+    /^\/[a-zA-Z0-9_-]{43}\/$/.test(location.pathname) && ["ready","ready-ts"].includes(source);
+  const web=location.protocol==="http:" && location.hostname==="127.0.0.1" && /^\/[a-zA-Z0-9_-]{43}\/$/.test(location.pathname) && (source==="secsigner"||local);
+  const ts = local && source === "ready-ts";
+  const method=$("qesMode"), style=$("qesStyle"), page=$("qesPage");
+  const mode=()=> $("rechnungsformat").value==="xml" ? "off" : method.value;
+  method.options[2].disabled=!local;
+  method.value="off";
+  $("qesStamp").checked=false;
+  const W=180,H=46, edge=12, right=595.28-edge-W, bottom=841.89-edge-H;
+  let index=null,placed=null,obstacles=[],drag=null;
+  // Identische Text- und Feldgrenzen für Vorschau und PDF, inklusive manueller Verschiebungen.
+  function obstaclesFor(scene) {
+    return scene.pages.map(p=>[...(p.fixed||[]), ...(p.blocks||[]), ...(p.signature?[p.signature]:[])]);
+  }
+  function rect({x,y,width,height}) { return [x,y,x+width,y+height]; }
+  function previewName() {
+    const text=Array.from($("a_name").value.trim());
+    return text.length>21?text.slice(0,20).join("")+"…":text.join("")||de("Name im Zertifikat","Certificate name");
+  }
+  function makeSvg(tag,attrs,value) {
+    const el=document.createElementNS("http://www.w3.org/2000/svg",tag);
+    for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);
+    if(value!==undefined)el.textContent=value;
+    return el;
+  }
+  function invalidate() {
+    if (fertig) {
+      fertig.karte.remove();
+      fertig=null;
+    }
+    clearOutputBundle();
+  }
+  function update() {invalidate();rechne();}
+  function snapshot() {
+    return mode()==="off" ? null : [mode(),style.value,index,placed,$("qesStamp").checked];
+  }
+  $("qesPanel").addEventListener("input",ev=>ev.stopPropagation());
+  function fits(b,items) {
+    return b && items && b.x>=edge && b.x<=right && b.y>=edge && b.y<=bottom &&
+      items.every(([x,y,r,d])=>b.x>=r+3||b.x+W+3<=x||b.y>=d+3||b.y+H+3<=y);
+  }
+  function suggest(items) {
+    if(!items)return null;
+    // Prefer the area next to the closing lines. Try edges of free spaces too.
+    const ys=[...new Set([665,edge,bottom,...items.flatMap(t=>[Math.ceil(t[3]+4),Math.floor(t[1]-4-H)])])].sort((a,b)=>Math.abs(a-665)-Math.abs(b-665));
+    const xs=[340,right,edge,55,...items.flatMap(t=>[Math.ceil(t[2]+4),Math.floor(t[0]-4-W)])];
+    for(const y of ys) for(const x of xs)if(fits({x,y},items))return {x,y};
+    return null;
+  }
+  function boxFor(scene) {
+    const pages=obstaclesFor(scene);
+    if(mode()==="off")return null;
+    if(mode()==="card"&&!local)throw Error(de("Kartenstart erforderlich.","Start the local card helper first."));
+    if(style.value==="hidden")return {page:0,x:0,y:0,w:0,h:0};
+    const p=index??pages.length-1, items=pages[p]?.map(rect);
+    const pos=placed||suggest(items);
+    if(!fits(pos,items))throw Error(de("Bitte das Signaturfeld in einen freien Bereich verschieben oder „Unsichtbar“ wählen.","Move the signature to a free area or select Invisible."));
+    return {...pos,page:p,w:W,h:H};
+  }
+  const alertText=()=>de("Hier ist zu wenig Platz. Bitte eine freie Stelle wählen oder unsichtbar signieren.","Not enough space. Choose a clear area or an invisible signature.");
+  function note(text="",warn=false) {
+    $("qesState").textContent=text;
+    $("qesState").classList.toggle("warn",warn);
+  }
+  // Only the loopback launcher can enable PC/SC, native application launch or signing.
+  const connected=local||web;
+  $("zielAnleitung").hidden=connected;
+  $("zielPaket").hidden=!connected;
+  const scan=$("qesScan"), results=$("qesDevices"), transfer=$("qesTransfer");
+  let probing=false,lastCheck=null,readyHandoff=null;
+  function bridgePost(route,body=null,headers={}) {
+    if(!connected || !["open","readers","boreum"].includes(route))throw Error("Kartenstart");
+    return fetch("/"+session+"/"+route,{method:"POST",body,headers,cache:"no-store",credentials:"omit",redirect:"error",referrerPolicy:"no-referrer"});
+  }
+  function showDevices(){
+    const d=lastCheck;
+    results.replaceChildren();
+    function line(label,info,ok=false) {
+      const row=document.createElement("div"),name=document.createElement("strong"),detail=document.createElement("span");
+      name.textContent=label;detail.textContent=info;
+      if(ok)row.classList.add("ready");
+      row.append(name,detail);results.append(row);
+    }
+    if(!d)return;
+    const smart=de("Kartenleser","Card reader");
+    if(!connected){
+      line(de("Zum Gerätecheck","For reader detection"),de("Signaturpaket entpacken und über Kartenstart starten. Die HTML-Datei allein hat keinen Zugriff auf PC/SC.","Unpack the signing package and use Kartenstart. A standalone HTML file cannot access PC/SC."));
+      return;
+    }
+    if(d.error){
+      line(smart,de("Gerätecheck nicht erreichbar. Bitte den lokalen Start prüfen.","Check unavailable. Make sure the local helper is running."));
+      return;
+    }
+    if(d.pcsc!=="ok") line(smart,d.pcsc==="no-service"?de("Der PC/SC-Dienst läuft nicht.","PC/SC service is not running."):de("PC/SC ist nicht erreichbar. Bitte Treiber prüfen.","PC/SC unavailable. Check the reader driver."));
+    else if(!d.readers.length)line(smart,de("Kein Gerät gefunden. Leser anschließen und erneut prüfen.","No reader detected. Connect the reader and check again."));
+    for(const device of d.readers)line(device.name||smart,device.present===true?de("Karte eingesteckt","Card inserted"):
+      device.present===false?de("Bitte Karte einstecken und erneut prüfen.","Insert your card and check again."):de("Kartenstatus unbekannt.","Card status unknown."),device.present===true);
+    const messages={
+      "none":de("SecSigner oder DATA Boreum prüft das Zertifikat beim Signieren.","SecSigner or DATA Boreum checks the certificate during signing."),
+      "no-card":de("Das Modul erkennt keine Karte.","The module detects no card."),
+      "unavailable":de("Das gewählte Modul lässt sich nicht laden.","The selected module could not be loaded."),
+      "no-cert":de("Kein geeignetes Signaturzertifikat verfügbar. Karte und PIN-Status in der Herstellersoftware prüfen.","No compatible signing certificate available. Check the card and PIN status in the vendor application."),
+      "no-protected-path":de("Keine geschützte PIN-Eingabe gemeldet. Bitte über die Signatursoftware arbeiten.","No protected PIN entry reported. Use your signing application."),
+      "ready":de("Passende Zertifikate gefunden ("+d.certificates+"). QES-Status ungeprüft.","Compatible certificates found ("+d.certificates+"). QES status unverified.")
+    };
+    line(d.module==="none"?de("Signatursoftware","Signing software"):"PKCS#11",messages[d.module]||de("Modulprüfung fehlgeschlagen.","Module check failed."),d.module==="ready");
+  }
+  scan.onclick=async()=>{
+    if(probing)return;
+    if(!connected){lastCheck={};showDevices();$("qesSetup").open=true;return;}
+    scan.disabled=probing=true;
+    results.textContent=de("Suche läuft …","Checking …");
+    try{
+      const answer=await bridgePost("readers");
+      if(!answer.ok)throw Error();
+      const data=await answer.json();
+      if(!Array.isArray(data.readers))throw Error();
+      lastCheck=data;
+    }catch{lastCheck={error:true};}
+    finally{scan.disabled=probing=false;showDevices();}
+  };
+  function handoff(pdf) {
+    if(mode()!=="external"||!connected)return;
+    readyHandoff={pdf,style:style.value};
+    transfer.hidden=false;$("qesPanel").open=true;
+  }
+  transfer.onclick=async()=>{
+    const current=readyHandoff;
+    if(!current||!connected||transfer.disabled)return;
+    if(!window.confirm(de("Eine unsignierte PDF im Unterordner „Signaturauftraege“ ablegen und die installierte DATA-Boreum-Aktion aufrufen? Wenn sie fehlt, öffnet sich der Ordner zur manuellen Übergabe.","Save an unsigned PDF in the Signaturauftraege folder and request the installed DATA Boreum action? If unavailable, the folder will open for manual hand-off.")))return;
+    transfer.disabled=true;
+    try{
+      const r=await bridgePost("boreum",current.pdf,{"Content-Type":"application/pdf","X-Sign-Style":current.style});
+      if(!r.ok)throw Error();
+      const result=await r.json();
+      if(current!==readyHandoff)return;
+      note((result.started?de("Aufruf an DATA Boreum übergeben. Dort prüfen und signieren.","Sent to DATA Boreum. Check and sign there."):de("Bitte die PDF aus diesem Ordner in DATA Boreum ziehen.","Drag the PDF from this folder into DATA Boreum."))+" Signaturauftraege/"+result.folder);
+      transfer.hidden=true;readyHandoff=null;
+    }catch{if(current===readyHandoff)note(de("Übergabe fehlgeschlagen. Die heruntergeladene PDF direkt in DATA Boreum öffnen.","Hand-off failed. Open the downloaded PDF directly in DATA Boreum."),true);}
+    finally{transfer.disabled=false;}
+  };
+  function clearHandoff(){readyHandoff=null;transfer.hidden=true;}
+  function deviceLabels(){
+    scan.textContent=de("Leser und Karte prüfen","Check reader and card");
+    $("qesScanDetails").textContent=connected?de("Lokaler Gerätecheck ohne PIN","Local check without PIN"):de("Lokaler Kartenstart erforderlich","Local helper required");
+    transfer.textContent=de("An DATA Boreum übergeben","Send to DATA Boreum");
+    $("qesRemoteTitle").textContent=de("Mit dem Handy freigeben","Approve on your phone");
+    $("qesMobile").textContent=de("Mit registriertem authentigo starten Sie die Fernsignatur in beA. Der beA-Anhang erhält eine separate Signaturdatei (.p7s). Dieses Formular greift weder auf beA-Token noch auf Ihre PIN zu.","With authentigo registered, start remote signing in beA. Its attachment receives a separate signature (.p7s). This form does not access beA tokens or your PIN.");
+    $("qesMobileLink").textContent=de("Kartenlos signieren mit beA und authentigo","Cardless signing with beA and authentigo");
+    if(!probing)showDevices();
+  }
+
+  function refresh(scene) {
+    const pages=scene.passt?obstaclesFor(scene):[];
+    $("qesPanel").hidden=$("rechnungsformat").value==="xml";
+    clearHandoff();deviceLabels();
+    const sec=mode()==="secsigner",card=mode()==="card"||sec,on=mode()!=="off",visible=on&&style.value!=="hidden";
+    const text=(id,a,b)=>$(id).textContent=de(a,b);
+    text("qesHeading","PDF digital signieren","Digitally sign PDF");
+    $("qesBadge").textContent=sec?"SecSigner":card?de("Karte","Card"):on?de("Extern","External"):de("Aus","Off");
+    text("qesModeLabel","Signaturverfahren","Signing method");
+    [de("Ohne digitale Signatur","No digital signature"),de("Extern signieren","Sign externally"),
+      local?de("Mit Signaturkarte signieren","Sign with smart card"):de("Karte · Zusatzstart","Card · helper required"),web?"SecSigner · Web-Run":de("SecSigner · Auftrag (Test)","SecSigner · request (test)")].forEach((v,i)=>method.options[i].textContent=v);
+    $("qesSettings").hidden=!on;
+    $("qesStampLine").hidden=mode()!=="card"||!ts;
+    text("qesStampText","Zeitstempel vom eingerichteten Dienst anfordern (überträgt einen Prüfwert).","Request a timestamp from the configured service (sends a digest).");
+    $("qesNote").textContent=!on?de("Eine eingescannte Unterschrift allein ist keine qualifizierte elektronische Signatur (QES).","A scanned signature alone is not a qualified electronic signature (QES)."):
+      sec?(web?de("Beim PDF-Export „SecSigner öffnen“ wählen. Bitte dort prüfen und freigeben. Die Rückgabe erfolgt lokal. Testfunktion.","During PDF export choose Open SecSigner. Review and approve it there. The result is returned locally. Experimental."):
+        de("Nach dem PDF-Export den zusätzlichen Knopf „SecSigner-Auftrag“ anklicken. Die Datei enthält die Rechnung. In SecSigner öffnen und dort signiert speichern. Falls Web-Run nicht verfügbar ist, die PDF selbst in SecSigner öffnen.","After PDF export, use the additional SecSigner request link. This file contains the invoice. Open it in SecSigner and save the signed document there. If Web-Run is unavailable, open the PDF itself in SecSigner.")):
+      card?de("Beim PDF-Export im Terminal bestätigen. Die PIN nur am Leser eingeben. Ob eine QES vorliegt, hängt von Karte, Zertifikat und Verfahren ab.","Confirm the PDF export in the terminal. Only enter the PIN on your reader. QES status depends on your card, certificate and procedure."):
+      connected?de("Nach dem Export können Sie die PDF hier an DATA Boreum übergeben. Die endgültige Signatur und die Prüfung erfolgen im Signaturprogramm.","After export, use this panel to hand the PDF to DATA Boreum. Sign and verify it in the application."):
+      de("Das PDF enthält ein leeres Signaturfeld. In DATA Boreum „PDF-Signatur erstellen“ oder in SecSigner „Signatur in PDF“ wählen. Position und Anzeige dort prüfen.","The PDF has an empty signature field. Sign as PAdES in DATA Boreum or SecSigner. Check the position and appearance there.");
+    text("qesStyleLabel","Anzeige in der PDF","Appearance in PDF");
+    [de("Unsichtbar","Invisible"),card?de("Name","Name"):de("Sichtbares Feld","Visible field"),de("Name und Datum","Name and date"),de("Name, Datum und Uhrzeit","Name, date and time")].forEach((v,i)=>{
+      const opt=style.options[i];opt.textContent=v;opt.hidden=opt.disabled=!card&&i>1;
+    });
+    text("qesPageLabel","Rechnungsseite","Invoice page");
+    text("qesZoom","Im Dokument platzieren","Position on page");
+    text("qesReset","Zurücksetzen","Reset position");
+    text("qesInfoTitle","Karte und Fernsignatur einrichten","Card and remote signing setup");
+    text("qesLocal","ZIP entpacken und im Ordner Signatur den Kartenstart öffnen. Option 1 prüft den Leser und verbindet die Signatursoftware. Option 2 ergänzt den Direktzugriff mit einem passenden PKCS#11-Modul und geschützter PIN-Eingabe. Die Uhrzeit im Feld ist die Rechnerzeit. Einen separaten Zeitstempel gibt es nur mit eingerichtetem Dienst.","Extract the ZIP and start Kartenstart from the Signatur folder. Option 1 checks the reader and connects to your signing software. Option 2 adds direct card signing with a compatible PKCS#11 module and protected PIN entry. The displayed time is the computer clock. A separate timestamp requires a configured service.");
+    text("qesRemote","Für die Fernsignatur „Extern signieren“ wählen. In DATA Boreum unter Extras → Einstellungen → BNotK den Fernsignaturdienst aktivieren. Für die lokale Karte wieder ausschalten. Unter PDF die Anzeige und „PDF/A kompatibel“ prüfen. Die Signatur umfasst das PDF samt eingebetteter XML. Getrennte Dateien wie die §-127-Erklärung bleiben unsigniert.","For remote signing, choose Sign externally and enable BNotK in DATA Boreum settings. Turn it off when using the local card. Check PDF/A and the appearance. The signature covers the PDF with its embedded XML. Separate files such as the declaration are unsigned.");
+    text("qesLink","DATA Boreum","DATA Boreum");
+    $("qesPosition").hidden=!visible;
+    $("qesPageWrap").hidden=!visible||pages.length<=1;
+    $("qesHelp").textContent=(visible?de("Freie Stelle antippen oder Rahmen ziehen. Mit den Pfeiltasten fein verschieben. ","Tap a blank area or drag the frame. Use arrow keys for fine adjustment. "):de("Kein sichtbarer Stempel auf der Seite. ","No visible mark on the page. "))+
+      (card&&visible?de("Die Vorschau ist ein Beispiel. Der Name kommt aus dem Zertifikat, die Uhrzeit vom Rechner.","Preview only. The name comes from the certificate, the time from the computer."):"");
+    note();
+    drag=null;
+    document.querySelectorAll("#vorschauBrief [data-qes-page]").forEach(el=>el.removeAttribute("data-qes-page"));
+    if(!visible)return;
+    page.replaceChildren(...pages.map((_,i)=>new Option(de("Seite ","Page ")+(i+1),String(i))));
+    const p=index??pages.length-1;
+    page.value=String(p);
+    const svg=document.querySelectorAll("#vorschauBrief .vorschaublatt>svg")[p];
+    if(!pages[p]||!svg) {note(alertText(),true);return;}
+    obstacles=pages[p].map(rect);
+    svg.dataset.qesPage=String(p);
+    const pos=placed||suggest(obstacles);
+    if(!fits(pos,obstacles)){note(alertText(),true);return;}
+    const g=makeSvg("g",{"data-qes-box":"","tabindex":0,role:"button","aria-label":de("Signaturfeld verschieben","Move signature field"),transform:"translate("+pos.x+" "+pos.y+")"});
+    const line=(y,t,size)=>makeSvg("text",{x:W/2,y,"text-anchor":"middle",fill:"#115949","font-size":size,"font-family":"Arial, sans-serif"},t);
+    const now=new Date(),date=now.toLocaleDateString(locale()),time=now.toLocaleTimeString(locale());
+    const detail=style.value==="time"?date+" · "+time:style.value==="date"?date:de("Vorschau","Preview");
+    g.append(makeSvg("rect",{width:W,height:H,rx:4,stroke:"#19785f","stroke-dasharray":"4 2",fill:"#eaf9f4"}),
+      line(19,card?previewName():de("Signaturfeld","Signature field"),11),
+      line(34,card?detail:de("Noch nicht signiert","Not yet signed"),9));
+    svg.append(g);
+  }
+  function move(pos) {
+    if(laeuft)return;
+    if(!fits(pos,obstacles)){note(alertText(),true);return;}
+    clearHandoff();placed={x:pos.x,y:pos.y};index=Number(page.value);
+    const boxes=document.querySelectorAll("[data-qes-box]");
+    if(!document.querySelector("#vorschauBrief [data-qes-box]")){update();return;}
+    for(const box of boxes)box.setAttribute("transform","translate("+placed.x+" "+placed.y+")");
+    note(de("Position übernommen.","Position updated."));
+    invalidate();
+  }
+  function point(event,svg) {
+    const v=svg.createSVGPoint();v.x=event.clientX;v.y=event.clientY;
+    return v.matrixTransform(svg.getScreenCTM().inverse());
+  }
+  function offset(g){const m=g.transform.baseVal.getItem(0).matrix;return {x:m.e,y:m.f};}
+  for(const area of [document.querySelector("#vorschauBrief"),$("zoomPages")]) {
+    area.addEventListener("touchstart",e=>{
+      if(e.cancelable&&e.target.closest("[data-qes-box]"))e.preventDefault();
+    },{passive:false});
+    area.addEventListener("pointerdown",e=>{
+      const svg=e.target.closest("[data-qes-page]");
+      if(!svg||laeuft||e.button!==0||!e.isPrimary)return;
+      const g=e.target.closest("[data-qes-box]");
+      const v=point(e,svg);
+      drag={svg,id:e.pointerId,v,start:g?offset(g):null};
+      if(g){e.preventDefault();g.focus({preventScroll:true});svg.setPointerCapture(e.pointerId);}
+    });
+    function cancelDrag(e) {
+      if(!drag||drag.id!==e.pointerId)return;
+      const {svg,start}=drag;drag=null;
+      const g=svg.querySelector("[data-qes-box]");
+      if(start&&g){g.firstElementChild.setAttribute("fill","#eaf9f4");g.setAttribute("transform","translate("+start.x+" "+start.y+")");}
+    }
+    area.addEventListener("pointercancel",cancelDrag);
+    area.addEventListener("lostpointercapture",e=>{if(e.target===drag?.svg)cancelDrag(e);});
+    area.addEventListener("pointermove",e=>{
+      if(!drag||drag.id!==e.pointerId||!drag.start)return;
+      const v=point(e,drag.svg);
+      const b={x:drag.start.x+v.x-drag.v.x,y:drag.start.y+v.y-drag.v.y};
+      const g=drag.svg.querySelector("[data-qes-box]");
+      if(g){g.setAttribute("transform","translate("+b.x+" "+b.y+")");g.firstElementChild.setAttribute("fill",fits(b,obstacles)?"#eaf9f4":"#ffe1da");}
+    });
+    area.addEventListener("pointerup",e=>{
+      if(!drag||drag.id!==e.pointerId)return;
+      const {svg,v,start}=drag;drag=null;
+      const end=point(e,svg),dx=end.x-v.x,dy=end.y-v.y;
+      if(!start&&Math.hypot(dx,dy)>6)return;
+      if(start){
+        const g=svg.querySelector("[data-qes-box]");
+        if(g){g.firstElementChild.setAttribute("fill","#eaf9f4");g.setAttribute("transform","translate("+start.x+" "+start.y+")");}
+      }
+      move(start?{x:start.x+dx,y:start.y+dy}:{x:end.x-W/2,y:end.y-H/2});
+    });
+    area.addEventListener("keydown",e=>{
+      const g=e.target.closest("[data-qes-box]"),step=e.shiftKey?10:1;
+      const delta={ArrowDown:[0,step],ArrowUp:[0,-step],ArrowLeft:[-step,0],ArrowRight:[step,0]}[e.key];
+      if(!g||!delta)return;
+      e.preventDefault();const p=offset(g);move({x:p.x+delta[0],y:p.y+delta[1]});
+    });
+  }
+  $("qesReset").onclick=()=>{index=placed=null;update();};
+  $("qesZoom").onclick=()=>{$("openPreview").click();$("zoomPages").querySelector("[data-qes-box]")?.scrollIntoView({block:"center"});};
+  method.onchange=()=>{
+    if(mode()!=="card")$("qesStamp").checked=false;
+    if(mode()!=="card"&&mode()!=="secsigner"&&style.selectedIndex>1)style.value="name";
+    if(mode()==="off")index=placed=null;
+    update();
+  };
+  page.onchange=()=>{index=Number(page.value);placed=null;update();};
+  $("qesStamp").onchange=style.onchange=()=>update();
+  function apply(e) {
+    if(mode()==="off")return e;
+    // Für das vorbereitete PDF keine fiktive Signatur oder Bildunterschrift.
+    const a={...e.absender};
+    if(["de","en"].some(lang=>a.unterzeile===ERechnung.standard(lang).unterzeile))a.unterzeile="";
+    return {...e,absender:a,signatur:undefined};
+  }
+  // Only for the optional standalone hand-off. No PostURL or reference to a server.
+  function directRequest(pdf) {
+    let binary="";
+    for(let i=0;i<pdf.length;i+=24576)binary+=String.fromCharCode(...pdf.subarray(i,i+24576));
+    const visible=style.value!=="hidden";
+    const lines=["-Init off","-DocumentBase64 "+btoa(binary),"-DocumentType 4","-SignatureFormatType 3",
+      "-PDFAnnotation.displayAnnotation "+(visible?"on":"off")];
+    lines.push("-PDFAnnotation.sigPositionInFormFieldNameBase64 "+btoa("Unterschrift"));
+    if(visible)lines.push(
+      "-PDFAnnotation.width 180","-PDFAnnotation.height 46","-PDFAnnotation.showSignerIcon off",
+      "-PDFAnnotation.sigAnnotationLabels off","-PDFAnnotation.showContactInfo on","-PDFAnnotation.contactInfoType 1",
+      "-PDFAnnotation.showdate "+(style.value==="name"?"off":"on"),"-PDFAnnotation.showtime "+(style.value==="time"?"on":"off"));
+    return new Blob([lines.join("\r\n")+"\r\n"],{type:"application/octet-stream"});
+  }
+  function addRequest(card,pdf,name) {
+    const request=directRequest(pdf);
+    const button=document.createElement("button");
+    button.type="button";button.id="qesStandalone";button.className="fassung";
+    button.textContent=de("SecSigner-Auftrag herunterladen (Test)","Download SecSigner request (test)");
+    button.onclick=()=>{
+      const link=document.createElement("a");
+      link.href=URL.createObjectURL(request);
+      link.download=name.slice(0,-4)+".secsignerwr";
+      document.body.append(link); link.click(); link.remove();
+      setTimeout(()=>URL.revokeObjectURL(link.href),60000);
+    };
+    card.querySelector(".leiste").prepend(button);
+  }
+  function viaSoftware(value){return value==="external"||(value==="secsigner"&&!web);}
+  async function sign(pdf,m) {
+    const sec=mode()==="secsigner"&&web;
+    if(!sec&&(!local||mode()!=="card"))throw Error("Kartenstart erforderlich.");
+    const dlg=$("qesDialog"),request=$("qesRequest"),stop=$("qesAbort");
+    $("qesTitle").textContent=sec?"SecSigner · Web-Run":de("Signatur am Kartenleser","Sign on your reader");
+    const amount="EUR "+m.summen.brutto;
+    $("qesAbout").textContent=[m.nummer,m.empfaenger,amount].join(" · ");
+    const hash=await crypto.subtle.digest("SHA-256",pdf);
+    const fingerprint=Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,"0")).join("");
+    $("qesFingerprint").textContent="PDF · SHA-256 "+fingerprint;
+    const msg=sec?de("Der lokale Signaturauftrag wird vorbereitet …","Preparing your local signing request …"):
+      de("Bitte im Kartenstart-Fenster die Angaben und den Prüfwert vergleichen. Dort mit JA bestätigen oder mit der Eingabetaste abbrechen. Die PIN nur am Leser eingeben.","Compare the details and digest in the helper window. Type JA there to confirm or press Enter to cancel. Enter your PIN only on the reader.");
+    note(msg);$("qesInstructions").textContent=msg;
+    const launch=$("qesOpenApp");
+    launch.hidden=request.hidden=stop.hidden=true;
+    launch.disabled=false;
+    launch.textContent=de("SecSigner öffnen","Open SecSigner");
+    let cancelled=false, pending=false, href="";
+    const abort=()=>{cancelled=true;};
+    dlg.oncancel=e=>{e.preventDefault();if(!stop.hidden)abort();};
+    stop.onclick=abort;
+    const init={credentials:"omit",cache:"no-store",redirect:"error",referrerPolicy:"no-referrer"};
+    dlg.showModal();
+    try {
+      let r=await fetch("/"+session+(sec?"/job":"/card"),{...init,method:"POST",
+        headers:{"Content-Type":"application/pdf","X-Sign-Style":style.value,"X-Sign-Lang":sprache,"X-Sign-Stamp":ts&&$("qesStamp").checked?"1":"0"},body:pdf});
+      if(sec&&r.ok) {
+        pending=true;
+        const wr=await r.blob();
+        if(wr.type!=="application/octet-stream"||wr.size<pdf.length)throw Error(de("Ungültiger Auftrag.","Invalid request."));
+        href=URL.createObjectURL(wr);request.href=href;
+        request.download="Rechnung-SecSigner.secsignerwr";
+        request.textContent=de("Auftrag herunterladen","Download request");
+        stop.textContent=de("Abbrechen","Cancel");
+        launch.hidden=request.hidden=stop.hidden=false;
+        launch.onclick=async()=>{
+          if(launch.disabled||!pending||cancelled)return;
+          launch.disabled=true;
+          let ok=false;
+          try{ok=(await bridgePost("open",null,{"X-Invoice-SHA256":fingerprint})).ok;}catch{}
+          if(!pending||cancelled||!dlg.open)return;
+          $("qesInstructions").textContent=ok?de("Öffnen angefordert. Bitte die Rechnung in SecSigner prüfen und dort freigeben. Wenn die Anwendung nicht startet, den Auftrag manuell öffnen.","Launch requested. Check and approve the invoice in SecSigner. If the application does not open, download the request manually."):
+            de("Kein Direktstart möglich. Auftrag herunterladen und mit SecSigner öffnen.","Direct launch unavailable. Download the request and open it with SecSigner.");
+        };
+        $("qesInstructions").textContent=de("SecSigner öffnen oder den Auftrag herunterladen und selbst öffnen. Die Rechnung dort prüfen und freigeben. Die Rückgabe ist zehn Minuten möglich. Die Auftragsdatei enthält die Rechnung. Manuelle Downloads bitte danach löschen.","Open SecSigner or download the request, then review and approve the invoice there. This window waits for up to 10 minutes. Delete the request file afterwards. It contains the invoice.");
+        const until=Date.now()+600000;
+        do {
+          await new Promise(resolve=>setTimeout(resolve,900));
+          if(cancelled||Date.now()>until)throw Error(de("Warten auf SecSigner beendet.","Stopped waiting for SecSigner."));
+          r=await fetch("/"+session+"/result",init);
+        }while(r.status===202);
+        pending=false;
+      }
+      if(!r.ok)throw Error((await r.text()).slice(0,350)||de("Signatur abgebrochen.","Signing cancelled."));
+      const bytes=new Uint8Array(await r.arrayBuffer());
+      if(r.headers.get("Content-Type")!=="application/pdf"||bytes.length<=pdf.length||!pdf.every((v,i)=>v===bytes[i]))
+        throw Error(de("Signaturantwort ungültig.","Invalid signature response."));
+      return bytes;
+    }finally{
+      if(pending)await fetch("/"+session+"/cancel",{...init,method:"POST"}).catch(()=>{});
+      if(href)URL.revokeObjectURL(href);
+      launch.onclick=null;request.removeAttribute("href");dlg.close();note();
+    }
+  }
+  function done(method) {
+    if(method==="off")return;
+    const hint=!viaSoftware(method)?de("PDF mit PAdES signiert. QES-Status separat prüfen.","PDF signed with PAdES. Check QES status separately."):
+      de("Noch nicht signiert. PDF vor dem Versand in der Signatursoftware signieren.","Not signed yet. Sign the PDF in your signing software before sending.");
+    return hint;
+  }
+  return {mode,apply,refresh,boxFor,sign,done,viaSoftware,addRequest,handoff,clearHandoff,snapshot};
+})();
+
 function zeichneVorschau(e) {
+  e=QES.apply(e);
   const fokus = document.activeElement?.dataset;
   const fokusId = fokus?.layoutfeld, fokusSeite = fokus?.seite;
   ziehEnde(false);
@@ -5496,6 +6036,7 @@ function zeichneVorschau(e) {
     return blatt;
   }));
   $("seitenzahl").textContent = pages.length + " " + (pages.length === 1 ? tr("Seite","page") : tr("Seiten","pages"));
+  QES.refresh(szene);
   if (fokusId) vorschauRahmen.querySelector('[data-layoutfeld="'+fokusId+'"][data-seite="'+fokusSeite+'"]')?.focus({preventScroll:true});
 }
 
@@ -5716,6 +6257,7 @@ function rechne() {
   $("re").required = nurXML;
   $("referenzLabel").textContent = zeigtKontakt ? tr("Käuferreferenz, z. B. Leitweg-ID (Pflicht für XRechnung)", "Buyer reference, e.g. routing ID (required for XRechnung)")
     : tr("Käuferreferenz (optional)", "Buyer reference (optional)");
+  $("qesJump").hidden = nurXML;
   $("nurPDF").hidden = nurXML;
   $("nurPDF").lastChild.data = e.lehrerklaerung
     ? tr("PDF und Erklärung speichern", "Save PDF and declaration") : tr("Nur PDF speichern", "Save PDF only");
@@ -6847,9 +7389,18 @@ async function erzeugen(bestaetigt, auswahl) {
     return;
   }
   const e = lies(), stand = JSON.stringify(e);
+  const methode = nurRechnungsXML ? "off" : QES.mode();
+  const signaturStand = JSON.stringify(QES.snapshot());
   let a;
-  try { a = await ERechnung.erzeuge(e, nurRechnungsXML ? null : ladeMittel(), new Date(), nurRechnungsXML, nurPDF); }
-  catch (x) { zeige(karte("fehl", tr("Die Rechnung konnte nicht erzeugt werden.", "The invoice could not be created."), [String(x && x.message || x)], entwurfsKnoepfe())); return; }
+  try {
+    a = await ERechnung.erzeuge(methode === "off" ? e : QES.apply(e),
+      nurRechnungsXML ? null : ladeMittel(), new Date(), nurRechnungsXML, nurPDF,
+      methode === "off" ? null : QES.boxFor);
+  } catch (x) {
+    zeige(karte("fehl", tr("Die Rechnung konnte nicht erzeugt werden.", "The invoice could not be created."),
+      [String(x && x.message || x)], methode === "off" ? entwurfsKnoepfe() : []));
+    return;
+  }
   entmarke();                                              // der Kern hat geantwortet: alte Marken weg, bei Fehlern setzt markiere() die neuen
   if (!a.ok) {
     let erstes = markiere(e, a.fehler);
@@ -6864,6 +7415,10 @@ async function erzeugen(bestaetigt, auswahl) {
   }
   // Eine Bestätigung („noch einmal speichern“, „Ersetzen“) gilt nur für genau diese Nummer und diese Dateien – nicht mehr, wenn danach etwas geändert wurde
   const dateien = ausgabedateien(a);
+  if (methode !== "off") {
+    const zusatz = QES.viaSoftware(methode) ? tr("-UNSIGNIERT.pdf","-UNSIGNED.pdf") : "-PAdES.pdf";
+    a.namen.pdf = dateien[0].name = a.namen.pdf.slice(0,-4)+zusatz;
+  }
   if (e.lehrerklaerung && !a.nurRechnungsXML) {
     try { dateien.push(await lehrDatei(e, "pdf")); }
     catch (x) {
@@ -6880,17 +7435,17 @@ async function erzeugen(bestaetigt, auswahl) {
   // Nummern für Rechnungen und Stornos erst nach der Ordnerwahl sperren. Vor der Archivfrage wieder freigeben.
   const archivieren = await withOutputLock(SCHLUESSEL+".storno", async () => {
     await lager.aendere();
-    if (JSON.stringify(lies()) !== stand) {
+    if (JSON.stringify(lies()) !== stand || JSON.stringify(QES.snapshot()) !== signaturStand) {
       zeige(karte("warn", tr("Eingaben geändert. Bitte Rechnung prüfen und erneut speichern.",
         "Details changed. Check the invoice and save again.")));
       return false;
     }
-    return rechnungSpeichern({e, a, dateien, ordner, bestaetigt, auswahl, nurPDF, nurRechnungsXML});
+    return rechnungSpeichern({e, a, dateien, ordner, bestaetigt, auswahl, nurPDF, nurRechnungsXML, methode, signaturStand, stand});
   });
   if (archivieren) await angebotArchiv(a.xml, a.namen.xml);
 }
 
-async function rechnungSpeichern({e, a, dateien, ordner, bestaetigt, auswahl, nurPDF, nurRechnungsXML}) {
+async function rechnungSpeichern({e, a, dateien, ordner, bestaetigt, auswahl, nurPDF, nurRechnungsXML, methode, signaturStand, stand}) {
   const namen = dateien.map(d => d.name), erwartet = new Map();
   let ziel = ordner, da = [], ausweich = false;
   if (inApp) try {
@@ -6914,7 +7469,7 @@ async function rechnungSpeichern({e, a, dateien, ordner, bestaetigt, auswahl, nu
     if (stand) { da.push(name); erwartet.set(name, stand); }
   }
   const ordnerHinweis = ausweich ? [tr("Ersatzordner: ", "Fallback folder: ") + ziel] : [];
-  const kenn = JSON.stringify([e, namen, zielWechsel, ordner ? ordner.name : ziel, da,
+  const kenn = JSON.stringify([e, signaturStand, namen, zielWechsel, ordner ? ordner.name : ziel, da,
     [...erwartet.values()].map(s => s.wert), vergeben(a.nummer)]);
   const fragen = bestaetigt !== kenn, schon = fragen ? vergeben(a.nummer) : null;
   if (vergeben(a.nummer)?.stornoBezug) {
@@ -6940,6 +7495,16 @@ async function rechnungSpeichern({e, a, dateien, ordner, bestaetigt, auswahl, nu
       [...ordnerHinweis, ...da.map(n => tr("Vorhanden: ", "Already exists: ") + n), tr("Ersetzen passt, solange die bisherige Fassung noch nicht verschickt ist. Sonst bitte eine neue Rechnungsnummer vergeben.", "Replace the invoice only if you have not sent it yet. Otherwise, use a new invoice number.")],
       [[tr("Ersetzen", "Replace"), () => speichern(kenn, undefined, auswahl)], [tr("Abbrechen", "Cancel"), () => $("erg").replaceChildren()]]));
     return;
+  }
+  // Erst nach allen Rückfragen signieren. Ein Abbruch darf keine unsignierte
+  // Ersatzdatei, keinen Nummernverbrauch und keinen Archiveintrag auslösen.
+  if (methode !== "off" && !QES.viaSoftware(methode)) {
+    if (JSON.stringify(lies()) !== stand || JSON.stringify(QES.snapshot()) !== signaturStand) {
+      zeige(karte("warn", tr("Eingaben geändert. Bitte Rechnung prüfen und erneut speichern.",
+        "Details changed. Check the invoice and save again.")));
+      return;
+    }
+    a.pdf = dateien[0].bytes = await QES.sign(a.pdf,a);
   }
   // Die Nummer gilt erst als vergeben, wenn die Rechnung die Seite verlassen hat (gespeichert oder kopiert) – sonst entstünde eine
   // Lücke im Nummernkreis, und die Warnung vor einer doppelten Nummer behauptete beim nächsten Versuch etwas Falsches
@@ -6995,6 +7560,7 @@ async function rechnungSpeichern({e, a, dateien, ordner, bestaetigt, auswahl, nu
   if (erstes?.ausweich) zeilen.push(tr("Die App hat einen Ersatzordner verwendet, weil der eingestellte Ordner nicht beschreibbar war.", "The app used a fallback folder because the configured folder was not writable."));
   if (erstes?.fluechtig) zeilen.push(tr("Windows kann diesen temporären Ordner leeren. Bitte die Dateien an einen dauerhaften Ort verschieben.", "Windows may clear this temporary folder. Move the files to a permanent location."));
   if (appWeg) zeilen.push(tr("Die App ist nicht erreichbar. Die Dateien werden als Browser-Downloads angeboten. Bitte prüfen Sie die letzte Rechnungsnummer, wenn Sie die App wieder starten.", "The app is unavailable. The files are offered as browser downloads. Check the last invoice number when you restart the app."));
+  if (methode !== "off") zeilen.push(QES.done(methode));
   zeilen.push(...a.hinweisText);
   if (musterAbsender) zeilen.push(tr("Muster mit Beispielangaben des Absenders – keine echte Rechnung.", "This is a sample invoice using example sender details."));
   if (musterBrief) zeilen.push(tr("Beispielrechnung: Rechnungsnummer und Empfänger werden nicht gemerkt.", "Example invoice: the invoice number and recipient will not be saved."));
@@ -7036,12 +7602,13 @@ async function rechnungSpeichern({e, a, dateien, ordner, bestaetigt, auswahl, nu
     setTimeout(() => URL.revokeObjectURL(url), 60000);
   }, "fassung"]);
   knoepfe.push([tr("Nächste Rechnung", "Next invoice"), naechsteRechnung]);
-  const art = !fehler && !appWeg && !erstes?.fluechtig ? "gut" : "warn";
+  const art = !QES.viaSoftware(methode) && !fehler && !appWeg && !erstes?.fluechtig ? "gut" : "warn";
   const meldung = fehler ? tr("Speichern unvollständig – bitte Dateien prüfen", "Save incomplete – please check the files") : tr(`Rechnung ${a.nummer} erzeugt – ${a.profilText}`, `Invoice ${a.nummer} created – ${a.profilText}`);
   const k = karte(art, meldung, zeilen, knoepfe), hinweis = document.createElement("p");
   hinweis.textContent = tr("Das Formular wurde seitdem geändert. Diese Karte gehört noch zur alten Fassung – für die geänderte Rechnung bitte neu speichern.", "The form has changed since this invoice was created. Save again to include your changes.");
   hinweis.hidden = true;
   k.insertBefore(hinweis, k.querySelector(".leiste"));
+  if (methode === "secsigner" && QES.viaSoftware(methode)) QES.addRequest(k,a.pdf,a.namen.pdf);
   const status = document.createElement("span");
   status.setAttribute("role", "status");
   k.appendChild(status);
@@ -7053,15 +7620,19 @@ async function rechnungSpeichern({e, a, dateien, ordner, bestaetigt, auswahl, nu
   fertig = {karte: k, hinweis, art, nurRechnungsXML, signatur: e.signatur || null, stand: JSON.stringify({...e, signatur: undefined})};
   zeige(k);
   rechne();
+  if (methode === "external" && JSON.stringify(lies()) === stand &&
+      JSON.stringify(QES.snapshot()) === signaturStand) QES.handoff(a.pdf);
   return gespeichert.includes(a.pdf ? a.namen.pdf : a.namen.xml);
 }
 let laeuft = false;                                         // ein Lauf zur Zeit
 async function speichern(bestaetigt, ev, auswahl = "paket") {
   if (laeuft || (ev && ev.detail > 1)) return;              // der zweite Klick eines Doppelklicks zählt nicht
   laeuft = true;
+  QES.clearHandoff();
+  $("qesPanel").inert = true;
   try { await erzeugen(bestaetigt, auswahl); }
   catch (x) { zeige(karte("fehl", tr("Die Rechnung konnte nicht gespeichert werden.", "The invoice could not be saved."), [String(x && x.message || x)])); }
-  finally { laeuft = false; }
+  finally { $("qesPanel").inert = false; laeuft = false; }
 }
 
 function naechste(n) {
@@ -8064,7 +8635,9 @@ function zeigeMail() {
   $("mailAn").value = mail.an;
   $("mailBetreff").value = mail.betreff;
   $("mailText").value = mail.text;
-  $("mailAnhang").textContent = mail.anhang;
+  $("mailAnhang").textContent = xml || QES.mode() === "off" ? mail.anhang :
+    QES.viaSoftware(QES.mode()) ? tr("Bitte erst signieren und die signierte PDF anhängen.", "Sign first and attach the signed PDF.") :
+    mail.anhang.slice(0,-4)+"-PAdES.pdf";
   aktualisiereMail();
   mailDialog.showModal();
 }
@@ -8112,6 +8685,11 @@ $("sich").addEventListener("click", angabenSichern);
 $("vergiss").addEventListener("click", vergiss);
 $("lad").addEventListener("click", () => $("datei").click());
 $("datei").addEventListener("change", () => { const d = $("datei").files[0]; $("datei").value = ""; if (d) angabenLaden(d); });   // geleert, damit dieselbe Datei erneut wählbar ist
+$("qesJump").addEventListener("click", () => {
+  $("qesPanel").open = true;
+  $("qesPanel").scrollIntoView({block:"start"});
+  $("qesMode").focus({preventScroll:true});
+});
 $("signaturWahl").addEventListener("click", () => $("signaturDatei").click());
 $("signaturDatei").addEventListener("change", () => { const datei = $("signaturDatei").files[0]; $("signaturDatei").value = ""; if (datei) signaturLaden(datei); });
 $("signaturWeg").addEventListener("click", () => {

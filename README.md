@@ -11,6 +11,22 @@
 3. Prüfen Sie den Brief über **Vergrößern** in der Vorschau. Auf dem Handy wechseln Sie oben mit **Formular**, **Vorschau** und **Ausgabe** zwischen den Ansichten.
 4. Mit **Nur PDF speichern** erhalten Sie die fertige Rechnung mit eingebetteter XML. Mit **PDF, Word und Excel speichern** erhalten Sie die Rechnung als ZUGFeRD-PDF mit eingebetteter XML sowie eine Word- und eine Excel-Datei.
 
+### PDF digital signieren
+
+**[Formular mit Kartenstart herunterladen (ZIP)](https://github.com/Klotzkette/E-Rechnung/archive/refs/tags/v3.0.zip)** · [Anleitung zu Kartenleser, SecSigner und DATA Boreum](Signatur/Anleitung.txt)
+
+Die Signaturfunktion ist optional und experimentell. Ohne Zusatzinstallation können Sie über **PDF digital signieren → Extern signieren** ein leeres PDF-Signaturfeld vorbereiten. Wählen Sie **Unsichtbar** oder verschieben Sie den Rahmen in der Vorschau auf eine freie Stelle. Eine Datei mit **UNSIGNIERT** im Namen müssen Sie anschließend in einer Signaturanwendung signieren.
+
+Für den Gerätecheck entpacken Sie das vollständige ZIP in einen lokalen Ordner. Öffnen Sie unter Windows mit aktuellem Python **Signatur\Kartenstart.cmd** und wählen Sie **1**. Die Ersteinrichtung lädt nach Bestätigung Python-Pakete. Im neu geöffneten Browserfenster klicken Sie auf **PDF digital signieren → Leser und Karte prüfen**. Der lokale Helfer fragt den PC/SC-Dienst nach Lesern und eingelegten Karten. Das geht ohne PIN. Eine allein geöffnete HTML-Datei hat darauf keinen Zugriff.
+
+- **SecSigner** öffnet auf Wunsch einen lokalen Web-Run-Auftrag. Prüfen Sie Rechnung und Zertifikat vor der Freigabe. Die Rückgabe setzt eine passende Installation und eine inkrementelle PAdES-Signatur im bestehenden Feld voraus.
+- **DATA Boreum** können Sie nach dem Export über **An DATA Boreum übergeben** aufrufen. Der Helfer speichert dafür nach Bestätigung eine zusätzliche PDF unter **Signaturauftraege**. Unter Windows nutzt er die registrierte Explorer-Aktion, falls verfügbar. Andernfalls ziehen Sie die PDF selbst in das Programm. Signieren und prüfen Sie die Datei dort.
+- **Direkte Karte** ist mit Option **2** und einem geeigneten PKCS#11-Modul des Kartenanbieters möglich. Die PIN gehört ausschließlich an den geschützten Leser. Für [DGN-Signaturkarten](https://www.dgn.de/support/article/signatursoftware-fuer-dgn-signaturkarten/) das ECC-Zertifikat wählen.
+
+Der Kartenstart verwendet pro Sitzung eine eigene lokale Browseradresse. Sichern Sie Ihre Daten vorher und wählen Sie den Rechnungsordner erneut. Eine eingescannte Unterschrift oder die angezeigte Uhrzeit belegen weder eine QES noch einen qualifizierten Zeitstempel. Ein optionaler Zeitstempeldienst erhält einen Prüfwert der Signatur. Signaturprogramme können eigene Verbindungen aufbauen.
+
+**Prüfen und archivieren Sie die signierte Original-PDF.** Die PAdES-Signatur erfasst auch die darin eingebettete XML. Separat exportierte XML, Word, Excel und die eigenständige §-127-Erklärung bleiben unsigniert. Das Formular prüft keine QES-Qualifikation. Der kartenlose Weg über [beA und authentigo](https://onlinehilfe.bnotk.de/einrichtungen/zertifizierungsstelle/kundenportal/funktionen-im-kundenportal/kartenlos-signieren.html) beginnt in beA und erzeugt eine getrennte Signaturdatei.
+
 ### Hell oder dunkel arbeiten
 
 Oben neben der Sprache wählen Sie **System**, **Hell** oder **Dunkel**. Auf dem Handy stehen dafür Bildschirm, Sonne und Mond. **System** folgt automatisch der Einstellung Ihres Geräts. Der Browser merkt sich Ihre Wahl, sofern lokaler Speicher verfügbar ist. Die Rechnungsseiten in der Vorschau und alle gespeicherten Dokumente behalten ihren weißen Hintergrund.
@@ -86,6 +102,6 @@ Die ELSTER-Ansicht dient der Sichtprüfung. Für eine technische Prüfung eignen
 
 ## Lizenz
 
-Für den eigenen Formularcode können Sie zwischen [MIT](LICENSE-MIT) und [Apache 2.0](LICENSE-APACHE) wählen (`MIT OR Apache-2.0`). Beide Lizenztexte stehen auch im Quelltext der HTML-Datei.
+Für den eigenen Formularcode und den lokalen Kartenstart können Sie zwischen [MIT](LICENSE-MIT) und [Apache 2.0](LICENSE-APACHE) wählen (`MIT OR Apache-2.0`). Beide Lizenztexte stehen auch im Quelltext der HTML-Datei. Für separat installierte Python-Pakete und Signaturprogramme gelten deren jeweilige Lizenzen.
 
 Die eingebetteten Schriften „Rechnung Serif“ und „Rechnung Sans“ basieren auf Liberation Serif und Liberation Sans. Beide stehen unter der SIL Open Font License 1.1. Die Copyright-Vermerke und den Lizenztext finden Sie im Formular unter „Schrift und Lizenz“. Das eingebettete sRGB-Farbprofil trägt den Vermerk „No copyright, use freely“. [Lizenzhinweise zu früheren Veröffentlichungen](https://github.com/Klotzkette/E-Rechnung/blob/4db1685fd874f2351e1139c4673ad800445be3aa/README.md#lizenz)

@@ -1,0 +1,5 @@
+pyHanko[opentype]==0.35.2
+fonttools==4.69.1
+uharfbuzz==0.54.1
+cryptography==51.0.1
+pywin32==312 ; sys_platform == "win32"

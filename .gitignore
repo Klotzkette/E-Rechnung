@@ -25,3 +25,10 @@ node_modules/
 .DS_Store
 Thumbs.db
 __pycache__/
+
+# Lokale Signaturanfragen und Python-Umgebungen
+Signaturauftraege/
+*.secsignerwr
+Signatur/.karte-env/
+Signatur/.sec-env/
+Signatur/.venv/
