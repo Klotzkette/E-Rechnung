@@ -32,3 +32,8 @@ Signaturauftraege/
 Signatur/.karte-env/
 Signatur/.sec-env/
 Signatur/.venv/
+Signatur/.sec-env-alt-*/
+Signatur/.python-*/
+Signatur/.aufbau-*/
+Signatur/Laufzeit/
+Signatur/Pakete/

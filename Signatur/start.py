@@ -20,7 +20,7 @@ from urllib.parse import urlsplit
 import webbrowser
 
 FORM_NAME = 'E-Rechnung.html'
-HTML_DIGEST = '443c796ffce88fab00c28cdd853d36148987da702a3a0b7cd657e6cd48ca758d'
+HTML_DIGEST = '3f4c0cfca351c85060a437d56bb71fa5da19a4ef24b7b50c98f5889905062093'
 MAX_PDF = 32 * 1024 * 1024
 MAX_FORM = 48 * 1024 * 1024
 
@@ -570,7 +570,7 @@ def _automatic_mode(module):
         try:
             env = Path(__file__).resolve().parent / '.sec-env'
             if (not (sys.stdin and sys.stdin.isatty())
-                    or not (env / 'karte-v34-bereit.txt').is_file() or not env.samefile(sys.prefix)):
+                    or not (env / 'karte-v35-bereit.txt').is_file() or not env.samefile(sys.prefix)):
                 raise ValueError
             module = _trusted_module(module)
         except (ValueError, OSError, RuntimeError):

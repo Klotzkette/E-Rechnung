@@ -24,7 +24,7 @@ class Auto(unittest.TestCase):
         folder = Path(use(tempfile.TemporaryDirectory())).resolve()
         self.env = folder / '.sec-env'
         self.env.mkdir()
-        (self.env / 'karte-v34-bereit.txt').touch()
+        (self.env / 'karte-v35-bereit.txt').touch()
         self.module = folder / 'hersteller.dll'
         self.module.touch()
         self.console = use(redirect_stdout(io.StringIO()))
@@ -86,7 +86,7 @@ class Auto(unittest.TestCase):
         self.prompt.assert_not_called()
 
     def test_not_prepared(self):
-        (self.env / 'karte-v34-bereit.txt').unlink()
+        (self.env / 'karte-v35-bereit.txt').unlink()
         self.assertNotIn('sign_callback', self.launch_auto())
         self.probe.assert_called_once_with(None)
 

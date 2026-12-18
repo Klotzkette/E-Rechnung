@@ -13,7 +13,7 @@
 
 ### Mit einer Musterrechnung ausprobieren
 
-Klicken Sie oben auf **ZUGFeRD testen** oder **XRechnung testen**. Beide Beispiele laden fiktive Absender-, Empfänger- und Leistungsdaten. Sie können die Angaben ändern und die Rechnung als PDF oder XML herunterladen. Das erste Beispiel nutzt das Profil EN 16931. Beim zweiten können Sie die XRechnung als eigene XML oder eingebettet im PDF testen.
+Direkt unter **Rechnung erstellen** finden Sie die Zeile **Testrechnung**. Klicken Sie dort auf **ZUGFeRD testen** oder **XRechnung testen**. Beide Beispiele laden fiktive Absender-, Empfänger- und Leistungsdaten. Sie können die Angaben ändern und die Rechnung als PDF oder XML herunterladen. Das erste Beispiel nutzt das Profil EN 16931. Beim zweiten können Sie die XRechnung als eigene XML oder eingebettet im PDF testen.
 
 **Zurück zu meinen Eingaben** stellt Ihren Entwurf wieder her. Die Muster belegen keine Rechnungsnummer und werden weder im Adressbuch noch im Rechnungsarchiv abgelegt. Bitte keine Muster versenden oder bezahlen.
 
@@ -43,14 +43,14 @@ Prüfen Sie die Meldung nach dem Finalisieren. Wenn die App den lokalen Speicher
 
 ### PDF digital signieren
 
-**[Formular mit Kartenstart herunterladen (ZIP)](https://github.com/Klotzkette/E-Rechnung/releases/download/v3.4/E-Rechnung-Signatur.zip)** · [Anleitung zu Kartenleser, SecSigner und DATA Boreum](Signatur/Anleitung.txt)
+**[Formular mit Kartenstart herunterladen (ZIP)](https://github.com/Klotzkette/E-Rechnung/releases/download/v3.5/E-Rechnung-Signatur.zip)** · [Anleitung zu Kartenleser, SecSigner und DATA Boreum](Signatur/Anleitung.txt)
 
-Die Signaturfunktion ist optional und experimentell. Ohne Zusatzinstallation können Sie über **PDF digital signieren → Extern signieren** ein leeres PDF-Signaturfeld vorbereiten. Wählen Sie **Unsichtbar** oder verschieben Sie den Rahmen in der Vorschau auf eine freie Stelle. Eine Datei mit **UNSIGNIERT** im Namen müssen Sie anschließend in einer Signaturanwendung signieren.
+Der Signaturbereich steht rechts unter der Rechnungsvorschau, auf kleinen Bildschirmen unter der Vorschau. Die Funktion ist optional und experimentell. Ohne Zusatzinstallation können Sie über **PDF digital signieren → Extern signieren** ein leeres PDF-Signaturfeld vorbereiten. Wählen Sie **Unsichtbar** oder verschieben Sie den Rahmen in der Vorschau auf eine freie Stelle. Eine Datei mit **UNSIGNIERT** im Namen müssen Sie anschließend in einer Signaturanwendung signieren.
 
 #### Kartenstart unter Windows
 
-1. Entpacken Sie das vollständige ZIP in einen eigenen lokalen Ordner. Installieren Sie bei Bedarf aktuelles Python ab 3.12.4 mit dem Windows-Launcher `py`.
-2. Schließen Sie den Leser an, stecken Sie die Karte ein und öffnen Sie **`Kartenstart.cmd`** neben der HTML-Datei. Beim ersten Start lädt das Skript die benötigten Python-Pakete in eine eigene lokale Umgebung. Im Browser sehen Sie den Leser und den Kartenstatus. Nach einem Kartenwechsel klicken Sie auf **Leser und Karte prüfen**.
+1. Entpacken Sie die ZIP vollständig in einen neuen, kurzen lokalen Ordner. Der automatische Start ist für Windows x64 gedacht. Wenn noch kein Python installiert ist, installieren Sie [Python 3.14 x64](https://www.python.org/downloads/windows/) mit dem Windows-Launcher.
+2. Schließen Sie den Leser an, stecken Sie die Karte ein und öffnen Sie **`Kartenstart.cmd`** neben der HTML-Datei. Lassen Sie das Fenster geöffnet. Der Helfer sucht ein geeignetes Python (3.12 ab 3.12.4, 3.13 oder 3.14). Findet er nur eine ältere Version ab 3.8 oder eine zu neue Version, lädt er eine geprüfte Python-3.14.11-Kopie von NuGet in den Formularordner. Die vorhandene Installation bleibt erhalten. Die Signaturpakete kommen beim ersten Start von PyPI. Der Helfer prüft die SHA-256-Werte und die benötigten Importe, bevor er das Formular öffnet.
 3. Erstellen Sie Ihre Rechnung und starten Sie den PDF-Export. Ohne eingerichtetes Kartenmodul ist SecSigner Web-Run voreingestellt. Klicken Sie auf **SecSigner öffnen**, prüfen Sie den Auftrag und geben Sie ihn dort frei. Eine erkannte Karte garantiert keine QES. Geben Sie die PIN niemals im Formular oder im Konsolenfenster ein. Beenden Sie den Helfer nach der Arbeit mit **Strg+C**.
 
 **Optional direkt aus der HTML starten.** Eine normale Webseite kann den PC/SC-Dienst von Windows nicht direkt ansprechen. Öffnen Sie einmal `Signatur\Startknopf-einrichten.cmd`, prüfen Sie den Pfad und bestätigen Sie mit **JA**. Klicken Sie künftig vor dem Ausfüllen auf **Kartenstart öffnen**. Der Link öffnet das Formular in einem neuen Tab. Eingaben aus dem alten Tab bleiben dort. Die Verknüpfung gilt für Ihr Windows-Konto. Andere Webseiten können den Start anfragen. Der Link übergibt keine Daten. Jede Signatur erfordert eine Freigabe. Mit `Signatur\Startknopf-entfernen.cmd` entfernen Sie die Verknüpfung.
@@ -76,7 +76,7 @@ Der Kartenstart verwendet pro Sitzung eine eigene lokale Browseradresse. Sichern
 
 ### Hell oder dunkel arbeiten
 
-Oben neben der Sprache wählen Sie **System**, **Hell** oder **Dunkel**. Auf dem Handy stehen dafür Bildschirm, Sonne und Mond. **System** folgt automatisch der Einstellung Ihres Geräts. Der Browser merkt sich Ihre Wahl, sofern lokaler Speicher verfügbar ist. Die Rechnungsseiten in der Vorschau und alle gespeicherten Dokumente behalten ihren weißen Hintergrund.
+Das Formular startet immer **hell**. Oben neben der Sprache wählen Sie für das aktuelle Fenster **System**, **Hell** oder **Dunkel**. Auf dem Handy stehen dafür Bildschirm, Sonne und Mond. **System** folgt automatisch der Einstellung Ihres Geräts. Die Rechnungsseiten in der Vorschau und alle gespeicherten Dokumente behalten ihren weißen Hintergrund.
 
 ### Rechnungen und Adressen im Unterordner speichern
 

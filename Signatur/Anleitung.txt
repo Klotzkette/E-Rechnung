@@ -5,15 +5,25 @@ Die Funktion ist experimentell. Zuerst eine Musterrechnung ausprobieren. Ein
 Namensbild, eine Zeitangabe oder ein PDF-Feld allein belegen keine qualifizierte
 elektronische Signatur (QES).
 
-Mit Karte starten · Windows
----------------------------
-1. Die vollständige ZIP in einen eigenen lokalen Ordner entpacken. Er sollte
-   gegen fremde Schreibzugriffe geschützt sein. Keine Netzwerkordner, umgeleiteten
-   Ordner oder Verzeichnisse mit Prozentzeichen verwenden. Aktuelles Python
-   ab 3.12.4 mit Windows-Launcher „py“ wird empfohlen.
+Formular und Testrechnung
+-------------------------
+Beim Öffnen ist immer „Hell“ eingestellt. Die Darstellung können Sie oben
+umschalten. Direkt unter „Rechnung erstellen“ stehen „ZUGFeRD testen“ und
+„XRechnung testen“. Der Signaturbereich liegt rechts unter der Vorschau.
+
+Mit Karte starten · Windows x64
+--------------------------------
+1. Die vollständige ZIP in einen eigenen, kurzen lokalen Ordner entpacken.
+   Ordner vor fremden Schreibzugriffen schützen. Keine Netzwerkordner,
+   umgeleiteten Ordner oder Verzeichnisse mit Prozentzeichen verwenden.
 2. Leser anschließen, Karte einstecken und neben der HTML auf Kartenstart.cmd
-   doppelklicken. Beim ersten Start lädt das Skript die benötigten Python-Pakete
-   in den Ordner Signatur\.sec-env. Dafür ist Internetzugriff erforderlich.
+   doppelklicken. Der erste Start erfordert Internet und den Befehl py oder
+   python (mindestens Python 3.8 zum Einrichten). Fehlt Python ganz, vorab
+   Python 3.14 x64 mit Launcher installieren. Für die Signatur wird Python
+   3.12.4 bis 3.14.x in der regulären x64-Ausgabe verwendet. Falls nötig,
+   kommt eine geprüfte Python-3.14.11-Kopie von NuGet in den Formularordner.
+   Das System-Python bleibt erhalten. Der Helfer installiert die Pakete
+   von PyPI mit geprüften SHA-256-Werten in Signatur\.sec-env.
    Das Fenster geöffnet lassen. Im Browser erscheint das Formular mit dem
    Ergebnis der Leserprüfung. Nach einem Kartenwechsel erneut prüfen.
 3. Rechnung prüfen und PDF-Export starten. SecSigner Web-Run ist voreingestellt,
@@ -39,7 +49,7 @@ die Verknüpfung. Nach einem Umzug oder Update im neuen Ordner erneut einrichten
 
 Muster und Sichtprüfung
 ------------------------
-„ZUGFeRD“ oder „XRechnung“ bei den Musterrechnungen anklicken. Die Testdaten
+„ZUGFeRD testen“ oder „XRechnung testen“ auswählen. Die Testdaten
 sind fiktiv. Die erzeugte XML oder das ZUGFeRD-PDF können Sie selbst unter
 https://www.elster.de/eportal/e-rechnung auswählen. Die Sichtprüfung ist
 unverbindlich und ersetzt keine technische oder rechtliche Prüfung.
