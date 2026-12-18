@@ -309,7 +309,17 @@ h2{font-size:1.04rem;line-height:1.4;margin:0 0 14px}
 .eingaben>section,.angaben>summary,.angaben>div,.exportkarte,.vorschaukarte{padding:clamp(18px,1.8vw,26px) clamp(16px,2.1vw,30px)}
 .eingaben>section>h2,.vorschaukante h2{color:var(--deep);font:400 clamp(1.25rem,1.6vw,1.55rem)/1.2 var(--serif);letter-spacing:-.02em}
 .eingaben>section>h2{margin-bottom:17px}
-#le{line-height:1.55}
+#leEditor,.leDatum{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+#leEditor textarea{line-height:1.55}
+.leDatum{border-left:3px solid var(--line);padding-left:12px;gap:10px}
+.leDatum .wahl{cursor:pointer}
+.leDatum p{margin:0}
+.leWahl{display:flex;flex-wrap:wrap;gap:6px}
+.leWahl button{font-size:.84rem;min-width:0;white-space:normal;flex:auto;padding:7px 10px}
+#leEditor .leWahl button[aria-pressed=true]{color:white;background:#09695d;border-color:#09695d}
+:root[data-theme=dark] #leEditor .leWahl button[aria-pressed=true]{background:#85dac7;color:#102624}
+#leEinsatz{color:var(--ink);font-weight:600;font-size:.9rem}
+@media (max-width:480px){#leEditor .felder{grid-template-columns:minmax(0,1fr)}#leEditor .leWahl button{min-height:44px}}
 .eingaben>section+section,.eingaben>details+section,.eingaben>section+details,.angaben[open]>summary{border-top:1px solid var(--line)}
 .angaben>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;font-weight:650;list-style-position:inside}
 .angaben>summary::before{content:"▸";font-size:.85em}
@@ -859,6 +869,43 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
 #qesDialog .tiny {color:var(--muted)}
 #qesStartBar {margin:0 0 16px;padding:12px 15px;border:1px solid var(--line);border-radius:11px;background:var(--paper);font-size:.89rem;line-height:1.55}
 .qesBarLine {display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}
+#dsBar {display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin:0 0 12px}
+#dsBar span {font-size:.84rem;line-height:1.45;flex:1 1 200px;color:var(--muted)}
+#dsOpen,#dsSolo {font-weight:600;min-height:40px;padding:8px 15px}
+#dsBar button {width:auto;display:inline-flex;align-items:center;gap:8px}
+#docSign {box-sizing:border-box;width:min(1080px,96vw);max-width:96vw;height:auto;max-height:93vh;max-height:93dvh;padding:0;border:1px solid var(--line);border-radius:16px;background:var(--paper);color:var(--ink);font:inherit;overscroll-behavior:contain}
+#docSign [hidden],#qesCertWrap[hidden],#qesCertNotice[hidden] {display:none!important}
+#docSign::backdrop {background:#08191ec2}
+#docSign .ds-head {display:flex;position:sticky;z-index:3;top:0;background:var(--paper);color:inherit;padding:15px 20px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:10px}
+#docSign h2 {margin:3px 0 0;font-size:1.27rem;color:inherit}
+#docSign small {font-size:.68rem;letter-spacing:.13em;color:var(--teal);font-weight:700}
+#docSign button,#docSign input,#docSign select {margin:0;box-sizing:border-box;width:100%;min-width:0;min-height:38px;white-space:normal;line-height:1.25;font-size:.92rem;padding:8px 9px;border-radius:8px;max-width:100%}
+#docSign button:disabled {opacity:.55}
+#docSign #dsClose,#docSign .ds-inline button {width:auto}
+#docSign .ds-inline {display:flex;gap:7px;align-items:center;justify-content:space-between}
+#docSign .ds-inline button {flex:none}
+#docSign .ds-split {display:grid;grid-template-columns:minmax(290px,35%) minmax(0,1fr)}
+#dsControls,#dsViewer,#dsSetup {min-width:0;padding:16px 20px;overflow-wrap:anywhere}
+#docSign #dsFields {padding:0;margin:0 0 12px;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;border:0}
+#docSign label {display:grid;gap:4px;line-height:1.35;font-size:.86rem;font-weight:600;margin:0;min-width:0}
+#docSign p,#dsCertHint,#dsDevice,#dsQueue,#docSign details,#qesCertNotice {font-size:.84rem;line-height:1.45;margin:5px 0}
+#docSign .ds-help {color:var(--muted);font-size:.79rem;margin:0}
+#docSign #dsViewer {background:color-mix(in srgb,var(--teal) 6%,var(--paper));border-left:1px solid var(--line)}
+#dsPages {margin:0 0 12px}
+#dsStage {position:relative;margin:0 auto 12px;max-width:100%;background:white;box-shadow:0 2px 10px #11232326;line-height:0;cursor:crosshair;outline:1px solid #708b921c}
+#docSign #dsImage {display:block;width:100%;height:auto;max-width:100%;pointer-events:none;user-select:none}
+#docSign #dsMark {position:absolute;display:flex;align-items:center;justify-content:center;cursor:move;touch-action:none;user-select:none;min-height:0;padding:1px;border-radius:2px;color:#0c514c;border:1.6px dashed #146b5c;background:#c9f1e7de;overflow:hidden;font-family:serif;line-height:1.14;white-space:pre-line;text-align:center;overflow-wrap:normal}
+#dsBlank {padding:60px 10%;min-height:180px;border:1px dashed var(--line);border-radius:10px;display:grid;place-items:center;text-align:center}
+#dsLinks,#dsPrevious:not(:empty) {display:grid;gap:7px;margin:12px 0}
+#dsPrevious:not(:empty){border-top:1px solid var(--line);padding-top:12px}
+#dsLinks a,#docSign a {font-weight:600;color:var(--teal);text-underline-offset:3px}
+#docSign #dsMessage[data-error="true"],#docSign #dsWarnings:not(:empty),#qesCertNotice:not(:empty) {padding:8px 10px;border-left:3px solid #be7826;background:#c686181b}
+#docSign #dsMessage:empty {display:none}
+#dsInfo code {font-size:.76rem;overflow-wrap:anywhere}
+@media(min-width:761px){#docSign #dsControls,#docSign #dsViewer{max-height:calc(93dvh - 90px);overflow:auto}}
+@media(max-width:760px){#docSign .ds-split {display:flex;flex-direction:column}#docSign #dsViewer{border:0}#docSign #dsControls,#docSign #dsViewer,#docSign .ds-head{padding:12px}#docSign .ds-head{position:static}#docSign #dsFields select,#docSign input{font-size:16px}}
+@media print{#dsBar,#docSign{display:none!important}}
+
 #qesLaunchTip {flex:1 1 190px;overflow-wrap:anywhere}
 #qesLaunchTip strong {display:block}
 #qesLaunchTip.ready strong {color:var(--teal)}
@@ -918,6 +965,10 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
   <div class="seitentitel"><h1 data-en="Create invoice">Rechnung erstellen</h1>
     <span class="marke" id="marke" title="Welches Profil die XML erhält" data-en-title="Which profile the XML uses">ZUGFeRD · EN 16931</span>
   </div>
+<div id="dsBar">
+  <button type="button" class="secondary" id="dsOpen" aria-haspopup="dialog" aria-controls="docSign"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m4 14 12-12 4 4L8 18l-5 1zM14 4l4 4M3 22h18"/></svg><b id="dsOpenText">PDF signieren</b></button>
+  <span id="dsIntro"></span>
+</div>
 <div id="qesStartBar" hidden>
   <div class="qesBarLine">
     <a id="qesLaunchTop" class="qesLaunchButton" hidden rel="noopener noreferrer" href="erechnung-kartenstart://start" aria-describedby="qesLaunchTip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><rect x="6" y="9" width="5" height="6" rx="1"/><path d="M15 10h3m-3 4h3"/></svg><span id="qesTopLabel">Kartenstart öffnen</span></a>
@@ -926,7 +977,7 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
     <button id="qesHelpSwitch" type="button" class="secondary" aria-expanded="false" aria-controls="qesLaunchHelp">Einrichtung</button>
   </div>
   <div id="qesLaunchHelp" hidden>
-    <p><a href="https://github.com/Klotzkette/E-Rechnung/releases/download/v3.3/E-Rechnung-Signatur.zip" rel="noopener noreferrer" target="_blank" data-en="Download the form with the card helper (ZIP)">Formular mit Kartenstart herunterladen (ZIP)</a></p>
+    <p><a href="https://github.com/Klotzkette/E-Rechnung/releases/download/v3.4/E-Rechnung-Signatur.zip" rel="noopener noreferrer" target="_blank" data-en="Download the form with the card helper (ZIP)">Formular mit Kartenstart herunterladen (ZIP)</a></p>
     <p id="qesRegisterInfo"></p><p id="qesWindowInfo"></p></div>
 </div>
 
@@ -995,8 +1046,6 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
     <label><span data-en="Invoice number">Rechnungsnummer</span><span class="nummergruppe"><input id="nr" aria-label="Rechnungsnummer" data-en-aria-label="Invoice number"><span id="jahreszahl"></span></span></label>
     <div class="eingabefeld"><label for="daText" data-en="Invoice date">Rechnungsdatum</label><span class="datumgruppe" data-datum><input id="da" type="date" class="datquelle" tabindex="-1" aria-hidden="true"></span></div>
     <label class="breit wahl"><input id="nummerMitJahr" type="checkbox" checked><span data-en="Append the invoice year to a running number">Rechnungsjahr an eine laufende Nummer anhängen</span></label>
-    <div class="eingabefeld"><label for="lvText" data-en="Service date from">Leistung vom</label><span class="datumgruppe" data-datum><input id="lv" type="date" class="datquelle" tabindex="-1" aria-hidden="true"></span></div>
-    <div class="eingabefeld"><label for="lbText" data-en="Until (optional)">Bis (optional)</label><span class="datumgruppe" data-datum><input id="lb" type="date" class="datquelle" tabindex="-1" aria-hidden="true"></span></div>
     <label><span data-en="Payment term in days">Zahlungsziel in Tagen</span><input id="zt" type="number" min="0" max="3650" step="1"></label>
     <label class="breit" id="steuergrundFeld" hidden><span data-en="Reason for the VAT exemption on this invoice">Grund der Steuerbefreiung für diese Rechnung</span>
       <textarea id="steuergrund" rows="4" maxlength="2400"></textarea></label>
@@ -1023,7 +1072,29 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
 </section>
 <section>
   <h2 data-en="Services and fees">Leistung und Honorar</h2>
-  <label class="eingabefeld"><span data-en="Description of services">Leistungsbeschreibung</span><textarea id="le" rows="6"></textarea></label>
+  <div id="leEditor">
+    <div class="leWahl" role="group" aria-label="Leistungstext" data-en-aria-label="Service wording">
+      <button type="button" id="leStandard" data-art="standard" aria-pressed="true" data-en="Standard">Standard</button>
+      <button type="button" id="leVorlage" data-art="vorlage" aria-pressed="false" data-en="Editable template">Freitext mit Vorlage</button>
+      <button type="button" id="leFrei" data-art="frei" aria-pressed="false" data-en="Free text">Ganz frei</button>
+    </div>
+    <label class="eingabefeld"><span data-en="Description of services">Leistungsbeschreibung</span><textarea id="le" rows="4" placeholder="z. B. die Durchführung des Workshops" data-en-placeholder="e.g. delivery of the workshop"></textarea></label>
+    <div class="leDatum">
+      <div class="leWahl" id="leDatumWahl" role="group" aria-label="Position des Leistungsdatums" data-en-aria-label="Service date placement" hidden>
+        <button type="button" id="leImSatz" aria-pressed="true" data-en="Date in text">Datum im Text</button>
+        <button type="button" id="leSeparat" aria-pressed="false" data-en="Separate service date">Leistungsdatum separat angeben</button>
+      </div>
+      <p class="hinweis" id="leTipp" hidden data-en="Place the cursor in your text and select “Date in text” to insert the date there.">Setzen Sie den Cursor an die gewünschte Stelle und wählen Sie „Datum im Text“.</p>
+      <label class="wahl"><input type="checkbox" id="leWieDatum"><span data-en="Use the invoice date">Wie Rechnungsdatum</span></label>
+      <div class="felder">
+    <div class="eingabefeld"><label for="lvText" data-en="Service date from">Leistung vom</label><span class="datumgruppe" data-datum><input id="lv" type="date" class="datquelle" tabindex="-1" aria-hidden="true"></span></div>
+    <div class="eingabefeld"><label for="lbText" data-en="Until (optional)">Bis (optional)</label><span class="datumgruppe" data-datum><input id="lb" type="date" class="datquelle" tabindex="-1" aria-hidden="true"></span></div>
+      </div>
+      <label class="wahl" id="leOhneAmFeld" hidden><input type="checkbox" id="leOhneAm"><span data-en="Insert the date without “on” or “from”">Nur Datum ohne „am“ oder „vom“ einfügen</span></label>
+      <output id="leEinsatz" for="lv lb leWieDatum leOhneAm"></output>
+    </div>
+    <label class="eingabefeld" id="leNachFeld" hidden><span id="leNachLabel"></span><textarea id="leNach" rows="2"></textarea></label>
+  </div>
   <div id="po"></div>
   <button type="button" class="still" id="pp" data-en="+ Line item">+ Position</button>
   <div class="summen">
@@ -1136,6 +1207,8 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
     </div>
     <div class="qesScanRow"><a class="qesLaunchButton" id="qesLaunch" href="erechnung-kartenstart://start" rel="noopener noreferrer" hidden>Kartenstart öffnen</a><button class="secondary" type="button" id="qesScan" aria-controls="qesDevices">Leser und Karte prüfen</button><span id="qesScanDetails" class="hint"></span></div>
     <div id="qesDevices" role="status" aria-live="polite"></div>
+    <div id="qesCertWrap" class="field" hidden><label for="qesCert" id="qesCertLabel">Signaturzertifikat</label><select autocomplete="off" id="qesCert"></select></div>
+    <p id="qesCertNotice" role="status" hidden></p>
     <p id="qesNote" class="hint"></p>
     <div id="qesSettings" hidden>
       <div class="row two">
@@ -1160,7 +1233,7 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
     </div>
     <details id="qesSetup" class="qesInfo"><summary id="qesInfoTitle">Karte und Fernsignatur einrichten</summary>
       <p class="hint" id="qesLocal"></p>
-      <p class="hint"><a href="https://github.com/Klotzkette/E-Rechnung/releases/download/v3.3/E-Rechnung-Signatur.zip" rel="noopener noreferrer" target="_blank" data-en="Download local signing package (ZIP)">Paket mit Kartenstart herunterladen (ZIP)</a></p>
+      <p class="hint"><a href="https://github.com/Klotzkette/E-Rechnung/releases/download/v3.4/E-Rechnung-Signatur.zip" rel="noopener noreferrer" target="_blank" data-en="Download local signing package (ZIP)">Paket mit Kartenstart herunterladen (ZIP)</a></p>
       <p class="hint" id="qesRemote"></p>
       <h3 id="qesRemoteTitle"></h3>
       <p class="hint" id="qesMobile"></p>
@@ -1248,6 +1321,7 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
   <div class="soloAusgabe">
     <div class="leiste">
       <button type="button" class="haupt" id="soloPdf" data-en="Save PDF">PDF speichern</button>
+      <button type="button" id="dsSolo">Erklärung signieren</button>
       <button type="button" id="soloWord" data-en="Save Word document">Word speichern</button>
     </div>
     <p id="soloStatus" role="status" aria-live="polite"></p>
@@ -1267,6 +1341,63 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
   </div>
   <p id="zielFehler" role="alert"></p>
 </dialog>
+<dialog id="docSign" aria-labelledby="dsTitle">
+  <header class="ds-head">
+    <div><small id="dsKicker">LOKALE SIGNATUR</small><h2 id="dsTitle">PDF signieren</h2></div>
+    <button type="button" class="secondary" id="dsClose">Schließen</button>
+  </header>
+  <div id="dsSetup" hidden>
+    <p id="dsWhy"></p><p id="dsHow"></p>
+    <button type="button" class="secondary" id="dsLaunch" hidden>Kartenstart öffnen</button>
+    <a href="https://github.com/Klotzkette/E-Rechnung/releases/download/v3.4/E-Rechnung-Signatur.zip" rel="noopener noreferrer" target="_blank" data-en="Download signing package">Paket mit Kartenstart herunterladen</a>
+  </div>
+  <div id="dsBody" class="ds-split">
+    <div id="dsControls">
+      <fieldset id="dsFields">
+        <label><span id="dsWhich">Dokument</span>
+          <select id="dsSource">
+            <option value="upload">PDF öffnen</option>
+            <option value="invoice">Rechnung</option>
+            <option value="decl">§ 127 separat</option>
+            <option value="joint">Rechnung mit § 127</option>
+            <option value="split">Rechnung und § 127 einzeln</option>
+            <option value="both">Gemeinsam und § 127 separat</option>
+          </select>
+        </label>
+        <input hidden type="file" id="dsInput" accept=".pdf,application/pdf">
+        <button type="button" id="dsLoad" class="secondary">PDF auswählen</button>
+        <div id="dsQueue" hidden></div>
+        <div class="ds-inline"><strong id="dsDevice"></strong><button type="button" class="secondary" id="dsRefresh">Prüfen</button></div>
+        <label><span id="dsHowTo">Verfahren</span><select id="dsMethod"><option value="card">Signaturkarte · PKCS#11</option><option value="secsigner">SecSigner · Web-Run</option></select></label>
+        <div id="dsCertWrap"><label><span id="dsCertLabel">Zertifikat</span><select id="dsCert"></select></label></div>
+        <div id="dsCertHint" class="ds-help"></div>
+        <label><span id="dsType">Signatur</span><select id="dsFormat"><option value="pades">Im PDF · PAdES</option><option value="cades">PDF + separate Signatur · .p7s</option></select></label>
+        <label id="dsLook"><span id="dsDisplay">Sichtbarkeit</span><select id="dsStyle"><option value="hidden">Unsichtbar</option><option value="name">Name</option><option value="date">Name und Datum</option><option value="time">Name, Datum und Uhrzeit</option></select></label>
+        <label><span id="dsNameLabel">Dateiname</span><input id="dsName" maxlength="160" autocomplete="off"></label>
+        <p id="dsLocation" class="ds-help"></p>
+      </fieldset>
+      <button type="button" class="primary haupt" id="dsSign" disabled>Signieren</button>
+      <p id="dsMessage" role="status" aria-live="polite"></p>
+      <div id="dsLinks"></div>
+      <button type="button" class="secondary" id="dsNext" hidden></button>
+      <div id="dsPrevious"></div>
+    </div>
+    <div id="dsViewer">
+      <div class="ds-inline" id="dsPages" hidden>
+        <button type="button" class="secondary" id="dsFirst">Erste</button><select id="dsPage" aria-label="Seite"></select><button type="button" class="secondary" id="dsLast">Letzte</button>
+      </div>
+      <div id="dsBlank"></div>
+      <div id="dsStage" hidden>
+        <img id="dsImage" alt="PDF">
+        <button type="button" id="dsMark" hidden></button>
+      </div>
+      <p id="dsInstructions"></p>
+      <p id="dsWarnings"></p>
+      <details id="dsInfo" hidden><summary id="dsHashLabel">Prüfwert · SHA-256</summary><code id="dsDigest"></code></details>
+    </div>
+  </div>
+</dialog>
+
 <dialog id="qesDialog" aria-labelledby="qesTitle">
   <h2 id="qesTitle"></h2>
   <p id="qesAbout"></p>
@@ -3554,7 +3685,7 @@ WFlaIAAAAAAAACSfAAAPhAAAtsNYWVogAAAAAAAAYpcAALeHAAAY2XBhcmEAAAAAAAMAAAACZmYAAPKn
    PDF/A-3b mit eingebetteter XML. Keine fremden Bibliotheken; läuft im Browser und in Node. */
 const ERechnung = (() => {
 "use strict";
-const VERSION = "3.3";
+const VERSION = "3.4";
 const MONATE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const LAENDER = {AT: "Österreich", CH: "Schweiz", FR: "Frankreich", NL: "Niederlande", BE: "Belgien", LU: "Luxemburg", IT: "Italien",
@@ -3815,21 +3946,16 @@ function aufbereiten(e, heute = new Date()) {
   r.anrede = sauber(e.anrede) || standard(sprache).anrede;
   if (/[\p{L}\p{N}]$/u.test(r.anrede)) r.anrede += ",";
 
-  let leistung = sauber(e.leistung).replace(en ? /^for\s+/i : /^für\s+/i, "").replace(/[ :;,]+$/, "");
-  // Schlusspunkt weg – außer er gehört zu einer Abkürzung („e. V.“, „usw.“) oder einem Datum ohne Jahr („2.12.“)
-  if (!/(?:\p{L}\.\s?\p{L}|(?:^|[^\d.])\d{1,2}\.\d{1,2}|(?:^|[\s(])(?:usw|etc|ff|Nr|Co|Std|Stk|Inc|Ltd|bzw|ca))\.$/u.test(leistung)) leistung = leistung.replace(/[ .:;,]+$/, "");
-  let einleitung = sauber(e.einleitung);
-  if (!einleitung) {
-    if (!leistung) melde("Leistungsbeschreibung fehlt (was abgerechnet wird).", "Describe the service you are invoicing.");
-    einleitung = wortlaut(A.form, sprache).einleitung.replace("{leistung}", () => leistung);   // als Funktion: „$&“ im Text bliebe sonst nicht wörtlich
-    if (/[.!?]$/.test(r.anrede)) einleitung = einleitung.charAt(0).toUpperCase() + einleitung.slice(1);
-  }
-  r.leistung = leistung;
-  r.einleitung = einleitung;
-
+  const vorlage = e.leistungsart === "vorlage", frei = e.leistungsart === "frei";
+  // Freie Texte behalten die Absatzgrenzen. Steuerzeichen innerhalb jeder Zeile bereinigen.
+  const absaetze = s => String(s ?? "").split(/\r\n?|\n/).map(sauber).join("\n").trim().replace(/\n{3,}/g,"\n\n");
+  const vor = vorlage || frei ? absaetze(e.leistung) : sauber(e.leistung);
+  const nach = vorlage || frei ? absaetze(e.leistung_nach) : "";
+  const imSatz = e.leistungsart === "standard" || ((vorlage || frei) && e.datumImText === true);
   let von = versuch(() => datum(e.leistung_von, "Leistungsdatum", "Date of service")), bis = versuch(() => datum(e.leistung_bis, "Ende des Leistungszeitraums", "End of service period"));
   von = von || bis;
   bis = bis || von;
+  const hatDatum = !!von;
   if (!von) {
     if (!sauber(e.leistung_von) && !sauber(e.leistung_bis)) melde("Leistungsdatum fehlt (§ 14 Abs. 4 S. 1 Nr. 6 UStG).", "The date of service is missing (§ 14(4) sentence 1 no. 6 UStG).");
     von = bis = r.datum;
@@ -3837,6 +3963,34 @@ function aufbereiten(e, heute = new Date()) {
   if (bis < von) [von, bis] = [bis, von];
   r.von = von;
   r.bis = bis;
+  r.datumImText = imSatz;
+  const einzeltag = von.getTime() === bis.getTime();
+  const praeposition = en ? (einzeltag ? "on" : "from") : (einzeltag ? "am" : "vom");
+  const ohneAm = (frei && e.datumPur === true) || vor.toLowerCase().split(/\s+/).at(-1) === praeposition;
+  const termin = !hatDatum ? (en ? "[service date]" : "[Leistungsdatum]") :
+    lang(von, sprache) + (einzeltag ? "" : (en ? " to " : " bis zum ") + lang(bis, sprache));
+  const einsatz = imSatz ? (ohneAm ? "" : praeposition + " ") + termin : "";
+  r.datumText = imSatz ? einsatz : hatDatum ? leistungszeile(von,bis,sprache) : termin;
+  const verbinden = (links,rechts) => links && rechts ? links + (/^[.,:;!?)]/.test(rechts) ? "" : " ") + rechts : links || rechts;
+  if (vorlage || frei) {
+    if (vorlage ? !vor || /^(?:für die|for the)$/i.test(vor) : !vor && !nach)
+      melde("Leistungsbeschreibung fehlt (was abgerechnet wird).", "Describe the service you are invoicing.");
+    r.einleitung = verbinden(verbinden(vor,einsatz),nach);
+    r.leistung = r.einleitung;
+  } else {
+    let leistung = vor.replace(en ? /^for\s+/i : /^für\s+/i, "").replace(/[ :;,]+$/, "");
+    // Schlusspunkt weg – außer er gehört zu einer Abkürzung („e. V.“, „usw.“) oder einem Datum ohne Jahr („2.12.“)
+    if (!/(?:\p{L}\.\s?\p{L}|(?:^|[^\d.])\d{1,2}\.\d{1,2}|(?:^|[\s(])(?:usw|etc|ff|Nr|Co|Std|Stk|Inc|Ltd|bzw|ca))\.$/u.test(leistung)) leistung = leistung.replace(/[ .:;,]+$/, "");
+    let einleitung = sauber(e.einleitung);
+    if (!einleitung || imSatz) {
+      if (!leistung) melde("Leistungsbeschreibung fehlt (was abgerechnet wird).", "Describe the service you are invoicing.");
+      const inhalt = einsatz && !leistung.endsWith(termin) ? verbinden(leistung,einsatz) : leistung;
+      einleitung = wortlaut(A.form, sprache).einleitung.replace("{leistung}", () => inhalt);
+      if (/[.!?]$/.test(r.anrede)) einleitung = einleitung.charAt(0).toUpperCase() + einleitung.slice(1);
+    }
+    r.leistung = leistung;
+    r.einleitung = einleitung;
+  }
 
   r.steuerkategorie = a.ustsatz === "Z" || a.ustsatz === "E" ? a.ustsatz : "S";
   r.steuergrund = r.steuerkategorie === "E" ? sauber(e.steuergrund) : "";
@@ -3945,7 +4099,7 @@ function textbausteine(r) {
   kontakte(t.anschrift, E);
   t.ortdatum = [A.ortszeile, lang(r.datum, sprache)].filter(Boolean).join(", ");
   t.kopf = [(en ? "Invoice number " : "Rechnungsnummer ") + r.nummer];
-  t.kopf.push(leistungszeile(r.von, r.bis, sprache));
+  if (!r.datumImText) t.kopf.push(leistungszeile(r.von, r.bis, sprache));
   if (E.referenz) t.kopf.push((en ? "Your reference: " : "Ihre Referenz: ") + E.referenz);
   if (E.lieferantennummer) t.kopf.push((en ? "Supplier number: " : "Lieferantennummer: ") + E.lieferantennummer);
   if (r.bestellnummer) t.kopf.push((en ? "Purchase order: " : "Bestellnummer: ") + r.bestellnummer);
@@ -3972,7 +4126,7 @@ function textbausteine(r) {
   return t;
 }
 function alleTexte(t) {
-  const out = [t.ortdatum, t.titel, t.anrede, t.einleitung, t.gesamt[0], t.gesamt[1], t.zahlung, t.gruss, t.unterzeile, "EUR", ...t.anschrift, ...t.kopf, ...t.absender];
+  const out = [t.ortdatum, t.titel, t.anrede, ...t.einleitung.split("\n"), t.gesamt[0], t.gesamt[1], t.zahlung, t.gruss, t.unterzeile, "EUR", ...t.anschrift, ...t.kopf, ...t.absender];
   if (t.steuerhinweis) out.push(t.steuerhinweis);
   for (const p of [...t.positionen, ...t.summen, ...t.bank]) out.push(p[0], p[1]);
   for (const s of t.steuer) out.push(s.label, s.wert);
@@ -4496,10 +4650,13 @@ class Satz {
     zeilen(this.umbrechen(t.anrede, RECHTS - LINKS), z => this.links(LINKS, z), 2);
     this.nachAnrede = {seite: this.seiten.length - 1, y: this.y - this.zh};
     this.y += ABSATZ;
-    const abs = this.absatzZeilen(t.einleitung, RECHTS - LINKS);
-    this.platz(Math.min(abs.length + 1, 3));
     this.block = "leistung";
-    this.blocksatz(abs, RECHTS - LINKS);
+    for (const [i, absatz] of t.einleitung.split("\n").entries()) {
+      if (!absatz) { this.vor(); continue; }
+      const abs = this.absatzZeilen(absatz, RECHTS - LINKS);
+      if (!i) this.platz(Math.min(abs.length + 1, 3));
+      this.blocksatz(abs, RECHTS - LINKS);
+    }
     this.block = null;
     this.y += ABSATZ;
     // Betragsblock: „EUR“ in einer Flucht, Zahlen rechtsbündig; Spalte wie in der Vorlage, bei Bedarf weiter rechts
@@ -5171,7 +5328,7 @@ function officeDocx(r, scene) {
 
 /* erzeuge(eingabe, {normal, fett, icc}, jetzt) → {ok:false, fehler, hinweise[, zeichen: nicht druckbare Zeichen]} oder
    {ok:true, pdf:Uint8Array|null, xml:Uint8Array, docx:Uint8Array, xlsx:Uint8Array, xmlText, profil, profilText, namen:{pdf, xml}, summen, seiten, hinweise} */
-async function erzeuge(e, mittel, jetzt = new Date(), nurRechnungsXML = false, nurPDF = false, signaturFeld = null) {
+async function erzeuge(e, mittel, jetzt = new Date(), nurRechnungsXML = false, nurPDF = false, signaturFeld = null, anlage = null) {
   if (umfangZuGross(e)) return {ok: false, fehler: [seitenmeldung("de")], fehlerText: [seitenmeldung(e?.sprache)], hinweise: [], hinweisText: []};
   const {r, fehler, fehlerText, hinweise, hinweisText} = aufbereiten(e, jetzt);
   if (fehler.length) return {ok: false, fehler, fehlerText, hinweise, hinweisText};
@@ -5207,6 +5364,11 @@ async function erzeuge(e, mittel, jetzt = new Date(), nurRechnungsXML = false, n
   satz.brief(t, r.signatur);
   satz.abschliessen(r, e.layoutPositionen);
   if (!satz.passt) return {ok: false, fehler: [seitenmeldung("de")], fehlerText: [seitenmeldung(r.sprache)], hinweise, hinweisText};
+  // Den Anhang mit denselben eingebetteten Schriften und derselben XML ausgeben.
+  if(anlage){
+    const blatt=await briefdatei(anlage,mittel,"pdf",null,[reg,fett]);
+    satz.seiten.push(...blatt.seiten);
+  }
   const {pdf, seiten} = e.format === "xml" ? {pdf: null, seiten: satz.seiten.length} : await pdfBauen(r, satz, xml, reg, fett, mittel.icc, jetzt, signaturFeld?.(satz.layout));
   if (nurPDF) return {...ergebnis, pdf, seiten, nurPDF:true};
   const docx = officeDocx(r, satz.layout), xlsx = officeXlsx(r);
@@ -5215,10 +5377,10 @@ async function erzeuge(e, mittel, jetzt = new Date(), nurRechnungsXML = false, n
 
 // Freie Begleitdokumente nutzen dieselben Schriften und Seitenmaße wie die Rechnung.
 // Ein normaler PDF-Brief enthält weder Rechnungs-XML noch ZUGFeRD-Metadaten.
-async function briefdatei(d, mittel, format, hybrid = null) {
+async function briefdatei(d, mittel, format, hybrid = null, gemeinsam = null) {
   const pdf = format === "pdf";
   if (!pdf && format !== "docx") throw new Error("Unbekanntes Dateiformat");
-  const [reg, fett] = rechnungsschriften(mittel, d.schrift);
+  const [reg, fett] = gemeinsam || rechnungsschriften(mittel, d.schrift);
   const satz = new Satz(reg, fett, {pdf, layout: true, maxSeiten: Infinity});
   function absatz(p) {
     if (p.signatur && d.signatur) {
@@ -5245,6 +5407,7 @@ async function briefdatei(d, mittel, format, hybrid = null) {
   satz.vor();
   for (const p of d.zeilen) absatz(p);
   satz.abschliessen({...d, seitentitel: d.titel});
+  if (gemeinsam) return satz;
   if (!pdf) return officeDocx(d, satz.layout);
   const kopf = hybrid ? {...d, ...hybrid.kopf, profil: PROFILE[hybrid.profil]} : d;
   return (await pdfBauen(kopf, satz, hybrid?.xml || null, reg, fett, mittel.icc, new Date())).pdf;
@@ -5271,9 +5434,12 @@ function rechnungsentwurf(e) {
   feld(t("Bestellnummer","Order number"), e.bestellnummer);
   feld(t("Lieferantennummer","Supplier number"), k.lieferantennummer);
   text(e.anrede,{abstand:1});
-  text(e.leistung,{abstand:.6});
-  feld(t("Leistung vom","Service from"),e.vonText || e.leistung_von);
-  feld(t("Bis","Until"),e.bisText || e.leistung_bis);
+  const {r} = aufbereiten(e);
+  text(e.leistungsart ? r.einleitung : e.leistung,{abstand:.6});
+  if (!r.datumImText || (e.vonText && !e.leistung_von) || (e.bisText && !e.leistung_bis)) {
+    feld(t("Leistung vom","Service from"),e.vonText || e.leistung_von);
+    feld(t("Bis","Until"),e.bisText || e.leistung_bis);
+  }
   const pos = e.positionen || [];
   for (const [i,p] of pos.entries()) {
     if (![p.text,p.betrag,p.stunden,p.satz].some(v=>sauber(v))) continue;
@@ -5283,7 +5449,6 @@ function rechnungsentwurf(e) {
     feld(t("Netto (EUR)","Net (EUR)"),p.betrag);
   }
   // Nur vollständig eingegebene Preise und Steuersätze ergeben eine Summe.
-  const {r} = aufbereiten(e);
   let satz = null;
   try { satz = ["E", "Z"].includes(a.ustsatz) ? 0n : dez(a.ustsatz,"","",e.sprache); } catch { /* noch offen */ }
   if (pos.length && pos.length === r.pos.length && satz === r.satz) {
@@ -5309,7 +5474,7 @@ function rechnungsentwurf(e) {
 // Vorschau für die Oberfläche: Summen und Profil ohne PDF
 function vorschau(e) {
   const {r, fehler, fehlerText, hinweise, hinweisText} = aufbereiten(e);
-  return {fehler, fehlerText, hinweise, hinweisText, profil: r.profil.name, profilHinweis: r.profilHinweis, netto: geld(r.netto, r.sprache), steuer: geld(r.steuer, r.sprache), brutto: geld(r.brutto, r.sprache), satz: zahl(r.satz, r.sprache),
+  return {fehler, fehlerText, hinweise, hinweisText, datumText:r.datumText, profil: r.profil.name, profilHinweis: r.profilHinweis, netto: geld(r.netto, r.sprache), steuer: geld(r.steuer, r.sprache), brutto: geld(r.brutto, r.sprache), satz: zahl(r.satz, r.sprache),
     posNetto: r.pos.map(p => geld(p.netto, r.sprache)), tage: r.tage, faellig: lang(r.faellig, r.sprache)};
 }
 
@@ -5352,6 +5517,7 @@ function wechsleSprache(neu) {
   $("sprache").value = sprache;
   const standard = ERechnung.standard(sprache);
   if (alt !== sprache) {
+    leSprache(sprache,$("a_form").value === "wir");
     for (const feld of [$("a_stundensatz"), ...po.querySelectorAll(".h, .e, .betrag")]) {
       feld.value = ERechnung.zahlWechseln(feld.value, alt, sprache);
     }
@@ -5735,7 +5901,7 @@ const QES = (() => {
   }
   function update() {invalidate();rechne();}
   function snapshot() {
-    return mode()==="off" ? null : [mode(),style.value,index,placed,$("qesStamp").checked];
+    return mode()==="off" ? null : [mode(),style.value,index,placed,$("qesStamp").checked,$("qesCert").value];
   }
   $("qesPanel").addEventListener("input",ev=>ev.stopPropagation());
   function fits(b,items) {
@@ -5775,6 +5941,41 @@ const QES = (() => {
     if(!connected || !["open","readers","boreum"].includes(route))throw Error("Kartenstart");
     return fetch("/"+session+"/"+route,{method:"POST",body,headers,cache:"no-store",credentials:"omit",redirect:"error",referrerPolicy:"no-referrer"});
   }
+  function certItems(){
+    return Array.isArray(lastCheck?.options)?lastCheck.options.filter(o=>o&&/^[a-f0-9]{64}$/.test(o.fingerprint)):[];
+  }
+  function optionsFor(id,wrap,noteId,enabled){
+    const sel=$(id), before=sel.value, options=certItems();
+    const eligible=options.filter(c=>c.state==="valid"), expired=options.filter(c=>c.state==="expired");
+    const detail=c=>c.name+" · "+c.expires+" · "+c.fingerprint.slice(-8);
+    sel.replaceChildren();
+    sel.add(new Option(de("Zertifikat auswählen","Select certificate"),""));
+    for(const c of options){
+      const reason=({expired:de("Abgelaufen","Expired"),blocked:de("Gesperrt","Blocked"),future:de("Noch nicht gültig","Not yet valid")})[c.state];
+      const option=new Option((reason?reason+" · ":"")+detail(c),c.fingerprint);
+      option.disabled=c.state!=="valid";
+      sel.add(option);
+    }
+    const selected=eligible.find(c=>c.fingerprint===before)||(eligible.length===1&&!before?eligible[0]:null);
+    sel.value=selected?.fingerprint||"";
+    $(wrap).hidden=!enabled||!options.length;
+    const hint=$(noteId);
+    const lines=expired.map(c=>de("Vorsicht, Zertifikat abgelaufen. ","Warning, expired certificate. ")+detail(c));
+    if(enabled&&options.length&&!eligible.length)lines.push(de("Kein jetzt verwendbares Zertifikat.","No usable certificate."));
+    if(enabled&&eligible.length>1&&!selected)lines.push(de("Bitte das gültige Zertifikat wählen.","Choose a valid certificate."));
+    if(enabled&&before&&!selected)lines.push(de("Karte oder Gültigkeit geändert. Bitte neu auswählen.","Card or validity changed. Select again."));
+    if(id==="dsCert"&&!enabled)lines.push(de("Zertifikat und Gültigkeit in SecSigner prüfen.","Check certificate and validity in SecSigner."));
+    if(id==="dsCert"&&enabled&&!options.length)lines.push(de("Kein Zertifikat lesbar. Karte prüfen oder SecSigner verwenden.","No visible certificate. Check the card or use SecSigner."));
+    hint.textContent=lines.join(" ");hint.hidden=!lines.length;
+  }
+  function certificateHeaders(id){
+    if(!local)return {};
+    const choice=$(id).value;
+    if(!choice||!certItems().some(c=>c.state==="valid"&&c.fingerprint===choice))
+      throw Error(de("Karte prüfen und ein gültiges Zertifikat auswählen.","Check the card and choose a valid certificate."));
+    return {"X-Card-Fingerprint":choice};
+  }
+
   function readerSummary(){
     const node=$("qesLaunchTip"),d=lastCheck;
     node.classList.remove("ready");
@@ -5798,7 +5999,8 @@ const QES = (() => {
       return;
     }
     title.append(de(" · Karte erkannt"," · Card detected"));
-    if(mode()==="card"&&(d.module!=="ready"||d.certificates!==1)){
+    if(certItems().some(c=>c.state==="expired"))node.append(de("Vorsicht, abgelaufenes Zertifikat auf der Karte. ","Warning, an expired certificate is on the card. "));
+    if(mode()==="card"&&(d.module!=="ready"||(!certItems().some(c=>c.state==="valid"&&c.fingerprint===$("qesCert").value)&&d.certificates!==1))){
       node.append(de("Kein eindeutiges Signaturzertifikat. Details unter „Leser und Karte prüfen“.","No unique signing certificate. See Check reader and card."));return;
     }
     node.classList.add("ready");
@@ -5808,6 +6010,8 @@ const QES = (() => {
       mode()==="external"?de("Externe Signatur ausgewählt.","External signing selected."):de("Digitale Signatur ausgeschaltet.","Digital signature disabled."));
   }
   function showDevices(){
+    optionsFor("qesCert","qesCertWrap","qesCertNotice",mode()==="card");
+    docReaders();
     if(connected)readerSummary();
     const d=lastCheck;
     results.replaceChildren();
@@ -5837,7 +6041,7 @@ const QES = (() => {
       "unavailable":de("Das gewählte Modul lässt sich nicht laden.","The selected module could not be loaded."),
       "no-cert":de("Kein geeignetes Signaturzertifikat verfügbar. Karte und PIN-Status in der Herstellersoftware prüfen.","No compatible signing certificate available. Check the card and PIN status in the vendor application."),
       "no-protected-path":de("Keine geschützte PIN-Eingabe gemeldet. Bitte über die Signatursoftware arbeiten.","No protected PIN entry reported. Use your signing application."),
-      "ready":d.certificates>1?de("Mehrere Zertifikate. Bitte SecSigner verwenden und dort gezielt auswählen.","Multiple certificates. Use SecSigner to select the correct one."):de("Signaturzertifikat gefunden. QES-Status ungeprüft.","Signing certificate found. QES status unverified.")
+      "ready":d.certificates>1?de("Mehrere Zertifikate. Bitte eines auswählen.","Multiple certificates. Please select one."):de("Signaturzertifikat gefunden. QES-Status ungeprüft.","Signing certificate found. QES status unverified.")
     };
     line(d.module==="none"?de("Signatursoftware","Signing software"):"PKCS#11",messages[d.module]||de("Modulprüfung fehlgeschlagen.","Module check failed."),d.module==="ready"&&d.certificates===1);
   }
@@ -5915,6 +6119,7 @@ const QES = (() => {
   }
 
   function deviceLabels(){
+    docLabels();
     scan.textContent=de("Leser und Karte prüfen","Check reader and card");
     $("qesScanDetails").textContent=connected?de("Lokaler Gerätecheck ohne PIN","Local check without PIN"):de("Lokaler Kartenstart erforderlich","Local helper required");
     transfer.textContent=de("An DATA Boreum übergeben","Send to DATA Boreum");
@@ -6086,13 +6291,18 @@ const QES = (() => {
     card.querySelector(".leiste").prepend(button);
   }
   function viaSoftware(value){return value==="external"||(value==="secsigner"&&!web);}
-  async function sign(pdf,m) {
-    const sec=mode()==="secsigner"&&web;
-    if(!sec&&(!local||mode()!=="card"))throw Error("Kartenstart erforderlich.");
+  async function sign(pdf,m,doc=null) {
+    const requested=doc?.method||mode();
+    const sec=requested==="secsigner"&&web;
+    if(!sec&&(!local||requested!=="card"))throw Error("Kartenstart erforderlich.");
+    const header=doc?{...doc.extra}:sec?{}:certificateHeaders("qesCert");
     const dlg=$("qesDialog"),request=$("qesRequest"),stop=$("qesAbort");
     $("qesTitle").textContent=sec?"SecSigner · Web-Run":de("Signatur am Kartenleser","Sign on your reader");
+    if(doc)$("qesAbout").textContent=doc.name+" · "+(doc.detached?"CAdES":"PAdES");
+    else{
     const amount="EUR "+m.summen.brutto;
     $("qesAbout").textContent=[m.nummer,m.empfaenger,amount].join(" · ");
+    }
     const hash=await crypto.subtle.digest("SHA-256",pdf);
     const fingerprint=Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,"0")).join("");
     $("qesFingerprint").textContent="PDF · SHA-256 "+fingerprint;
@@ -6110,8 +6320,10 @@ const QES = (() => {
     const init={credentials:"omit",cache:"no-store",redirect:"error",referrerPolicy:"no-referrer"};
     dlg.showModal();
     try {
-      let r=await fetch("/"+session+(sec?"/job":"/card"),{...init,method:"POST",
-        headers:{"Content-Type":"application/pdf","X-Sign-Style":style.value,"X-Sign-Lang":sprache,"X-Sign-Stamp":ts&&$("qesStamp").checked?"1":"0"},body:pdf});
+      if(doc)header["X-Doc-Hash"]=fingerprint;
+      const path=doc?(sec?"/document-job":"/document-card"):(sec?"/job":"/card");
+      let r=await fetch("/"+session+path,{...init,method:"POST",
+        headers:{"Content-Type":"application/pdf","X-Sign-Style":style.value,"X-Sign-Lang":de("de","en"),"X-Sign-Stamp":!doc&&ts&&$("qesStamp").checked?"1":"0",...header},body:pdf});
       if(sec&&r.ok) {
         pending=true;
         const wr=await r.blob();
@@ -6141,6 +6353,10 @@ const QES = (() => {
       }
       if(!r.ok)throw Error((await r.text()).slice(0,350)||de("Signatur abgebrochen.","Signing cancelled."));
       const bytes=new Uint8Array(await r.arrayBuffer());
+      if(doc?.detached){
+        if(r.headers.get("Content-Type")!=="application/pkcs7-signature"||bytes.length<128||bytes[0]!==48)throw Error(de("Signaturdatei ungültig.","Invalid signature file."));
+        return bytes;
+      }
       if(r.headers.get("Content-Type")!=="application/pdf"||bytes.length<=pdf.length||!pdf.every((v,i)=>v===bytes[i]))
         throw Error(de("Signaturantwort ungültig.","Invalid signature response."));
       return bytes;
@@ -6156,6 +6372,309 @@ const QES = (() => {
       de("Noch nicht signiert. PDF vor dem Versand in der Signatursoftware signieren.","Not signed yet. Sign the PDF in your signing software before sending.");
     return hint;
   }
+  function docState(){
+    return {solo:$("lehrDialog").open,appendix:$("erklaerungBeilegen").checked,blocked:false};
+  }
+  async function docGenerate(kind){
+    if(laeuft || eigenerEntwurf)throw Error(de("Zuerst zum eigenen Entwurf zurückkehren.","Return to your own draft first."));
+    const solo=docState().solo;
+    if(solo&&[...$("lehrDialog").querySelectorAll('input')].some(f=>!f.validity.valid||(f.required&&!f.value.trim())))throw Error(de("Bitte die Erklärung vervollständigen.","Please complete the declaration."));
+    const e=solo?soloDaten():lies();
+    e.signatur=null;
+    const list=[],joint=["joint","both"].includes(kind);
+    if(kind!=="invoice"&&!e.lehrerklaerung)throw Error(de("Erklärung im Formular aktivieren.","Enable the declaration in the form first."));
+    if(kind!=="decl"){
+      if(e.format==="xml"||halbGetippt())throw Error(de("Für eine Rechnung als PDF das PDF-Profil wählen und Datumsfelder prüfen.","Choose a PDF profile and check all dates."));
+      if(vergeben(e.nummer)?.stornoBezug)throw Error(de("Diese Nummer gehört bereits einer Stornorechnung.","This number belongs to a credit note."));
+      const extra=joint?await lehrDatei(e,"data"):null;
+      const a=await ERechnung.erzeuge(e,ladeMittel(),new Date(),false,true,null,extra);
+      if(!a.ok)throw Error((a.fehlerText||a.fehler).join(" "));
+      list.push({bytes:a.pdf,name:a.namen.pdf.replace(/\.pdf$/i,joint?"-127.pdf":".pdf"),xml:a.xml,number:a.nummer,recipient:a.empfaenger,xmlName:a.namen.xml});
+    }
+    if(["decl","both","split"].includes(kind))list.push(await lehrDatei(e,"pdf"));
+    return list;
+  }
+
+  async function finishDocInvoice(doc,plan){
+    if(eigenerEntwurf||beispielBrief||beispielAbsender)return "";
+    return withOutputLock(SCHLUESSEL+".storno",async()=>{
+      await lager.aendere();
+      if(vergeben(doc.number)?.stornoBezug)throw Error();
+      const result=await pdfArchive.complete(plan,browserOrdner);
+      await lager.aendere(()=>{
+        if(vergeben(doc.number))return;
+        merk.letzte=doc.number;
+        merk.nummern=[...merk.nummern,{nr:doc.number,an:doc.recipient,am:heuteISO()}].slice(-500);
+      });
+      return result;
+    });
+  }
+
+  // The dialog keeps the exact bytes shown for each document until the user signs or closes it.
+  const D=id=>$("ds"+id), panel=$("docSign");
+  const message=(text,error=false)=>{D("Message").textContent=text;D("Message").dataset.error=String(error);};
+  const digest=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),v=>v.toString(16).padStart(2,"0")).join("");
+  let docs=[],at=0,current=null,busy=false,raster="",urls=[],docDrag=null;
+  function docLabels(){
+    const set=(id,fr,en)=>D(id).textContent=de(fr,en);
+    set("OpenText","PDF signieren","Sign PDF");
+    set("Intro","Rechnung, § 127 oder eigene PDF · eingebettet oder separat","Invoice, section 127 or your PDF · embedded or detached");
+    set("Title","PDF signieren","Sign PDF");set("Kicker","LOKALE SIGNATUR","LOCAL SIGNING");
+    set("Close","Schließen","Close");set("Which","Dokument","Document");
+    set("HowTo","Verfahren","Method");set("Type","Signatur","Signature");
+    set("CertLabel","Zertifikat","Certificate");set("Refresh","Prüfen","Check");
+    set("Display","Sichtbarkeit","Appearance");set("NameLabel","Dateiname","Filename");
+    set("First","Erste","First");set("Last","Letzte","Last");
+    set("HashLabel","PDF-Prüfwert · SHA-256","PDF digest · SHA-256");
+    set("Blank","Dokument wählen und vor der Freigabe prüfen.","Choose a document and review it before signing.");
+    set("Next","Weiter zur separaten Erklärung","Continue to the separate declaration");
+    set("Location","Speicherort nach dem Signieren wählen. Der Browser schlägt, wenn erlaubt, den Quellordner vor.","Choose the destination after signing. The browser suggests the source folder where permitted.");
+    set("Why","Öffnen Sie vor dem Ausfüllen die Datei Kartenstart.cmd im entpackten Ordner. Der Helfer zeigt den Kartenleser an und öffnet ein neues Formular.","Before entering details, open Kartenstart.cmd in the extracted folder. The helper checks the reader and opens a new form.");
+    set("How","Der Browser allein darf keine Signaturkarte auslesen. PIN nur am Leser oder in der vertrauten Signaturanwendung eingeben. Eingaben aus diesem Fenster bleiben hier.","A browser alone cannot access the signing card. Only use the reader or trusted signing software for PIN entry. Data stays in this tab.");
+    set("Launch","Kartenstart öffnen","Open card helper");
+    if(D("Solo"))set("Solo","Erklärung signieren","Sign declaration");
+    $("qesCertLabel").textContent=de("Signaturzertifikat","Signing certificate");
+    const labels=(id,deList,enList)=>[...D(id).options].forEach((o,i)=>o.textContent=de(deList,enList)[i]);
+    labels("Source",["Eigene PDF öffnen","Nur Rechnung","Nur Erklärung § 127","Gemeinsame PDF mit § 127","Zwei Einzeldateien","Gemeinsame PDF und § 127 separat"],["Open your PDF","Invoice only","Declaration only","Combined PDF with declaration","Two separate files","Combined PDF and separate declaration"]);
+    labels("Style",["Unsichtbar","Name","Name und Datum","Name, Datum und Uhrzeit"],["Invisible","Name","Name and date","Name, date and time"]);
+    labels("Format",["Im PDF · PAdES","PDF und separate Datei · .p7s"],["In the PDF · PAdES","PDF and separate file · .p7s"]);
+    D("Method").options[0].textContent=de("Signaturkarte · PKCS#11","Smart card · PKCS#11");
+    D("Page").setAttribute("aria-label",de("Seite","Page"));
+    D("Sign").textContent=de("Jetzt signieren","Sign now");
+  }
+  async function docRequest(route,bytes,hash,headers={}){
+    if(!connected||!["inspect","prepare","render"].includes(route))throw Error("Kartenstart");
+    const r=await fetch("/"+session+"/"+route,{method:"POST",body:bytes,headers:{...headers,"Content-Type":"application/pdf","X-Doc-Hash":hash},cache:"no-store",credentials:"omit",redirect:"error",referrerPolicy:"no-referrer"});
+    if(!r.ok)throw Error((await r.text()).slice(0,240));
+    return r;
+  }
+  function lockSigned(signed){
+    for(const id of ["Method","Format","Style","Name","Cert","Page","First","Last","Refresh"]){
+      D(id).disabled=signed;
+    }
+  }
+  function markReady(value){
+    busy=value;
+    D("Fields").disabled=D("Close").disabled=D("Page").disabled=D("First").disabled=D("Last").disabled=D("Next").disabled=value;
+    if(!value)lockSigned(!!current?.signed);
+    D("Sign").disabled=value||!current?.ready||!!current?.signed;
+    D("Load").textContent=D("Source").value==="upload"?de("PDF auswählen …","Choose PDF …"):de("Vorschau erstellen","Create preview");
+  }
+  function clearRaster(){
+    if(raster)URL.revokeObjectURL(raster);
+    raster="";D("Image").removeAttribute("src");D("Stage").hidden=true;D("Blank").hidden=false;
+  }
+  function clearDocs(){
+    clearRaster();urls.forEach(u=>URL.revokeObjectURL(u));urls=[];
+    docs=[];at=0;current=null;docDrag=null;
+    for(const id of ["Info","Pages","Queue","Next"])D(id).hidden=true;
+    D("Previous").replaceChildren();D("Links").replaceChildren();D("Digest").textContent=D("Warnings").textContent=D("Instructions").textContent=D("Name").value="";
+    D("Format").options[0].disabled=false;
+    message("");markReady(false);
+  }
+  function docReaders(){
+    if(!panel.open||current?.signed)return;
+    const d=lastCheck,t=d?.readers||[];
+    D("Device").textContent=probing?de("Suche läuft …","Checking …"):t.length?t.map(r=>r.name+" · "+(r.present===true?de("Karte erkannt","Card inserted"):r.present===false?de("ohne Karte","empty"):de("Status offen","unknown"))).join(", "):de("Kein Leser erkannt","No reader detected");
+    optionsFor("dsCert","dsCertWrap","dsCertHint",D("Method").value==="card");
+  }
+  function displayMark(){
+    const detached=D("Format").value==="cades";
+    D("Look").hidden=detached;
+    const mark=D("Mark"),visible=!detached&&D("Style").value!=="hidden";
+    mark.hidden=!visible;
+    if(!current?.meta)return;
+    D("Instructions").textContent=detached?de("Das PDF bleibt unverändert. PDF und .p7s zusammen aufbewahren.","The PDF remains unchanged. Keep both the PDF and .p7s."):visible?
+      de("Freie Stelle anklicken oder Feld verschieben. Pfeiltasten zur Feinsteuerung. Die Anzeige ist ein Beispiel.","Click a blank spot or move the box. Use arrow keys for fine adjustment. The appearance is a sample."):
+      de("Die eingebettete Signatur ist unsichtbar.","The embedded signature is invisible.");
+    const p=current.meta.pages[current.page],width=p.width,height=p.height;
+    if(!visible)return;
+    if(width<181||height<47){D("Style").value="hidden";displayMark();message(de("Seite zu klein für ein sichtbares Feld.","Page too small for a visible field."),true);return;}
+    if(!current.xy)current.xy=[width-205,height-77];
+    const x=Math.min(Math.max(0,current.xy[0]),width-180.01),y=Math.min(Math.max(0,current.xy[1]),height-46.01);
+    current.xy=[x,y];
+    const cert=certItems().find(c=>c.fingerprint===D("Cert").value);
+    const name=cert&&D("Method").value==="card"?cert.name:de("Name im Zertifikat","Certificate name");
+    mark.textContent=name+(D("Style").value==="name"?"":"\n"+new Intl.DateTimeFormat(de("de-DE","en-GB"),{dateStyle:"medium",...(D("Style").value==="time"?{timeStyle:"short"}:{})}).format(new Date()));
+    Object.assign(mark.style,{left:100*x/width+"%",top:100*y/height+"%",width:18000/width+"%",height:4600/height+"%",fontSize:Math.max(4,D("Stage").clientWidth*10/width)+"px"});
+  }
+  function point(evt){
+    const r=D("Stage").getBoundingClientRect(),p=current.meta.pages[current.page];
+    return [(evt.clientX-r.left)*p.width/r.width,(evt.clientY-r.top)*p.height/r.height];
+  }
+  const stage=D("Stage");
+  stage.onpointerdown=e=>{
+    if(busy||!current?.ready||D("Mark").hidden||current.signed)return;
+    const [x,y]=point(e);
+    if(e.target!==D("Mark"))current.xy=[x-90,y-23];
+    docDrag=[e.pointerId,x-current.xy[0],y-current.xy[1]];stage.setPointerCapture(e.pointerId);
+    D("Mark").focus({preventScroll:true});displayMark();
+  };
+  stage.onpointermove=e=>{if(docDrag&&docDrag[0]===e.pointerId&&!busy&&current){const [x,y]=point(e);current.xy=[x-docDrag[1],y-docDrag[2]];displayMark();}};
+  stage.onlostpointercapture=stage.onpointercancel=stage.onpointerup=()=>{docDrag=null;};
+  D("Mark").onkeydown=e=>{
+    const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowDown:[0,1],ArrowUp:[0,-1]}[e.key];
+    if(!d||!current?.xy||busy||current.signed)return;
+    e.preventDefault();current.xy=current.xy.map((v,i)=>v+d[i]*(e.shiftKey?10:1));displayMark();
+  };
+  window.addEventListener("resize",()=>{if(panel.open&&current?.ready)displayMark();});
+  async function showSheet(page){
+    current.ready=false;current.page=page;current.xy=null;
+    D("Page").value=String(page);
+    clearRaster();
+    const png=await (await docRequest("render",current.bytes,current.hash,{"X-Doc-Page":String(page)})).blob();
+    if(png.type!=="image/png")throw Error("PNG");
+    D("Image").src=raster=URL.createObjectURL(png);await D("Image").decode();
+    const p=current.meta.pages[page],im=D("Image");
+    if(Math.abs(im.naturalWidth/im.naturalHeight*p.height/p.width-1)>.02)throw Error(de("Seitengröße nicht eindeutig.","Ambiguous page dimensions."));
+    stage.hidden=false;D("Blank").hidden=true;
+    stage.style.width=Math.max(200,Math.min(800,Math.round(745*p.width/p.height)))+"px";
+    displayMark();current.ready=true;
+  }
+  async function loadOne(){
+    current=docs[at];
+    current.bytes=new Uint8Array(current.bytes);
+    const doc=current;
+    if(doc.bytes.length>32*1024*1024||String.fromCharCode(...doc.bytes.slice(0,5))!=="%PDF-")throw Error(de("Nur PDF bis 32 MB.","PDF only, up to 32 MB."));
+    doc.hash=await digest(doc.bytes);
+    doc.meta=await (await docRequest("inspect",doc.bytes,doc.hash)).json();
+    D("Digest").textContent=doc.hash;D("Info").hidden=false;
+    D("Warnings").textContent=doc.meta.warnings.join(" ");
+    D("Queue").hidden=false;
+    D("Queue").textContent=(at+1)+" / "+docs.length+" · "+doc.name;
+    D("Name").value=doc.name.replace(/\.pdf$/i,"").replace(/[<>:"\/\\|?*\x00-\x1f\u202a-\u202e\u2066-\u2069]/g,"-").slice(0,140)+"_signiert.pdf";
+    D("Page").replaceChildren(...doc.meta.pages.map((_,i)=>new Option(de("Seite ","Page ")+(i+1)+" / "+doc.meta.count,String(i))));
+    D("Format").options[0].disabled=doc.meta.locked;
+    if(doc.meta.locked)D("Format").value="cades";
+    D("Pages").hidden=doc.meta.count===1;
+    await showSheet(doc.meta.count-1);
+    message(de("Alle Seiten und Anlagen vor dem Signieren prüfen.","Review all pages and attachments before signing."));
+    if(innerWidth<761)D("Viewer").scrollIntoView({block:"start"});
+  }
+  async function task(fn){
+    if(busy)return;
+    markReady(true);message(de("Bitte warten …","Please wait …"));
+    try{await fn();}catch(e){message(e.name==="AbortError"?de("Abgebrochen.","Cancelled."):e.message||de("Vorgang fehlgeschlagen.","Operation failed."),true);}
+    finally{markReady(false);}
+  }
+  async function loadFile(file,handle){
+    if(!file||file.size>32*1024*1024||!/\.pdf$/i.test(file.name))throw Error(de("PDF-Datei bis 32 MB wählen.","Choose a PDF up to 32 MB."));
+    docs=[{name:file.name,bytes:await file.arrayBuffer(),handle}];await loadOne();
+  }
+  D("Input").onchange=()=>task(async()=>{const file=D("Input").files[0];D("Input").value="";if(file)await loadFile(file);});
+  D("Load").onclick=()=>{
+    clearDocs();
+    if(D("Source").value==="upload"&&!window.showOpenFilePicker){D("Input").click();return;}
+    task(async()=>{
+      if(D("Source").value==="upload"){
+        const [handle]=await window.showOpenFilePicker({multiple:false,types:[{description:"PDF",accept:{"application/pdf":[".pdf"]}}]});
+        await loadFile(await handle.getFile(),handle);
+      }else{docs=await docGenerate(D("Source").value);await loadOne();}
+    });
+  };
+  D("Source").onchange=()=>{clearDocs();docReaders();};
+  D("First").onclick=()=>task(async()=>{await showSheet(0);message("");});
+  D("Last").onclick=()=>task(async()=>{await showSheet(current.meta.count-1);message("");});
+  D("Page").onchange=()=>task(async()=>{await showSheet(Number(D("Page").value));message("");});
+  D("Style").onchange=D("Format").onchange=D("Cert").onchange=displayMark;
+  D("Method").onchange=()=>{docReaders();displayMark();};
+  D("Refresh").onclick=()=>scan.click();
+  function fileName(){
+    const n=D("Name").value.trim().replace(/\.pdf$/i,"");
+    if(!n||n.length>155||/[\x00-\x1f<>:"\/\\|?*\u202a-\u202e\u2066-\u2069]|[. ]$|^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i.test(n))throw Error(de("Bitte einen gültigen Dateinamen wählen.","Choose a valid filename."));
+    if((n+".pdf").toLowerCase()===current.name.toLowerCase())throw Error(de("Andere Bezeichnung wählen, damit das Original erhalten bleibt.","Use a different name to preserve the original."));
+    return n+".pdf";
+  }
+  function resultLinks(doc,files){
+    const area=D("Links");area.replaceChildren();
+    const add=(name,blob)=>{const a=document.createElement("a");a.href=URL.createObjectURL(blob);urls.push(a.href);a.download=name;a.textContent="↓ "+name;area.append(a);};
+    for(const f of files)add(f.name,f.blob);
+    const folder=files.length===2;
+    if(!(folder?window.showDirectoryPicker:window.showSaveFilePicker))return;
+    const b=document.createElement("button");b.type="button";b.className="secondary";
+    b.textContent=folder?de("Beide im Ordner speichern …","Save both in folder …"):de("PDF speichern unter …","Save PDF as …");
+    area.prepend(b);
+    b.onclick=async()=>{
+      if(b.disabled)return;
+      b.disabled=true;
+      try{
+        const opts=doc.handle?{startIn:doc.handle}:{};
+        const dir=folder?await showDirectoryPicker({...opts,mode:"readwrite"}):null;
+        if(dir)for(const f of files){
+          try{await dir.getFileHandle(f.name);throw Error(de("Name bereits vorhanden. Anderen Ordner wählen oder einzeln speichern.","File exists. Choose another folder or download separately."));}
+          catch(e){if(e.name!=="NotFoundError")throw e;}
+        }
+        for(const f of files){
+          const h=dir?await dir.getFileHandle(f.name,{create:true}):await showSaveFilePicker({...opts,suggestedName:f.name,types:[{description:"PDF",accept:{"application/pdf":[".pdf"]}}]});
+          if(doc.handle&&await doc.handle.isSameEntry(h))throw Error(de("Die Originaldatei bleibt unverändert. Anderen Namen wählen.","Choose a different file to preserve the original."));
+          const out=await h.createWritable();
+          try{await out.write(f.blob);await out.close();}catch(e){await out.abort().catch(()=>{});throw e;}
+          if(await digest(await (await h.getFile()).arrayBuffer())!==await digest(await f.blob.arrayBuffer()))throw Error(de("Dateiprüfung fehlgeschlagen.","Saved file verification failed."));
+        }
+        b.textContent=de("Gespeichert und geprüft","Saved and checked");
+      }catch(e){if(e.name!=="AbortError")message(e.message,true);}
+      finally{b.disabled=false;}
+    };
+  }
+  D("Sign").onclick=()=>task(async()=>{
+    const doc=current;
+    if(!doc?.ready||doc.signed)return;
+    const plan=doc.xml?await pdfArchive.begin(doc.xml,doc.xmlName):null;
+    if(plan?.blocked)throw Error(de("Diese Rechnungsnummer ist geschützt. Bitte die Rechnungsübersicht prüfen.","Protected invoice number. Check the invoice archive."));
+    const name=fileName(),detached=D("Format").value==="cades",method=D("Method").value;
+    const appearance=detached?"hidden":D("Style").value;
+    if(doc.meta.locked&&!detached)throw Error(de("Nur separate Signatur erlaubt.","Only detached signing allowed."));
+    const extra={"X-Doc-Page":String(doc.page),"X-Doc-Format":detached?"cades":"pades","X-Sign-Style":appearance};
+    if(appearance!=="hidden")extra["X-Doc-Box"]=doc.xy.map(v=>v.toFixed(3)).join(",");
+    if(method==="card")Object.assign(extra,certificateHeaders("dsCert"));
+    if(await digest(doc.bytes)!==doc.hash)throw Error(de("PDF geändert.","PDF changed."));
+    let input=doc.bytes;
+    if(method==="secsigner"&&!detached){
+      input=new Uint8Array(await (await docRequest("prepare",input,doc.hash,extra)).arrayBuffer());
+      if(input.length<=doc.bytes.length||!doc.bytes.every((v,i)=>input[i]===v))throw Error(de("Signaturfeld ungültig.","Invalid signature field."));
+    }
+    const result=await sign(input,null,{name:doc.name,method,extra,detached});
+    const files=[{name,blob:new Blob([detached?doc.bytes:result],{type:"application/pdf"})}];
+    if(detached)files.push({name:name+".p7s",blob:new Blob([result],{type:"application/pkcs7-signature"})});
+    doc.signed=true;
+    resultLinks(doc,files);D("Next").hidden=at+1===docs.length;
+    const done=de("Signatur technisch geprüft. Datei jetzt speichern. QES-Status separat prüfen.","Signature integrity checked. Save the result. Check qualified status separately.");
+    message(done);
+    if(doc.xml){
+      try{const state=await finishDocInvoice(doc,plan);message([done,state].filter(Boolean).join(" "));}
+      catch{message(done+de(" XML konnte nicht archiviert werden."," XML could not be archived."),true);}
+    }
+  });
+  D("Next").onclick=()=>task(async()=>{
+    D("Next").hidden=true;
+    D("Previous").replaceChildren(...D("Links").childNodes);at++;clearRaster();
+    docReaders();await loadOne();
+  });
+  function openDoc(){
+    const state=docState();
+    clearDocs();docLabels();
+    D("Setup").hidden=connected;D("Body").hidden=!connected;
+    D("Launch").hidden=!windowsFile;
+    for(const o of D("Source").options){
+      o.disabled=o.value!=="upload"&&(state.solo?o.value!=="decl":o.value!=="invoice"&&(!state.appendix||state.blocked));
+    }
+    D("Source").value=state.solo?"decl":state.appendix&&!state.blocked?"joint":"upload";
+    D("Method").options[0].disabled=!local;
+    D("Method").value=local&&method.value!=="secsigner"?"card":"secsigner";
+    D("Style").value=style.value;D("Format").value="pades";
+    if($("qesCert").value)D("Cert").value=$("qesCert").value;
+    panel.showModal();panel.scrollTop=0;docReaders();displayMark();markReady(false);
+    if(connected&&!probing)scan.click();
+  }
+  D("Open").onclick=openDoc;
+  if(D("Solo"))D("Solo").onclick=openDoc;
+  D("Launch").onclick=()=>$("qesLaunchTop").click();
+  D("Close").onclick=()=>{if(!busy)panel.close();};
+  panel.oncancel=e=>{if(busy)e.preventDefault();};
+  panel.onclose=clearDocs;
+  docLabels();
+
+  $("qesCert").onchange=()=>{showDevices();};
   return {mode,apply,refresh,boxFor,sign,done,viaSoftware,addRequest,handoff,clearHandoff,snapshot};
 })();
 
@@ -6165,7 +6684,7 @@ function zeichneVorschau(e) {
   const fokusId = fokus?.layoutfeld, fokusSeite = fokus?.seite;
   ziehEnde(false);
   // Platzhalter erscheinen ausschließlich in der leeren Vorschau.
-  const platzhalter = !e.leistung.trim() && !$("layoutBearbeiten").checked && !Object.keys(layoutPositionen).length;
+  const platzhalter = !e.leistung.trim() && !e.leistung_nach?.trim() && !$("layoutBearbeiten").checked && !Object.keys(layoutPositionen).length;
   const ansicht = platzhalter ? {...e, leistung:tr("[Leistungsbeschreibung]", "[description of services]"),
     nummer:e.nummer.trim() || "…", empfaenger:{...e.empfaenger, name:e.empfaenger.name.trim() || tr("Name oder Firma", "Name or company")}} : e;
   szene = ERechnung.briefLayout(ansicht, ladeMittel());
@@ -6357,10 +6876,109 @@ function zeile(p = {}) {
   po.appendChild(d);
 }
 
+// Pro Textart bleibt der eigene Entwurf beim Umschalten erhalten.
+// Kalender, XML, Vorschau und Druck verwenden eine gemeinsame Datumsquelle.
+let leArt = "standard", leTexte = {};
+function leVorgabe(lang, wir) {
+  return lang === "en"
+    ? {vor:"For the ", nach:wir ? ", we charge the following fee:" : ", I charge the following fee:"}
+    : {vor:"für die ", nach:wir ? "berechnen wir folgendes Honorar:" : "berechne ich folgendes Honorar:"};
+}
+function leMerken() {
+  leTexte[leArt] = {vor:$("le").value,nach:$("leNach").value,
+    imSatz:$("leImSatz").getAttribute("aria-pressed") === "true", pur:$("leOhneAm").checked};
+}
+function leSetzen(art) {
+  leArt = ["frei","vorlage"].includes(art) ? art : "standard";
+  const v = leTexte[leArt] || (leArt === "vorlage" ? leVorgabe(sprache,$("a_form").value === "wir") : {});
+  $("le").value = v.vor || "";
+  $("leNach").value = v.nach || "";
+  $("leOhneAm").checked = v.pur === true;
+  $("leImSatz").setAttribute("aria-pressed",String(v.imSatz ?? leArt !== "frei"));
+  $("le").removeAttribute("aria-invalid");
+}
+function leZurueck(alt) {
+  leTexte = {};
+  for (const art of ["standard","vorlage","frei"]) {
+    const v = alt?.texte?.[art];
+    if (typeof v?.vor === "string" && typeof v.nach === "string")
+      leTexte[art] = {vor:v.vor,nach:v.nach,imSatz:v.imSatz === true,pur:v.pur === true};
+  }
+  $("leWieDatum").checked = alt?.wie === true;
+  leSetzen(alt?.art);
+}
+function leStand() {
+  leMerken();
+  return {art:leArt, texte:{...leTexte}, wie:$("leWieDatum").checked};
+}
+function leSprache(neu, wir) {
+  leMerken();
+  const v = leTexte.vorlage;
+  if (!v) return;
+  const ziel = leVorgabe(neu,wir);
+  // Nur unveränderte Bausteine ersetzen, nie eigene Texte umschreiben.
+  for (const feld of ["vor","nach"]) {
+    const standard = ["de","en"].some(s => [true,false].some(w => leVorgabe(s,w)[feld] === v[feld]));
+    if (standard) v[feld] = ziel[feld];
+  }
+  if (leArt === "vorlage") leSetzen("vorlage");
+}
+function leAktualisieren(e,datumText) {
+  const fix = leArt === "standard", frei = leArt === "frei";
+  for (const knopf of document.querySelectorAll("#leEditor [data-art]"))
+    knopf.setAttribute("aria-pressed", String(knopf.dataset.art === leArt));
+  $("leDatumWahl").hidden = fix;
+  $("leSeparat").setAttribute("aria-pressed",String(!e.datumImText));
+  $("leImSatz").setAttribute("aria-pressed",String(e.datumImText));
+  $("leTipp").hidden = !frei || e.datumImText || !!e.leistung_nach;
+  $("leNachFeld").hidden = fix || (frei && !e.datumImText && !e.leistung_nach);
+  $("leNachLabel").textContent = e.datumImText ? tr("Text nach dem Datum","Text after the date") : tr("Fortsetzung","Continuation");
+  $("leOhneAmFeld").hidden = !frei || !e.datumImText;
+  $("leEinsatz").textContent = datumText;
+  $("le").rows = fix || frei ? 4 : 3;
+}
+for (const knopf of document.querySelectorAll("#leEditor [data-art]")) knopf.onclick = () => {
+  if (knopf.dataset.art !== leArt) {
+    leMerken();
+    leSetzen(knopf.dataset.art);
+    rechne();
+  }
+  $("le").focus({preventScroll:true});
+  $("le").setSelectionRange($("le").value.length,$("le").value.length);
+};
+$("leImSatz").onclick = () => {
+  const feld = $("le");
+  if (leArt === "frei" && $("leImSatz").getAttribute("aria-pressed") === "false" && !$("leNach").value) {
+    const cursor = feld.selectionStart;
+    $("leNach").value = feld.value.slice(cursor).trimStart();
+    feld.value = feld.value.slice(0,cursor).trimEnd();
+  }
+  $("leImSatz").setAttribute("aria-pressed","true");
+  rechne();
+};
+$("leSeparat").onclick = () => {
+  $("leImSatz").setAttribute("aria-pressed","false");
+  rechne();
+};
+function leGleichesDatum() {
+  $("lv").value = $("da").value;
+  $("lb").value = "";
+  for (const f of datumsfelder) if (f.quelle.id === "lv" || f.quelle.id === "lb") f.synchronisiere(true);
+}
+function leEingabe(feld) {
+  if (["lv","lb","lvText","lbText"].includes(feld.id)) $("leWieDatum").checked = false;
+  if ($("leWieDatum").checked && ["da","daText","leWieDatum"].includes(feld.id)) leGleichesDatum();
+  if (feld.id === "a_form") leSprache(sprache,feld.value === "wir");
+}
+
 function lies() {
   const e = {sprache, format: $("rechnungsformat").value, absender: {}, empfaenger: {}, positionen: [], layoutPositionen};
   for (const f of A_FELDER) e.absender[f] = $("a_" + f).value;
   for (const [id, f] of Object.entries(B_FELDER)) e[f] = $(id).value;
+  e.leistungsart = leArt;
+  e.leistung_nach = leArt === "standard" ? "" : $("leNach").value;
+  e.datumImText = leArt === "standard" || $("leImSatz").getAttribute("aria-pressed") === "true";
+  e.datumPur = leArt === "frei" && $("leOhneAm").checked;
   for (const [id, f] of Object.entries(E_FELDER)) e.empfaenger[f] = $(id).value;
   if ($("erklaerungBeilegen").checked) e.lehrerklaerung = erklaerungsangaben();
   if (e.schrift === "arial" && mittel?.arial?.psNormal) e.arialStand = arialStand;
@@ -6406,6 +7024,7 @@ function pruefeEingabe(feld) {
 }
 function rechne() {
   const e = lies(), v = ERechnung.vorschau(e);
+  leAktualisieren(e, v.datumText);
   [...po.children].forEach((d, i) => {
     const q = c => d.querySelector("." + c), zeit = q("h").value.trim() !== "";
     q("betrag").readOnly = zeit;
@@ -6873,7 +7492,9 @@ async function lehrDatei(e, format) {
   for (const text of angaben.wortlaut) absatz(text, {abstand:1});
   if (angaben.mitSignatur && e.signatur) zeilen.push({signatur:true, abstand:1});
   absatz(person, {abstand:angaben.mitSignatur && e.signatur ? 0 : 2});
-  const bytes = await ERechnung.briefdatei({titel, autor:person, sprache:e.sprache, schrift:e.schrift, signatur:angaben.mitSignatur ? e.signatur : null, zeilen}, ladeMittel(), format);
+  const input={titel, autor:person, sprache:e.sprache, schrift:e.schrift, signatur:angaben.mitSignatur ? e.signatur : null, zeilen};
+  if(format==="data")return input;
+  const bytes = await ERechnung.briefdatei(input, ladeMittel(), format);
   const teil = s => Array.from(s.trim().normalize("NFC").replace(/[^\p{L}\p{N} -]+/gu, "-")).slice(0,32).join("").trim();
   const name = [t("Erklaerung-127", "Declaration-127"), e.datum, teil(b.name), teil(e.nummer || "")].filter(Boolean).join("-") + "." + format;
   return {typ:t("Erklärung (PDF)", "Declaration (PDF)"), name, bytes,
@@ -7061,7 +7682,8 @@ function markiere(e, fehler = []) {
   const positiv = v => { try { return ERechnung.dez(v, "", "", sprache) > 0n; } catch { return false; } };
   for (const id of ["en", "es", "ep", "eo", "da", "nr"]) pruef($(id), $(id).value.trim() !== "");
   pruef($("lv"), $("lv").value !== "" || $("lb").value !== "");   // ein Tag genügt dem Kern, „vom“ oder „bis“
-  pruef($("le"), $("le").value.trim() !== "");
+  pruef($("le"), !fehler.some(f=>f.startsWith("Leistungsbeschreibung fehlt")) &&
+    (!!e.leistung.trim() || (e.leistungsart === "frei" && !!e.leistung_nach.trim())));
   [...po.children].forEach((d, i) => {
     const p = e.positionen[i], netto = !!ERechnung.vorschau({sprache, positionen: [p]}).posNetto[0];
     if (p.stunden === undefined) { pruef(d.querySelector(".betrag"), netto); return; }
@@ -7641,14 +8263,180 @@ function archivKollision() {
   return fehler;
 }
 
+// Nur vom PDF-Export selbst angelegte Arbeitsfassungen sind ersetzbar. Ein
+// Import, ein finalisierter Beleg und eine stornierte Rechnung bleiben geschützt.
+const pdfArchive = (() => {
+  const t = tr;
+  const conflict = () => {
+    const e = Error(t("XML geschützt oder inzwischen geändert. Bitte die Rechnungsübersicht prüfen.",
+      "XML protected or changed. Please check the invoice archive."));
+    e.archivKonflikt = e.finalConflict = true;
+    return e;
+  };
+  const id = m => m.absenderId;
+  const number = m => m.nr;
+  // Bei komplett gesperrtem Browserspeicher nur den letzten eigenen Export
+  // wiedererkennen. Dieser Nachweis im Arbeitsspeicher ist kein Archiv.
+  let temporary;
+  function candidate(rows, meta) {
+    const own = rows.filter(r=>id(r)===id(meta));
+    const same = own.filter(r=>number(r)===number(meta));
+    if (merk.nummern.some(v=>v.stornoBezug===meta.nr) || same.length>1 ||
+        own.some(r=>r.typ==="381" && r.bezuege?.includes(number(meta)))) throw conflict();
+    if (same.length && same[0].typ!=="380") throw conflict();
+    return same[0];
+  }
+
+  async function begin(xml, name) {
+    try {
+      const file = new File([xml], name, {type:"application/xml"});
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const meta = leseArchivXml(bytes).meta;
+      if (meta.typ!=="380" || !id(meta) || !number(meta)) throw conflict();
+      const p = {file, bytes, meta};
+      try {
+        const rows = await archivAnfrage("belege");
+        const old = candidate(rows,meta);
+        if (!old) return p;
+        const original = await archivAnfrage("xml",old.key);
+        if (!original?.length) throw conflict();
+        if (!old.pdfAuto) {
+          if (!window.invoicePocket.same(original,bytes)) throw conflict();
+          p.immutable = true;
+        }
+        // Die Nummer bleibt dieselbe, selbst wenn sich z.B. der Monat oder das Profil ändert.
+        p.file = new File([bytes], old.dateiname, {type:"application/xml"});
+        p.old = old;
+        p.original = original;
+        return p;
+      } catch (e) {
+        if (e.archivKonflikt) throw e;
+        // Auch ohne Browserarchiv darf eine neue XML-Datei im freigegebenen Ordner entstehen.
+        const old = candidate(temporary ? [temporary.meta] : [],meta);
+        if (!old) return {...p,noStorage:true};
+        p.file = new File([bytes], old.dateiname, {type:"application/xml"});
+        return {...p,noStorage:true,old,original:temporary.bytes};
+      }
+    } catch { return {blocked:true}; }
+  }
+  async function digest(data) {
+    if (!globalThis.crypto?.subtle) return "";
+    const bytes = data instanceof Blob ? await data.arrayBuffer() : data;
+    const hash = new Uint8Array(await crypto.subtle.digest("SHA-256",bytes));
+    return Array.from(hash,b=>b.toString(16).padStart(2,"0")).join("");
+  }
+  async function expected(p,dir,name) {
+    if (!p?.old?.pdfAuto) return;
+    const previous = p.old.pdfAuto.outputs.find(x=>x[0]===name);
+    if (!previous?.[1]) return;
+    const handle = await outputHandle(dir,name);
+    if (!handle) return;
+    const matches = async (target,file) => file.size===previous[2] &&
+      await handle.isSameEntry(target) && await digest(file)===previous[1];
+    if (await matches(handle,await handle.getFile())) return {wert:previous[1],matches};
+  }
+  async function save(p,files=[],seal=false) {
+    const {meta,bytes,old,file} = p;
+    const next = {...meta, dateiname:file.name, gespeichert:Date.now(), folge:1};
+    if (!seal) {
+      const outputs = new Map(old?.pdfAuto?.outputs?.map(row=>[row[0],row]));
+      for (const f of files) {
+        const data = f.blob ?? f.bytes;
+        const h = await digest(data);
+        if (h) outputs.set(f.name,[f.name,h,data.size ?? data.byteLength]);
+      }
+      next.pdfAuto = {outputs:[...outputs.values()].slice(-12),
+        revision:Array.from(crypto.getRandomValues(new Uint32Array(4))).join("-")};
+    }
+    // Der Vergleich und der Austausch beider Datensätze laufen unter derselben Schreibsperre.
+    function check(rows) {
+      const current = candidate(rows,meta);
+      if (current?.key!==old?.key || current && (!current.pdfAuto || current.pdfAuto.revision!==old.pdfAuto.revision))
+        throw conflict();
+    }
+    if (p.noStorage) {
+      check(temporary ? [temporary.meta] : []);
+      if (seal) {
+        temporary = null;
+        throw Error("storage");
+      }
+      temporary = {meta:next,bytes};
+      return {temporary:true};
+    }
+    if (await xmlUseWebStorage()) {
+      const store=window.invoicePocket;
+      return withOutputLock(store.shelf,()=>{
+        const list=store.rows();
+        check(list.map(r=>r.meta));
+        next.key=old?.key ?? list.reduce((n,r)=>Math.max(n,r.meta.key),0)+1;
+        store.save(list.filter(r=>r.meta.key!==old?.key),next,bytes);
+        return {key:next.key};
+      });
+    }
+    const db = await archivDb();
+    try {
+      return await new Promise((ok,fail)=>{
+        const tx=db.transaction(["belege","xml"],"readwrite");
+        const index=tx.objectStore("belege"), docs=tx.objectStore("xml");
+        const read=index.getAll();
+        let aborted;
+        read.onsuccess=()=>{
+          try {
+            check(read.result);
+            if (old) next.key=old.key;
+            const put=index.put(next);
+            put.onsuccess=()=>{ next.key=put.result; docs.put(bytes,next.key); };
+          } catch (e) { aborted=e; tx.abort(); }
+        };
+        tx.oncomplete=()=>ok({key:next.key});
+        tx.onabort=()=>fail(aborted || tx.error || conflict());
+      });
+    } finally { db.close(); }
+  }
+  async function complete(p,dir,files=[]) {
+    if (!p) return "";
+    if (p.blocked) return conflict().message;
+    let local=p.immutable, disk=false;
+    if (!local) {
+      try { local=!(await save(p,dir ? files : [])).temporary; }
+      catch (e) { if (e.archivKonflikt) return e.message; }
+    }
+    if (dir) {
+      try {
+        if (!(dir===browserOrdner && await freigegeben(zielVorgabe))) throw Error();
+        await window.invoicePocket.store(dir,p.file,p.old?.pdfAuto && !p.immutable ? p.original : null);
+        disk=true;
+      } catch { /* Den PDF-Erfolg beibehalten, den fehlenden XML-Speicherort ausdrücklich nennen. */ }
+    }
+    if (!local && !disk) return t("XML nicht abgelegt. Bitte die XML manuell speichern und den Speicherort prüfen.",
+      "XML not archived. Please save it manually and check your storage.");
+    if (!local) return t("XML in Rechnungen/XML gespeichert. Browserarchiv nicht verfügbar.",
+      "XML saved in Rechnungen/XML. Browser archive unavailable.");
+    if (disk) return t("XML in Rechnungen/XML und in der Rechnungsübersicht gespeichert.",
+      "XML saved in Rechnungen/XML and in the invoice archive.");
+    return dir ? t("XML nur in der Rechnungsübersicht. Bitte Freigabe und vorhandene Datei in Rechnungen/XML prüfen.",
+      "XML in the invoice archive only. Check permissions and the existing file in Rechnungen/XML.")
+      : t("XML nur in der Rechnungsübersicht dieses Browsers. Für eine Ordnerkopie einen Speicherort freigeben.",
+          "XML in this browser’s archive only. Grant folder access to save a file copy.");
+  }
+  return {begin,save,complete,expected};
+})();
+
+async function autoArchivePdf(xml,filename,dir=browserOrdner) {
+  if (eigenerEntwurf || beispielBrief || beispielAbsender) return "";
+  return pdfArchive.complete(await pdfArchive.begin(xml,filename),dir);
+}
+
 async function finalAblage(bytes, name, kontakt) {
-  const datei = new File([bytes], archivName(name), {type:"application/xml"});
+  const plan=kontakt ? await pdfArchive.begin(bytes,archivName(name)) : null;
+  if (plan?.blocked) throw archivKollision();
+  const datei = plan?.old?.pdfAuto ? plan.file : new File([bytes], archivName(name), {type:"application/xml"});
   const hinweise = [];
   let archiv, kopie, warn = false;
   await zielBereit;
   const ordner = browserOrdner;
   try {
-    archiv = await archivAblegen(bytes, datei.name, true);
+    archiv = plan?.old?.pdfAuto ? await pdfArchive.save(plan,[],true) : await archivAblegen(bytes, datei.name, true);
     hinweise.push(archiv.doppelt
       ? tr("Diese XML ist bereits in der Rechnungsübersicht.", "This XML is already in the invoice archive.")
       : tr("Original-XML in der Rechnungsübersicht gespeichert.", "Original XML saved in the invoice archive."));
@@ -7660,7 +8448,7 @@ async function finalAblage(bytes, name, kontakt) {
   if (ordner) {
     try {
       if (!await freigegeben(zielVorgabe) || ordner !== browserOrdner) throw Error(tr("Bitte den Ordner erneut freigeben.", "Allow folder access again."));
-      kopie = await window.invoicePocket.store(ordner, datei);
+      kopie = await window.invoicePocket.store(ordner, datei, plan?.old?.pdfAuto ? plan.original : null);
       hinweise.push((kopie.duplicate ? tr("Bereits vorhanden in ", "Already in ") : tr("Gesichert in ", "Saved in ")) + ordner.name + "/XML/" + datei.name);
     } catch (x) {
       warn = true;
@@ -7793,11 +8581,13 @@ async function erzeugen(bestaetigt, auswahl) {
     }
     return rechnungSpeichern({e, a, dateien, ordner, bestaetigt, auswahl, nurPDF, nurRechnungsXML, methode, signaturStand, stand});
   });
-  if (archivieren) await angebotArchiv(a.xml, a.namen.xml);
+  if (archivieren && !a.pdf) await angebotArchiv(a.xml, a.namen.xml);
 }
 
 async function rechnungSpeichern({e, a, dateien, ordner, bestaetigt, auswahl, nurPDF, nurRechnungsXML, methode, signaturStand, stand}) {
   const namen = dateien.map(d => d.name), erwartet = new Map();
+  const plan = a.pdf && !eigenerEntwurf && !beispielBrief && !beispielAbsender
+    ? await pdfArchive.begin(a.xml,a.namen.xml) : null;
   let ziel = ordner, da = [], ausweich = false;
   if (inApp) try {
     const r = await (await fetch("/vorhanden?" + namen.map(n => "n=" + encodeURIComponent(n)).join("&"), {headers: {"X-Token": APP}})).json();
@@ -7812,7 +8602,11 @@ async function rechnungSpeichern({e, a, dateien, ordner, bestaetigt, auswahl, nu
   } catch { ziel = false; }                               // ohne Kollisionsprüfung nur Download, keine vorhandenen Dateien in der App ersetzen
   if (ordner) for (const name of namen) {
     let stand;
-    try { stand = await ausgabeStand(ordner, name); }
+    try {
+      const known = await pdfArchive.expected(plan,ordner,name);
+      if (known) { erwartet.set(name,known); continue; }
+      stand = await ausgabeStand(ordner, name);
+    }
     catch (x) {
       if (["NotAllowedError","SecurityError"].includes(x.name)) zugriffVerloren(ordner);
       throw x;
@@ -7829,7 +8623,7 @@ async function rechnungSpeichern({e, a, dateien, ordner, bestaetigt, auswahl, nu
     $("nr").focus({preventScroll:true});
     return;
   }
-  if (schon) {                                             // nichts speichern, erst fragen: eine Nummer darf es nur einmal geben
+  if (schon && !plan?.old?.pdfAuto) {                      // Nur eigene PDF-Arbeitsfassungen ersetzen.
     const frei = freie(), wann = /^\d{4}-\d\d-\d\d$/.test(schon.am) ? tr(" am " + schon.am.split("-").reverse().join("."), " on " + schon.am) : "";
     const k = [[tr(`Dieselbe Rechnung noch einmal als ${a.nummer} speichern`, `Save the same invoice again as ${a.nummer}`), () => speichern(kenn, undefined, auswahl)]];
     if (frei) k.unshift([tr(`Als neue Rechnung ${frei} speichern`, `Save as new invoice ${frei}`), () => { $("nr").value = nummerEingabe(frei); speichern(undefined, undefined, auswahl); }]);
@@ -7919,6 +8713,11 @@ async function rechnungSpeichern({e, a, dateien, ordner, bestaetigt, auswahl, nu
   zeilen.push(...a.hinweisText);
   if (musterAbsender) zeilen.push(tr("Muster mit Beispielangaben des Absenders – keine echte Rechnung.", "This is a sample invoice using example sender details."));
   if (musterBrief) zeilen.push(tr("Beispielrechnung: Rechnungsnummer und Empfänger werden nicht gemerkt.", "Example invoice: the invoice number and recipient will not be saved."));
+  let pdfArchiviert = false;
+  if (plan && gespeichert.includes(a.namen.pdf)) {
+    zeilen.push(await pdfArchive.complete(plan,ordner,zuSpeichern.filter(d=>gespeichert.includes(d.name))));
+    pdfArchiviert = true;
+  }
   const knoepfe = [];
   if (inApp && erstes?.wo) knoepfe.push([tr("Ordner öffnen", "Open folder"), () => fetch("/ordner?ziel=" + encodeURIComponent(erstes.wo), {method: "POST", headers: {"X-Token": APP}}).catch(() => {})]);
   if (!imOrdner || fehler) {
@@ -7927,7 +8726,10 @@ async function rechnungSpeichern({e, a, dateien, ordner, bestaetigt, auswahl, nu
       status.textContent = r.ok ? tr("Zum Download übergeben: ", "Sent to downloads: ") + d.name : r.text;
       if (r.ok && (d.typ === "PDF" || d.typ === "XML")) {
         await vergib();
-        if (d.bytes === a.pdf || a.nurXML) await angebotArchiv(a.xml, a.namen.xml);
+        if (d.bytes===a.pdf && !pdfArchiviert && plan) {
+          pdfArchiviert=true;
+          status.textContent+=" "+await pdfArchive.complete(plan,null);
+        } else if (a.nurXML) await angebotArchiv(a.xml, a.namen.xml);
       }
     }, "fassung"]);
     if (hatClaude && gerahmt) knoepfe.push([tr("XML kopieren", "Copy XML"), async ev => {
@@ -8272,6 +9074,7 @@ function fuelleBekannt() {
   if ($("adressDialog").open) adressListeZeigen();
 }
 function leere() {
+  leZurueck();
   adressSpurZurueck();
   erklaerungZuruecksetzen();
   layoutPositionen = {}; layoutMeldung(true);
@@ -8327,6 +9130,7 @@ async function beispiel(xr) {
     offen:$("angaben").open, merken:$("standardMerken").checked, adressVorher, adressGeloescht, adressGeaendert,
     daten:datumsfelder.filter(f=>f.unvollstaendig()).map(f=>[f.text,f.text.value])};
   musterModus(true);
+  leZurueck();
   $("standardMerken").checked = false;
   $("erklaerungBeilegen").checked = false;
   $("lehrperson").value = $("lehrthema").value = "";
@@ -8390,7 +9194,7 @@ function musterBeenden() {
 function zustand() {                                       // für das Weiterlaufen nach einer neuen Seitenfassung
   const f = {};
   for (const id of ["rechnungsformat", ...Object.keys(B_FELDER), ...Object.keys(E_FELDER), ...A_FELDER.map(x => "a_" + x)]) f[id] = $(id).value;
-  return {f, sprache, lehrperson:$("lehrperson").value, lehrthema:$("lehrthema").value,
+  return {f, sprache, leEditor:leStand(), lehrperson:$("lehrperson").value, lehrthema:$("lehrthema").value,
     lehrAnlage:$("erklaerungBeilegen").checked, lehrsignatur:$("lehrsignatur").checked, nummerMitJahr: $("nummerMitJahr").checked, positionen: lies().positionen, beispielAbsender, beispielBrief, layoutPositionen};
 }
 const ding = v => !!v && typeof v === "object" && !Array.isArray(v);
@@ -8455,6 +9259,7 @@ function setze(alt, nurBrief) {
     if (Number.isFinite(ziel?.dx) && Number.isFinite(ziel?.dy)) layoutPositionen[id] = {dx:ziel.dx, dy:ziel.dy};
   }
   const von = alt.sprache || "de";
+  leZurueck(alt.leEditor);
   for (const [id, w] of Object.entries(alt.f)) if ($(id) && !(nurBrief && id.startsWith("a_"))) {
     $(id).value = id === "a_stundensatz" ? ERechnung.zahlWechseln(w, von, sprache) : w;
   }
@@ -8577,6 +9382,7 @@ document.addEventListener("input", ev => {
   const el = ev.target;
   if (["layoutBearbeiten", "layoutFeld", "schrift"].includes(el.id)) return;
   if (!pruefeEingabe(el)) return;
+  leEingabe(el);
   el.removeAttribute?.("aria-invalid");
   if (!eigenerEntwurf && el.id === "en") beispielBrief = false;               // wer den Empfänger selbst einträgt, schreibt eine echte Rechnung
   if (el.id && el.id.startsWith("a_")) {
@@ -9092,7 +9898,13 @@ async function stornoAusgabe(format) {
       return true;
     };
     const abgelegt = await withOutputLock(SCHLUESSEL+".storno", speichern);
-    if (abgelegt && format==="pdf") await angebotArchiv(a.xml,a.stamm+".xml");
+    if (abgelegt && format==="pdf" && !eigenerEntwurf && !beispielBrief) {
+      try {
+        const box=document.createElement("div");
+        (await finalAblage(a.xml,a.stamm+".xml",false)).zeigeIn(box);
+        status.append(box);
+      } catch (x) { status.append(" "+x.message); }
+    }
   } catch (x) { status.textContent=String(x.message||x); }
   finally {stornoLaeuft=false; for(const b of knoepfe)b.disabled=false;}
 }
@@ -9514,20 +10326,24 @@ window.invoicePocket = (() => {
     } catch { throw xmlError(); }
   }
   function same(a,b) { return a.length===b.length && a.every((byte,i)=>byte===b[i]); }
-  async function store(dir,file) {
+  async function store(dir,file,predecessor=null) {
     const current = () => dir===browserOrdner;
     if (!current() || !file.size || !/^[^/\\\x00-\x1f]+\.xml$/i.test(file.name))
       throw Error(text("Bitte den XML-Speicherort prüfen.", "Check the XML destination."));
     const folder = await dir.getDirectoryHandle("XML",{create:true});
-    const old = await outputHandle(folder,file.name);
+    const expected = new Map(), old = await outputHandle(folder,file.name);
     if (old) {
       const previous = await old.getFile();
       if (previous.size === file.size && same(new Uint8Array(await previous.arrayBuffer()),new Uint8Array(await file.arrayBuffer())))
         return {duplicate:true};
-      throw Error(text("Eine andere Datei dieses Namens ist bereits vorhanden. Sie bleibt unverändert.",
-        "A different file with that name already exists. It has been left unchanged."));
+      const matches = async (target,entry) => predecessor && entry.size===predecessor.length &&
+        await old.isSameEntry(target) && same(new Uint8Array(await entry.arrayBuffer()),predecessor);
+      if (!await matches(old,previous))
+        throw Error(text("Eine andere Datei dieses Namens ist bereits vorhanden. Sie bleibt unverändert.",
+          "A different file with that name already exists. It has been left unchanged."));
+      expected.set(file.name,{matches});
     }
-    await writeOutputSet(folder,[{name:file.name,blob:file}],current);
+    await writeOutputSet(folder,[{name:file.name,blob:file}],current,expected);
     return {duplicate:false};
   }
   function download(file) {

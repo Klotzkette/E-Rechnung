@@ -2,10 +2,10 @@
 """Lokale PKCS#11-Anbindung für PDF-Signaturen mit SHA-256.
 
 Den absoluten Modulpfad ausschließlich in der lokalen Anwendung auswählen.
-Das Modul ist ausführbarer Hersteller-Code. Der Browser darf weder das Modul
-noch Zertifikate oder Schlüssel vorgeben. Pro Signatur eine neue Sitzung.
-Ein abgelaufenes Zertifikat oder ein reines Authentisierungszertifikat wird
-nicht angeboten. Kartentreiber müssen Zertifikat und CKA_ID vor der Anmeldung
+Das Modul ist ausführbarer Hersteller-Code. Der Browser wählt ausschließlich
+über den SHA-256-Fingerabdruck eines lokal ermittelten Zertifikats.
+Pro Signatur eine neue Sitzung. Abgelaufene Zertifikate dienen ausschließlich
+der Anzeige. Kartentreiber müssen Zertifikat und CKA_ID vor der Anmeldung
 anzeigen und den geschützten Anmeldeweg unterstützen. Ein zusätzlicher
 CKU_CONTEXT_SPECIFIC-Login ist nicht implementiert.
 Die Auswahl prüft weder Vertrauenskette, Widerruf noch den Status als QES.
@@ -60,27 +60,48 @@ def _binding(path, token):
     return (path, token.slot.slot_id, token.manufacturer_id, token.model, token.serial, token.label)
 
 
-def _choices(path, token, session):
+def _choices(path, token, session, *, inactive=None):
+    from pades import signer_name
+
     now = datetime.now(timezone.utc)
     for obj in list(session.get_objects({A.CLASS: C.CERTIFICATE})):
         try:
-            key_id = obj[A.ID]
             der = obj[A.VALUE]
             cert = x509.Certificate.load(der, strict=True)
             usage = cert.key_usage_value
-            if (not key_id or cert.ca or usage is None or 'non_repudiation' not in usage.native
-                    or not cert.not_valid_before <= now <= cert.not_valid_after
+            if (cert.ca or usage is None or 'non_repudiation' not in usage.native
                     or cert.public_key.algorithm not in ('rsa', 'ec')):
                 continue
-            yield Choice(cert, sha256(der).hexdigest(), token.label,
-                         bool(token.flags & F.PROTECTED_AUTHENTICATION_PATH),
-                         key_id, _binding(path, token))
+            fingerprint = sha256(der).hexdigest()
+            try:
+                key_id = obj[A.ID]
+            except (KeyError, p11.AttributeTypeInvalid, p11.AttributeValueInvalid, p11.AttributeSensitive):
+                key_id = None
+            try:
+                name = signer_name(cert)
+            except (ValueError, TypeError, AttributeError):
+                name = ''
+            if now > cert.not_valid_after:
+                state = 'expired'
+            elif now < cert.not_valid_before:
+                state = 'future'
+            elif not key_id or not name:
+                state = 'blocked'
+            else:
+                yield Choice(cert, fingerprint, token.label,
+                             bool(token.flags & F.PROTECTED_AUTHENTICATION_PATH),
+                             key_id, _binding(path, token))
+                continue
+            # Niemals als Choice zurückgeben, auch nicht bei derselben CKA_ID
+            # eines erneuerten Zertifikats. Bei der Anmeldung nochmals prüfen.
+            if inactive is not None:
+                inactive.append((cert, fingerprint, state))
         except (ValueError, TypeError, KeyError, OverflowError, p11.AttributeTypeInvalid,
                 p11.AttributeValueInvalid, p11.AttributeSensitive):
             continue
 
 
-def available_certificates(module_path: str) -> list[Choice]:
+def available_certificates(module_path: str, *, inactive=None) -> list[Choice]:
     """Ohne Anmeldung lesen. Für die Anzeige auch choice.protected berücksichtigen."""
     with _lock:
         path, module = _module(module_path)
@@ -91,7 +112,7 @@ def available_certificates(module_path: str) -> list[Choice]:
                     token = slot.get_token()
                     if token.flags & F.TOKEN_INITIALIZED:
                         with token.open() as session:
-                            result.extend(_choices(path, token, session))
+                            result.extend(_choices(path, token, session, inactive=inactive))
                 except (p11.TokenNotPresent, p11.TokenNotRecognised):
                     continue
         except p11.PKCS11Error:

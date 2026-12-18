@@ -23,13 +23,13 @@ function umgebung(daten = new Map()) {
   }};
   const unterordner = {};
   const code = [
-    "const tr = de => de, withOutputLock = (id, fn) => fn();",
+    "const tr = de => de, withOutputLock = (id, fn) => fn(), merk = {nummern:[]};",
     "const archivDb = async () => { throw Error('unavailable'); };",
     "const leseArchivXml = bytes => ({meta:JSON.parse(new TextDecoder().decode(bytes))});",
     teil("function xmlUseWebStorage()", "async function archivKonflikt("),
     teil("function archivKollision()", "async function finalAblage("),
     teil("window.invoicePocket = (() => {", "const zielBereit = ladeZiel();"),
-    "return {archivAblegen,archivAnfrage,...window.invoicePocket};"
+    "return {archivAblegen,archivAnfrage,pdfArchive,...window.invoicePocket};"
   ].join("\n");
   const api = new Function("window", "localStorage", "browserOrdner", "outputHandle", "writeOutputSet", "$", "adressForm", "adressAuswahl", code)(
     {}, localStorage, ordner,
@@ -95,4 +95,35 @@ test("Kontaktkarte faltet UTF-8 und behandelt Sonderzeichen und Zeilenumbrüche 
   assert.ok(text.replace(/\r\n /g,"").includes("GmbH\\, A\\;B"));
   assert.match(text,/EMAIL;TYPE=INTERNET,WORK:test@example.invalid/);
   assert.match(text,/X-ABADR:de/);
+});
+
+test("PDF-Ablage ersetzt nur die Arbeitsfassung mit demselben Aussteller und derselben Rechnungsnummer", async()=>{
+  const {api} = umgebung();
+  const entwurf = (nr,wert) => api.pdfArchive.begin(beleg(nr,wert),nr+".xml");
+  const zuerst = await entwurf("1","Eins");
+  await api.pdfArchive.complete(zuerst,null);
+  const neu = await entwurf("1","Zwei");
+  assert.ok(neu.old.pdfAuto);
+  await api.pdfArchive.complete(neu,null);
+  const fremd = new TextEncoder().encode(JSON.stringify({nr:"1",wert:"Andere Firma",absenderId:"B",typ:"380",bezuege:[]}));
+  await api.pdfArchive.complete(await api.pdfArchive.begin(fremd,"firma-b.xml"),null);
+  const rows=await api.archivAnfrage("belege");
+  assert.equal(rows.length,2);
+  assert.deepEqual(await api.archivAnfrage("xml",rows.find(m=>m.absenderId==="A").key),beleg("1","Zwei"));
+  assert.deepEqual(await api.archivAnfrage("xml",rows.find(m=>m.absenderId==="B").key),fremd);
+  const final = await entwurf("1","Endstand");
+  await api.pdfArchive.save(final,[],true);
+  assert.equal((await entwurf("1","Nachträglich")).blocked,true);
+  assert.deepEqual(await api.archivAnfrage("xml",final.old.key),beleg("1","Endstand"));
+});
+
+test("Alte Tabs, Storno und importierte Belege bleiben beim PDF-Export geschützt", async()=>{
+  const data = new Map(), api=umgebung(data).api, other=umgebung(data).api;
+  const stale = await api.pdfArchive.begin(beleg("2","alt"),"2.xml");
+  await other.pdfArchive.complete(await other.pdfArchive.begin(beleg("2","neuer"),"2.xml"),null);
+  await assert.rejects(api.pdfArchive.save(stale), {archivKonflikt:true});
+  await other.archivAblegen(beleg("3","Storno","2"),"3.xml",true);
+  assert.equal((await api.pdfArchive.begin(beleg("2","geändert"),"2.xml")).blocked,true);
+  await other.archivAblegen(beleg("4","Import"),"4.xml");
+  assert.equal((await api.pdfArchive.begin(beleg("4","geändert"),"4.xml")).blocked,true);
 });
