@@ -17,13 +17,10 @@ Mit Karte starten · Windows x64
    Ordner vor fremden Schreibzugriffen schützen. Keine Netzwerkordner,
    umgeleiteten Ordner oder Verzeichnisse mit Prozentzeichen verwenden.
 2. Leser anschließen, Karte einstecken und neben der HTML auf Kartenstart.cmd
-   doppelklicken. Der erste Start erfordert Internet und den Befehl py oder
-   python (mindestens Python 3.8 zum Einrichten). Fehlt Python ganz, vorab
-   Python 3.14 x64 mit Launcher installieren. Für die Signatur wird Python
-   3.12.4 bis 3.14.x in der regulären x64-Ausgabe verwendet. Falls nötig,
-   kommt eine geprüfte Python-3.14.11-Kopie von NuGet in den Formularordner.
-   Das System-Python bleibt erhalten. Der Helfer installiert die Pakete
-   von PyPI mit geprüften SHA-256-Werten in Signatur\.sec-env.
+   doppelklicken. Unter Windows x64 kommen Python 3.14.11 und alle
+   22 Pakete aus der ZIP. Die Einrichtung benötigt keinen Internetzugang und
+   keine systemweite Python-Installation. Beim ersten Start wird unter
+   Signatur\.sec-env eine lokale Umgebung eingerichtet und geprüft.
    Das Fenster geöffnet lassen. Im Browser erscheint das Formular mit dem
    Ergebnis der Leserprüfung. Nach einem Kartenwechsel erneut prüfen.
 3. Rechnung prüfen und PDF-Export starten. SecSigner Web-Run ist voreingestellt,
@@ -35,6 +32,19 @@ Mit Karte starten · Windows x64
    Feld verschieben oder die Signatur abschalten. Nur die geprüfte, signierte
    Original-PDF weitergeben und separat aufbewahren. Am Ende den Kartenstart
    im Konsolenfenster mit Strg+C beenden.
+
+Fehlersuche
+-----------
+„Leser und Karte prüfen“ zeigt die Lesererkennung und die Windows-Zuordnung
+für SecSigner Web-Run. Über „Diagnose kopieren“ erhalten Sie technische
+Statuswerte ohne Namen, Adressen, Seriennummern oder PIN. Bei einer Warnung
+zum PIN-Status stoppen und die Herstellersoftware verwenden. Ein erkanntes
+Lesegerät allein sagt nichts über die Signaturfähigkeit der Karte aus.
+
+„Kartenstart.cmd pruefen“ in der Windows-Eingabeaufforderung prüft die
+Installation ohne Signatur. Bei fehlenden oder beschädigten Dateien laden
+Sie die Release-ZIP erneut und entpacken sie komplett in einen neuen kurzen
+Ordner. Die ZIP mit dem Quellcode enthält keine Windows-Laufzeit.
 
 Start aus der HTML-Datei · optional
 -----------------------------------

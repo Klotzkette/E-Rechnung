@@ -32,30 +32,47 @@ def request_bytes(pdf: bytes, style: str, base_url: str, field='Unterschrift', d
     lines += [
         '-PostURL ' + base_url + 'result', '-PostSignedData off' if detached else '-PostSignedData on',
         '-PostFileName off', '-PostCertificates off',
+        # Ohne FinishURL kann die Anwendung die POST-Adresse im Browser öffnen.
+        # Der Abschluss hat keine Sitzungskennung und liefert keine Dokumentdaten.
+        '-FinishURL http://127.0.0.1:' + str(target.port) + '/secsigner-fertig',
         '-CancelURL ' + base_url + 'cancel', '-ErrorURL ' + base_url + 'error'
     ]
     return ('\r\n'.join(lines)+'\r\n').encode('ascii')
+
+def _fields(raw):
+    # Web-Run übermittelt je nach Version und Auftrag ein optionales .i.
+    # Pro Auftrag wird ein einziges Dokument erwartet. Auch Aliasnamen
+    # dürfen dasselbe Ergebnisfeld nicht mehrfach belegen.
+    form = raw.decode('ascii').rstrip('\r\n').removesuffix('&')
+    parts = parse_qsl(form, strict_parsing=True, keep_blank_values=True, max_num_fields=24)
+    seen = set()
+    for key, value in parts:
+        name, sep, index = key.partition('.')
+        if name not in ('Signature', 'SignedData'):
+            continue
+        if name in seen or (sep and index not in ('0', '1')):
+            raise ValueError('Mehrdeutige Rückgabe für einen Einzelauftrag.')
+        seen.add(name)
+        yield name, value
+
+
+def _decode(value):
+    # Ein unmaskiertes '+' wird von parse_qsl als Leerzeichen gelesen.
+    return b64decode(value.replace('\r', '').replace('\n', '').replace(' ', '+'), validate=True)
+
 
 def result_bytes(original_pdf: bytes, raw_form: bytes, verifier=None) -> bytes:
     from webauth import verify_pdf
     # Je nach Ausgabe enthält Signature oder SignedData das vollständige PDF.
     # Eine lose CMS-Signatur allein genügt diesem Formular nicht.
-    parts = parse_qsl(raw_form.decode('ascii'), strict_parsing=True,
-                      keep_blank_values=True, max_num_fields=24)
     documents = set()
-    seen = set()
-    for key,value in parts:
-        if not re.fullmatch(r'(Signature|SignedData)(\.[01])?',key):
-            continue
-        if key in seen:
-            raise ValueError('Doppeltes Ergebnisfeld.')
-        seen.add(key)
-        buf=b64decode(value.replace('\r','').replace('\n','').replace(' ','+'),validate=True)
+    for _, value in _fields(raw_form):
+        buf = _decode(value)
         if buf.startswith(b'%PDF-') and buf != original_pdf:
             documents.add(buf)
-    if len(documents)!=1:
+    if len(documents) != 1:
         raise ValueError('Keine eindeutige eingebettete PDF-Signatur.')
-    pdf=documents.pop()
+    pdf = documents.pop()
     (verifier or verify_pdf)(original_pdf, pdf)
     return pdf
 
@@ -64,11 +81,9 @@ def detached_result(original, raw):
     from genericsign import verify_detached
     if len(raw) > 4*1024*1024:
         raise ValueError
-    parts = parse_qsl(raw.decode('ascii'), strict_parsing=True, keep_blank_values=True, max_num_fields=24)
-    signatures = [x for k,x in parts if re.fullmatch(r'Signature(?:\.[01])?',k)]
+    signatures = [x for k,x in _fields(raw) if k == 'Signature']
     if len(signatures) != 1:
         raise ValueError('Keine eindeutige Signatur.')
-    value = signatures[0].replace('\r','').replace('\n','').replace(' ','+')
-    der = b64decode(value, validate=True)
+    der = _decode(signatures[0])
     verify_detached(original, der)
     return der

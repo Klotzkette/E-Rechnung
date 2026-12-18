@@ -1,8 +1,9 @@
 # SPDX-License-Identifier: MIT OR Apache-2.0
-"""Kartenstart ohne Windows, echte Downloads, installierte Pakete oder Signaturkarte."""
+"""Der Kartenstart braucht auf dem Zielgerät weder Internet noch System-Python."""
 from contextlib import ExitStack
 from hashlib import sha256
 import io
+import json
 from pathlib import Path
 import sys
 import tempfile
@@ -10,8 +11,11 @@ import unittest
 from unittest.mock import patch
 from zipfile import ZipFile
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "Signatur"))
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "Signatur"))
+sys.path.insert(0, str(ROOT / "scripts"))
 import kartenhilfe as k
+import signaturpaket as pack
 
 
 class Kartenhilfe(unittest.TestCase):
@@ -19,70 +23,54 @@ class Kartenhilfe(unittest.TestCase):
         stack = ExitStack()
         self.addCleanup(stack.close)
         use = stack.enter_context
-        self.root = Path(use(tempfile.TemporaryDirectory())).resolve()
+        self.root = Path(use(tempfile.TemporaryDirectory())).resolve() / "Hilfe Test"
+        self.root.mkdir()
         self.env = self.root / ".sec-env"
         self.runtime = self.root / "Laufzeit" / "python.exe"
         self.pakete = self.root / "Pakete"
         use(patch.multiple(k, ROOT=self.root, ENV=self.env,
                            BUNDLE=self.runtime, WHEELS=self.pakete))
         use(patch("builtins.print"))
-        self.network = use(patch.object(k.urllib.request, "urlopen", side_effect=AssertionError))
-        self.probe = use(patch.object(k, "probe", return_value="3.14.11"))
         self.run = use(patch.object(k, "run_python"))
         self.calls = []
 
-        def simulate(command, *args):
+        def simulate(python, *args):
             if args[:2] == ("-m", "venv"):
                 self.env.mkdir()
                 (self.env / "pyvenv.cfg").touch()
             self.calls.append(args)
         self.run.side_effect = simulate
 
-    def test_old_interpreter_prefers_supported_launcher(self):
-        self.probe.side_effect = [None, None, "3.13.8"]
-        self.assertEqual(k.select_runtime(), ["py", "-3.13"])
-        self.network.assert_not_called()
-
-    def test_python39_can_bootstrap_local_runtime(self):
-        self.probe.side_effect = [None, None, None, None, "3.14.11"]
-        with patch.object(k, "local_runtime", return_value=self.runtime) as install:
-            self.assertEqual(k.select_runtime(), [str(self.runtime)])
-            install.assert_called_once()
-
-    def test_package_integrity_before_extraction(self):
-        data = io.BytesIO()
-        with ZipFile(data, "w") as archive:
-            archive.writestr("tools/python.exe", b"fixture")
-            archive.writestr("example.txt", b"ignored")
-        raw = data.getvalue()
-        with patch.multiple(k, SIZE=len(raw), DIGEST=sha256(raw).hexdigest()):
-            with self.assertRaises(ValueError):
-                k.extract_runtime(b"X" + raw[1:], self.root)
-            self.assertEqual(list(self.root.iterdir()), [])
-            k.extract_runtime(raw, self.root)
-            self.assertEqual((self.root / "tools/python.exe").read_bytes(), b"fixture")
-            self.assertFalse((self.root / "example.txt").exists())
-
-    def test_offline_never_uses_index_or_old_venv(self):
-        self.runtime.parent.mkdir()
-        self.runtime.touch()
-        self.pakete.mkdir()
-        self.env.mkdir()
-        (self.env / "pyvenv.cfg").write_text("version = 3.9.9")
-        k.install()
-        self.network.assert_not_called()
-        self.assertEqual(self.run.call_args_list[0].args[0], [str(self.runtime)])
+    def test_setup_nur_mit_gebuendelten_paketen(self):
+        k.install("abc")
+        self.assertEqual(self.run.call_args_list[0].args[0], self.runtime)
         self.assertIn("--no-index", self.calls[1])
         self.assertIn("--require-hashes", self.calls[1])
         self.assertIn(str(self.pakete), self.calls[1])
-        self.assertTrue((self.env / k.READY).exists())
+        self.assertTrue(k.current(self.env, "abc"))
+        self.run.reset_mock()
+        k.install("abc")
+        self.run.assert_not_called()
+
+    def test_kein_start_mit_geaenderter_umgebung(self):
+        k.install("abc")
+        (self.env / "extra.pth").write_text("ungültig", encoding="utf-8")
+        self.run.reset_mock()
+        with self.assertRaises(ValueError):
+            k.install("abc")
+        self.run.assert_not_called()
+
+    def test_alte_umgebung_bleibt_erhalten(self):
+        self.env.mkdir()
+        (self.env / "pyvenv.cfg").write_text("version = 3.9.9")
+        k.install("abc")
         self.assertEqual((self.root / ".sec-env-alt-1/pyvenv.cfg").read_text(), "version = 3.9.9")
 
     def test_foreign_folder_untouched(self):
         self.env.mkdir()
         (self.env / "notes.txt").touch()
         with self.assertRaises(ValueError):
-            k.install()
+            k.install("abc")
         self.assertTrue((self.env / "notes.txt").exists())
         self.run.assert_not_called()
 
@@ -94,9 +82,7 @@ class Kartenhilfe(unittest.TestCase):
             simulate(command, *args)
         self.run.side_effect = fail
         with self.assertRaises(OSError):
-            k.install()
-        self.assertIn("--require-hashes", self.calls[1])
-        self.assertIn("https://pypi.org/simple", self.calls[1])
+            k.install("abc")
         self.assertFalse((self.env / k.READY).exists())
 
     def test_lockfile_and_launcher_consistent(self):
@@ -105,5 +91,38 @@ class Kartenhilfe(unittest.TestCase):
             for line in (k.LOCK.parent / filename).read_text().splitlines():
                 if "==" in line:
                     self.assertIn(line.partition(" ;")[0].lower(), lock)
-        for filename in ("Kartenstart.cmd", "start.py"):
-            self.assertIn(k.READY, (k.LOCK.parent / filename).read_text(encoding="utf-8"))
+        self.assertIn(k.READY, (k.LOCK.parent / "start.py").read_text(encoding="utf-8"))
+        cmd = (k.LOCK.parent / "Kartenstart.cmd").read_text(encoding="utf-8")
+        self.assertIn(r'Laufzeit\python.exe', cmd)
+        self.assertNotRegex(cmd, r'(?mi)^\s*(?:py|python|pip)\s')
+        self.assertIn("kartenhilfe.py", cmd)
+
+    def test_lock_schliesst_abweichende_pakete_aus(self):
+        data = b"abc"
+        name = "test.whl"
+        spec = {"url": "https://files.pythonhosted.org/packages/test.whl",
+                "bytes": len(data), "sha256": sha256(data).hexdigest()}
+        (self.root / name).write_bytes(data)
+        self.assertEqual(pack.pinned(name, spec, self.root), data)
+        for override in ({"url": "https://example.org/a"}, {"bytes": 4}, {"sha256": "0"*64}):
+            with self.assertRaises(ValueError):
+                pack.pinned(name, {**spec, **override}, self.root)
+        (self.root / name).write_bytes(b"xyz")
+        with self.assertRaises(ValueError):
+            pack.pinned(name, spec, self.root)
+
+    def test_zip_pfade(self):
+        for name in ("../file", "dir/../x", "a//b", "c:/x", "bad.", "a:b", r"dir\x", "NUL"):
+            self.assertFalse(pack.valid_name(name), name)
+        self.assertTrue(pack.valid_name("Signatur/Laufzeit/python.exe"))
+        data = io.BytesIO()
+        with ZipFile(data, "w") as archive:
+            archive.writestr("tools/python.exe", b"fixture")
+        with self.assertRaises(ValueError):
+            list(pack.runtime(data.getvalue()))
+
+    def test_quellen_und_wheels_sind_vollstaendig(self):
+        spec = json.loads(pack.INPUTS.read_bytes())
+        with patch.object(pack, "pinned", return_value=b"x") as download:
+            self.assertEqual(set(pack.dependencies()), set(spec))
+        self.assertEqual(download.call_count, 29)

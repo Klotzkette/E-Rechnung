@@ -975,6 +975,33 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
 }
 @media print{#sampleActions,#signTools{display:none!important}}
 </style>
+<style>
+#contactExport {box-sizing:border-box;width:min(94vw,620px);max-width:96vw;max-height:92vh;max-height:92dvh;overflow:auto;overscroll-behavior:contain;
+  padding:0 clamp(14px,3vw,24px) 18px;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 50px #102d352a}
+#contactExport::backdrop {background:#0b211f80}
+#contactExport .cxHead {display:flex;position:sticky;top:0;gap:8px;align-items:center;justify-content:space-between;padding:15px 0 11px;background:var(--paper);border-bottom:1px solid var(--line);z-index:1}
+#contactExport h2 {margin:0;line-height:1.24;font-size:1.21rem}
+#contactExport p {font-size:.87rem;line-height:1.48;color:var(--muted);margin:9px 0;overflow-wrap:anywhere}
+#contactExport #cxDetail {color:var(--ink);margin:9px 0 12px}
+#contactExport .cxFields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 10px}
+#contactExport .cxFields label {display:grid;gap:3px;min-width:0;font:500 .84rem/1.3 var(--sans,system-ui,sans-serif);color:inherit}
+#contactExport .cxFields label:last-child {grid-column:1/-1}
+#contactExport .cxFields input {display:block;width:100%;margin:0;padding:7px 9px;min-width:0;font-size:16px;box-sizing:border-box}
+#contactFormats>div {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 16px;padding:12px 0;border-top:1px solid var(--line)}
+#contactFormats>div strong {font-size:.93rem}
+#contactFormats>div p {grid-column:1;margin:0}
+#contactFormats>div div {grid-column:2;grid-row:1/3;display:grid;gap:6px;min-width:142px}
+#contactExport button {width:auto;min-width:0;min-height:40px;padding:7px 12px;white-space:normal;font-size:.88rem}
+#contactExport .cxHead button {flex-shrink:0}
+#contactExport [hidden],#contactExport p:empty {display:none!important}
+#contactExport #cxStatus:not(:empty) {position:sticky;bottom:0;background:var(--paper);margin:0;padding:10px 0;color:var(--teal);font-weight:600;border-top:1px solid var(--line)}
+@media(max-width:520px) {
+  #contactFormats>div {display:block}
+  #contactFormats>div div {display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+  #contactFormats button {flex:1 1 124px;min-height:44px;padding:7px}
+}
+@media print{#contactExport{display:none!important}}
+</style>
 </head>
 <body>
 <noscript><p style="margin:16px;padding:12px;border:2px solid #b00;background:#fff;color:#000;font:16px/1.4 sans-serif">Dieses Formular braucht JavaScript. Bitte aktivieren Sie es oder nutzen Sie einen aktuellen Browser. / This form needs JavaScript. Please enable it or use a current browser.</p></noscript>
@@ -1079,7 +1106,7 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
     <label><span data-en="Country (two-letter code)">Land (Länderkürzel)</span><input id="el" value="DE" placeholder="DE" maxlength="60"></label>
     <label><span data-en="Supplier number assigned by this recipient (optional)">Lieferantennummer bei diesem Empfänger (optional)</span><input id="lieferantennummer" autocomplete="off"></label>
     <div class="breit"><button type="button" class="still" id="adresseMerken" data-en="Save address">Anschrift speichern</button>
-    <button type="button" class="still" id="invoiceVcard" data-en="Save contact card (.vcf)">Kontaktkarte speichern (.vcf)</button>
+    <button type="button" class="still" id="invoiceVcard" aria-haspopup="dialog" aria-controls="contactExport" data-en="Export contact …">Kontakt exportieren …</button>
     <p class="hinweis" aria-live="polite" id="adressAutoStatus" data-en="The address is saved on this device when you leave the address fields.">Beim Verlassen der Adressfelder wird die Anschrift auf diesem Gerät gespeichert.</p></div>
     <label><span data-en="Salutation">Anrede</span><input id="an"></label>
   </div>
@@ -1264,7 +1291,7 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
     <button id="qesHelpSwitch" type="button" class="secondary" aria-expanded="false" aria-controls="qesLaunchHelp">Einrichtung</button>
   </div>
   <div id="qesLaunchHelp" hidden>
-    <p><a href="https://github.com/Klotzkette/E-Rechnung/releases/download/v3.5/E-Rechnung-Signatur.zip" rel="noopener noreferrer" target="_blank" data-en="Download the form with the card helper (ZIP)">Formular mit Kartenstart herunterladen (ZIP)</a></p>
+    <p><a href="https://github.com/Klotzkette/E-Rechnung/releases/download/v3.6/E-Rechnung-Signatur.zip" rel="noopener noreferrer" target="_blank" data-en="Download the form with the card helper (ZIP)">Formular mit Kartenstart herunterladen (ZIP)</a></p>
     <p id="qesRegisterInfo"></p><p id="qesWindowInfo"></p></div>
 </div>
 <details id="qesPanel">
@@ -1306,7 +1333,7 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
     </div>
     <details id="qesSetup" class="qesInfo"><summary id="qesInfoTitle">Karte und Fernsignatur einrichten</summary>
       <p class="hint" id="qesLocal"></p>
-      <p class="hint"><a href="https://github.com/Klotzkette/E-Rechnung/releases/download/v3.5/E-Rechnung-Signatur.zip" rel="noopener noreferrer" target="_blank" data-en="Download local signing package (ZIP)">Paket mit Kartenstart herunterladen (ZIP)</a></p>
+      <p class="hint"><a href="https://github.com/Klotzkette/E-Rechnung/releases/download/v3.6/E-Rechnung-Signatur.zip" rel="noopener noreferrer" target="_blank" data-en="Download local signing package (ZIP)">Paket mit Kartenstart herunterladen (ZIP)</a></p>
       <p class="hint" id="qesRemote"></p>
       <h3 id="qesRemoteTitle"></h3>
       <p class="hint" id="qesMobile"></p>
@@ -1380,7 +1407,7 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
   <div id="dsSetup" hidden>
     <p id="dsWhy"></p><p id="dsHow"></p>
     <button type="button" class="secondary" id="dsLaunch" hidden>Kartenstart öffnen</button>
-    <a href="https://github.com/Klotzkette/E-Rechnung/releases/download/v3.5/E-Rechnung-Signatur.zip" rel="noopener noreferrer" target="_blank" data-en="Download signing package">Paket mit Kartenstart herunterladen</a>
+    <a href="https://github.com/Klotzkette/E-Rechnung/releases/download/v3.6/E-Rechnung-Signatur.zip" rel="noopener noreferrer" target="_blank" data-en="Download signing package">Paket mit Kartenstart herunterladen</a>
   </div>
   <div id="dsBody" class="ds-split">
     <div id="dsControls">
@@ -1453,7 +1480,7 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
   <div class="adresskopf"><h2 id="adressTitel" data-en="Address book">Adressbuch</h2><button type="button" id="adressSchliessen" data-en="Close">Schließen</button></div>
   <label><span data-en="Search addresses">Anschriften durchsuchen</span><input type="search" id="adressSuche" autocomplete="off"></label>
   <label><span data-en="Saved addresses">Gespeicherte Anschriften</span><select id="adressListe" size="5"></select></label>
-  <div class="leiste"><button type="button" id="adressUebernehmen" data-en="Use recipient">Empfänger übernehmen</button><button type="button" id="bookVcard" data-en="Save contact card (.vcf)">Kontaktkarte speichern (.vcf)</button>
+  <div class="leiste"><button type="button" id="adressUebernehmen" data-en="Use recipient">Empfänger übernehmen</button><button type="button" id="bookVcard" aria-haspopup="dialog" aria-controls="contactExport" data-en="Export contact …">Kontakt exportieren …</button>
 <button type="button" id="adressBearbeiten" data-en="Edit">Bearbeiten</button><button type="button" id="adressLoeschen" data-en="Delete …">Löschen …</button></div>
   <div hidden id="adressEditor"><h3 data-en="Edit address">Anschrift bearbeiten</h3><div class="felder" id="adressEingaben"></div>
   <div class="leiste"><button type="button" id="adressAnwenden" data-en="Save changes">Änderungen speichern</button><button type="button" id="adressAbbruch" data-en="Cancel">Abbrechen</button></div></div>
@@ -1510,7 +1537,7 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
     <button id="archivXml" type="button" disabled data-en="Download original XML">Original-XML herunterladen</button>
     <button id="archivPdf" type="button" disabled data-en="Create PDF">PDF erzeugen</button>
     <button id="archivWord" type="button" disabled data-en="Create Word document">Word erzeugen</button>
-    <button id="archivKontakt" type="button" disabled data-en="Contact from XML (.vcf)">Kontakt aus XML (.vcf)</button>
+    <button id="archivKontakt" type="button" disabled aria-haspopup="dialog" aria-controls="contactExport" data-en="Export contact from XML …">Kontakt aus XML exportieren …</button>
     <button id="archivStorno" type="button" disabled data-en="Create credit note …">Stornorechnung erstellen …</button>
   </div>
   <div id="archivDetail" hidden></div>
@@ -1523,6 +1550,225 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
   </div>
   <p class="hinweis" role="status" id="archivStatus"></p>
 </dialog>
+
+<dialog id="contactExport" aria-labelledby="cxHeading" aria-describedby="cxIntro">
+  <div class="cxHead"><h2 id="cxHeading">Kontakt exportieren</h2><button type="button" class="secondary" id="cxClose">Schließen</button></div>
+  <p id="cxIntro"></p>
+  <div class="cxFields">
+    <label><span id="cxFirstLabel">Vorname</span><input id="cxFirst" autocomplete="off"></label>
+    <label><span id="cxLastLabel">Nachname</span><input id="cxLast" autocomplete="off"></label>
+    <label><span id="cxOrgLabel">Firma</span><input id="cxOrg" autocomplete="off"></label>
+  </div>
+  <p id="cxDetail"></p>
+  <div id="contactFormats">
+    <div><strong id="cxAppleName">iPhone · Apple Kontakte</strong><p id="cxAppleHint"></p><div>
+      <button type="button" class="secondary" id="cxApple">vCard (.vcf)</button>
+      <button type="button" class="secondary" id="cxShare" hidden>Teilen</button>
+    </div></div>
+    <div><strong>Outlook Classic</strong><p id="cxClassicHint"></p><div>
+      <button type="button" class="secondary" id="cxClassic">Outlook (.vcf)</button>
+    </div></div>
+    <div><strong id="cxOutlookName">Neues Outlook</strong><p id="cxOutlookHint"></p><div>
+      <button type="button" class="secondary" id="cxOutlookDe">CSV · Deutsch</button>
+      <button type="button" class="secondary" id="cxOutlookEn">CSV · English</button>
+    </div></div>
+    <div><strong id="cxGoogleName">Google Kontakte · Gmail</strong><p id="cxGoogleHint"></p><div>
+      <button type="button" class="secondary" id="cxGoogle">Google (.csv)</button>
+    </div></div>
+  </div>
+  <p id="cxStatus" role="status" aria-live="polite"></p>
+</dialog>
+
+<script>
+// SPDX-License-Identifier: MIT OR Apache-2.0
+// Die Kontakte bleiben auf dem Gerät. Nur gewünschte Adressfelder gehen in die Datei.
+window.kontaktExport = (() => {
+  const clean = value => String(value ?? "").normalize("NFC")
+    .replace(/[\x00-\x1f\x7f-\x9f\u2028\u2029\u202a-\u202e\u2066-\u2069]/g, " ").trim();
+  const join = (...parts) => parts.filter(Boolean).join(" ");
+  const utf = new TextEncoder();
+  const cols = ["name","vorname","nachname","firma","strasse","zusatz","plz","ort","land","telefon","mobil","email","notiz"];
+  function fields(a, english) {
+    const d = Object.fromEntries(cols.map(k=>[k,clean(a?.[k])]));
+    if (!d.vorname && !d.nachname && d.name && d.name !== d.firma) {
+      // Ein einziges Namensfeld hat keine eindeutige Aufteilung. Im Dialog korrigierbar.
+      const firm = /\b(?:g?gmbh|mbh|ag|kg|ohg|ug|gbr|partg\w*|se|llc|ltd|inc|corp|sarl|company|e\.?\s*v\b|kanzlei|universit[äa]t|hochschule|schule|institut|stiftung|verein|verband|stadt|landkreis|gemeinde|ministerium|bank|büro|bürogemeinschaft|rechtsanwälte|partnerschaft)\b/i;
+      if (!d.firma && (firm.test(d.name) || /[&+]/.test(d.name))) d.firma=d.name;
+      else if (/^[^,]+,[^,]+$/.test(d.name)) [d.nachname,d.vorname]=d.name.split(",").map(clean);
+      else {
+        const words=d.name.split(/\s+/);
+        d.nachname=words.pop();
+        d.vorname=words.join(" ");
+      }
+    }
+    d.name=join(d.vorname,d.nachname) || d.firma;
+    if (!d.name) throw Error(english ? "Enter a name or company." : "Bitte einen Namen oder eine Firma eintragen.");
+    d.land=d.land || "DE";
+    if (/^[a-z]{2}$/i.test(d.land)) d.land=d.land.toUpperCase();
+    return d;
+  }
+  function country(d,lang) {
+    if (/^[A-Z]{2}$/.test(d.land)) {
+      try { return new Intl.DisplayNames([lang],{type:"region"}).of(d.land) || d.land; } catch {}
+    }
+    return d.land;
+  }
+  // Ein Zeilenumbruch darf kein UTF-8-Zeichen teilen. Das Fortsetzungsleerzeichen mitzählen.
+  function fold(line) {
+    let n=0, result="";
+    for (const ch of line) {
+      const size=utf.encode(ch).length;
+      if (n+size>75) { result+="\r\n "; n=1; }
+      result+=ch; n+=size;
+    }
+    return result;
+  }
+  function apple(d,english) {
+    const esc=value=>value.replace(/[\\;,]/g,"\\$&");
+    const addr=["",d.zusatz,d.strasse,d.ort,"",d.plz,country(d,english?"en":"de")];
+    const lines=["BEGIN:VCARD","VERSION:3.0","N:"+[d.nachname,d.vorname,"","",""].map(esc).join(";"),"FN:"+esc(d.name)];
+    if (d.firma) lines.push("ORG:"+esc(d.firma));
+    if (d.firma && !d.vorname && !d.nachname) lines.push("X-ABShowAs:COMPANY");
+    lines.push("ADR;TYPE=WORK:"+addr.map(esc).join(";"));
+    if (/^[A-Z]{2}$/.test(d.land)) lines.push("X-ABADR:"+d.land.toLowerCase());
+    if (d.email) lines.push("EMAIL;TYPE=INTERNET,WORK:"+esc(d.email));
+    if (d.telefon) lines.push("TEL;TYPE=WORK,VOICE:"+esc(d.telefon));
+    if (d.mobil) lines.push("TEL;TYPE=CELL:"+esc(d.mobil));
+    if (d.notiz) lines.push("NOTE:"+esc(d.notiz));
+    lines.push("END:VCARD");
+    return lines.map(fold).join("\r\n")+"\r\n";
+  }
+  // Outlook Classic liest vCard 2.1. Die Semikolons *zwischen* den Teilen
+  // von N und ADR bleiben Trennzeichen. In Werten werden sie kodiert.
+  function classic(d,english) {
+    const lines=["BEGIN:VCARD","VERSION:2.1"];
+    function add(tag,...values) {
+      const simple=tag+":"+values.join(";");
+      if (simple.length<=74 && values.every(v=>/^[\x20-\x7e]*$/.test(v) && !/[\\;=]/.test(v))) {
+        lines.push(simple);return;
+      }
+      let line=tag+";CHARSET=UTF-8;ENCODING=QUOTED-PRINTABLE:";
+      function append(token) {
+        if (line.length+token.length>74) { lines.push(line+"=");line=""; }
+        line+=token;
+      }
+      values.forEach((v,i)=>{
+        if (i) append(";");
+        for (const ch of v) {
+          if (/^[a-zA-Z0-9._@()+-]$/.test(ch)) append(ch);
+          else append(Array.from(utf.encode(ch),n=>"="+n.toString(16).toUpperCase().padStart(2,"0")).join(""));
+        }
+      });
+      lines.push(line);
+    }
+    add("N",d.nachname || (!d.vorname ? d.firma : ""),d.vorname,"","","");
+    add("FN",d.name);
+    if (d.firma) add("ORG",d.firma);
+    add("ADR;WORK","",d.zusatz,d.strasse,d.ort,"",d.plz,country(d,english?"en":"de"));
+    if (d.telefon) add("TEL;WORK;VOICE",d.telefon);
+    if (d.mobil) add("TEL;CELL",d.mobil);
+    if (d.email) add("EMAIL;PREF;INTERNET",d.email);
+    if (d.notiz) add("NOTE",d.notiz);
+    return lines.join("\r\n")+"\r\nEND:VCARD\r\n";
+  }
+  // Kopfzeilen nach den Importvorlagen von Microsoft Outlook und Google Kontakte.
+  function csv(d,format) {
+    const google=format==="google", german=format==="outlook-de";
+    const columns=google ? [
+      "First Name","Last Name","File As","Organization Name","E-mail 1 - Label","E-mail 1 - Value",
+      "Phone 1 - Label","Phone 1 - Value","Phone 2 - Label","Phone 2 - Value","Address 1 - Label",
+      "Address 1 - Street","Address 1 - Extended Address","Address 1 - Postal Code","Address 1 - City","Address 1 - Country","Notes"
+    ] : german ? [
+      "Vorname","Nachname","Firma","E-Mail-Adresse","Telefon geschäftlich","Mobiltelefon",
+      "Straße geschäftlich","Straße geschäftlich 2","Postleitzahl geschäftlich","Ort geschäftlich","Land/Region geschäftlich","Notizen"
+    ] : [
+      "First Name","Last Name","Company","E-mail Address","Business Phone","Mobile Phone",
+      "Business Street","Business Street 2","Business Postal Code","Business City","Business Country/Region","Notes"
+    ];
+    const values=google ? [d.vorname,d.nachname,d.name,d.firma,d.email?"Work":"",d.email,
+      d.telefon?"Work":"",d.telefon,d.mobil?"Mobile":"",d.mobil,"Work"]
+      : [d.vorname, d.nachname || (!d.vorname ? d.firma : ""),d.firma,d.email,d.telefon,d.mobil];
+    values.push(d.strasse,d.zusatz,d.plz,d.ort,country(d,german?"de":"en"),d.notiz);
+    const phoneColumns=google?[7,9]:[4,5];
+    const cell=(value,index)=>{
+      // Internationale Rufnummern bleiben wählbar. Aus Adressen keine Excel-Formeln machen.
+      const phone=phoneColumns.includes(index) && /^\+\d[\d ()/.-]{2,44}$/.test(value);
+      if (!phone && /^[\s\u200b-\u200f\ufeff]*[=+@\-＝＋＠－]/u.test(value)) value="'"+value;
+      return '"'+value.replace(/"/g,'""')+'"';
+    };
+    return "\ufeff"+columns.join(",")+"\r\n"+values.map(cell).join(",")+"\r\n";
+  }
+  const suffix={apple:"vCard",classic:"Outlook-Classic","outlook-de":"Outlook-DE","outlook-en":"Outlook-EN",google:"Google"};
+  function file(a,format="apple",english=false) {
+    if (!Object.hasOwn(suffix,format)) throw Error(english?"Unknown contact format.":"Unbekanntes Kontaktformat.");
+    const d=fields(a,english), vcf=format==="apple" || format==="classic";
+    const label=Array.from(d.name.replace(/[<>:"/\\|?*]/g,"_")).slice(0,48).join("");
+    const name=(english?"Contact - ":"Kontakt - ")+label+" - "+suffix[format]+(vcf?".vcf":".csv");
+    const payload=format==="apple"?apple(d,english):format==="classic"?classic(d,english):csv(d,format);
+    return new File([payload],name,{type:vcf?(format==="classic"?"text/x-vcard":"text/vcard"):"text/csv;charset=utf-8"});
+  }
+  function open(a, english=false) {
+    const d=fields(a,english),el=id=>document.getElementById(id);
+    const dialog=el("contactExport"), status=el("cxStatus"), t=(de,en)=>english?en:de;
+    function put(id,de,en) { el(id).textContent=t(de,en); }
+    put("cxHeading","Kontakt exportieren","Export contact");
+    put("cxIntro","Bitte die Namensaufteilung prüfen. Änderungen gelten nur für diesen Export.","Check the name fields. Changes apply only to this export.");
+    put("cxClose","Schließen","Close");
+    put("cxFirstLabel","Vorname","First name");
+    put("cxLastLabel","Nachname","Last name");
+    put("cxOrgLabel","Firma oder Organisation","Company or organisation");
+    put("cxAppleName","iPhone · Apple Kontakte","iPhone · Apple Contacts");
+    put("cxAppleHint","VCF in „Dateien“ öffnen und „Neuen Kontakt erstellen“ wählen.","Open the VCF in Files and choose Create New Contact.");
+    put("cxShare","Teilen","Share");
+    put("cxClassicHint","VCF öffnen, dann „Speichern und schließen“. Alternativ die Outlook-CSV importieren.","Open the VCF and select Save & Close. You can also import the Outlook CSV.");
+    put("cxOutlookName","Neues Outlook","New Outlook");
+    put("cxOutlookHint","Zur Sprache von Outlook passende CSV wählen. In „Personen“ über „Kontakte verwalten“ importieren.","Choose the CSV matching your Outlook language. In People, use Manage contacts → Import contacts.");
+    put("cxGoogleName","Google Kontakte · Gmail","Google Contacts · Gmail");
+    put("cxGoogleHint","In Google Kontakte „Importieren“ wählen und die CSV auswählen.","In Google Contacts select Import and choose the CSV.");
+    el("cxFirst").value=d.vorname; el("cxLast").value=d.nachname; el("cxOrg").value=d.firma;
+    el("cxDetail").textContent=[d.zusatz,d.strasse,join(d.plz,d.ort),d.land,d.email,d.telefon,d.mobil].filter(Boolean).join(" · ");
+    status.textContent="";
+    const buttons={cxApple:"apple",cxClassic:"classic",cxOutlookDe:"outlook-de",cxOutlookEn:"outlook-en",cxGoogle:"google",cxShare:"apple"};
+    const share=el("cxShare");
+    share.hidden=true;
+    try { share.hidden=!(navigator.share && navigator.canShare?.({files:[file(d,"apple",english)]})); } catch {}
+    const current=format=>file({...d,name:"",vorname:el("cxFirst").value,nachname:el("cxLast").value,firma:el("cxOrg").value},format,english);
+    for (const [id,format] of Object.entries(buttons)) {
+      el(id).onclick=async()=>{
+        let f;
+        try { f=current(format); }
+        catch(e) { status.textContent=e.message; return; }
+        try {
+          if (id==="cxShare") {
+            await navigator.share({files:[f]});
+          } else {
+            const link=document.createElement("a"), href=URL.createObjectURL(f);
+            link.href=href; link.download=f.name; link.hidden=true;
+            dialog.append(link);
+            try { link.click(); } finally { link.remove(); setTimeout(()=>URL.revokeObjectURL(href),60000); }
+          }
+          if (dialog.open) status.textContent=t("Übergeben. Bitte in der Kontakte-App prüfen.","Sent. Check your contacts app.")+" "+f.name;
+        } catch(e) {
+          if (dialog.open) status.textContent=e.name==="AbortError"?t("Abgebrochen.","Cancelled."):
+            t("Übergabe nicht möglich. Die Datei in einem anderen Browser speichern.","Transfer unavailable. Save the file in another browser.");
+        }
+      };
+    }
+    el("cxClose").onclick=()=>dialog.close();
+    dialog.onchange=dialog.oninput=e=>{e.stopPropagation();status.textContent="";};
+    dialog.onclose=()=>{
+      if (dialog.open) return;
+      for (const id of ["cxFirst","cxLast","cxOrg"]) el(id).value="";
+      el("cxDetail").textContent=status.textContent="";
+      for (const id of Object.keys(buttons)) el(id).onclick=null;
+      dialog.onchange=dialog.oninput=dialog.onclose=el("cxClose").onclick=null;
+    };
+    dialog.showModal();
+    dialog.scrollTop=0;
+  }
+  return {file,open};
+})();
+</script>
 
 <dialog id="mailDialog" aria-labelledby="mailTitel">
   <h2 id="mailTitel" data-en="Invoice cover email">Übersendungs-E-Mail</h2>
@@ -3716,7 +3962,7 @@ WFlaIAAAAAAAACSfAAAPhAAAtsNYWVogAAAAAAAAYpcAALeHAAAY2XBhcmEAAAAAAAMAAAACZmYAAPKn
    PDF/A-3b mit eingebetteter XML. Keine fremden Bibliotheken; läuft im Browser und in Node. */
 const ERechnung = (() => {
 "use strict";
-const VERSION = "3.5";
+const VERSION = "3.6";
 const MONATE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const LAENDER = {AT: "Österreich", CH: "Schweiz", FR: "Frankreich", NL: "Niederlande", BE: "Belgien", LU: "Luxemburg", IT: "Italien",
@@ -6034,11 +6280,67 @@ const QES = (() => {
     if(mode()==="card"&&(d.module!=="ready"||(!certItems().some(c=>c.state==="valid"&&c.fingerprint===$("qesCert").value)&&d.certificates!==1))){
       node.append(de("Kein eindeutiges Signaturzertifikat. Details unter „Leser und Karte prüfen“.","No unique signing certificate. See Check reader and card."));return;
     }
+    if(mode()==="secsigner"&&d.secsigner&&d.secsigner!=="ready"){
+      node.append(programHint(d));return;
+    }
     node.classList.add("ready");
     if(inserted.length>1)node.append(de("Mehrere Karten. Zertifikat genau prüfen. ","Several cards detected. Check the certificate carefully. "));
     node.append(mode()==="card"?de("PDF exportieren, Auftrag bestätigen und PIN am Leser eingeben.","Export the PDF, approve the request and enter your PIN on the reader."):
       mode()==="secsigner"?de("PDF exportieren und in SecSigner freigeben.","Export the PDF and approve it in SecSigner."):
       mode()==="external"?de("Externe Signatur ausgewählt.","External signing selected."):de("Digitale Signatur ausgeschaltet.","Digital signature disabled."));
+  }
+  function programHint(d) {
+    switch(d?.secsigner){
+      case "ready":return de("Windows hat SecSigner für .secsignerwr zugeordnet. Auftrag öffnen und in SecSigner freigeben.","Windows has a SecSigner association for .secsignerwr. Open the request and approve it in SecSigner.");
+      case "missing":return de("Keine Zuordnung für .secsignerwr. SecSigner Web-Run einrichten oder den Auftrag herunterladen und in SecSigner öffnen.","No .secsignerwr association. Set up SecSigner Web-Run or download the request and open it in SecSigner.");
+      case "other":return de("Für .secsignerwr ist ein anderes Programm eingetragen. Auftrag direkt in SecSigner öffnen.","A different program handles .secsignerwr. Open the request in SecSigner directly.");
+      case "unknown":return de("Dateizuordnung nicht feststellbar. Auftrag direkt in SecSigner öffnen.","Could not check the file association. Open the request in SecSigner directly.");
+      default:return "";
+    }
+  }
+  function cardHints(d) {
+    const hints={
+      "pin-locked":de("PIN gesperrt. Keine weiteren Versuche, Kartenanbieter kontaktieren.","PIN blocked. Do not retry. Contact the card issuer."),
+      "pin-final":de("Letzter PIN-Versuch. Nicht erneut probieren, zuerst den PIN-Status prüfen.","Last PIN attempt. Stop and check the PIN status first."),
+      "pin-low":de("Nur noch wenige PIN-Versuche. Zuerst den PIN-Status prüfen.","Few PIN attempts left. Check the PIN status first."),
+      "pin-change":de("Die Karte verlangt einen PIN-Wechsel in der Herstellersoftware.","The card requires a PIN change in the vendor application."),
+      "ambiguous":de("Schlüssel nicht eindeutig. Weitere Karten entfernen und erneut prüfen.","Key selection ambiguous. Remove other cards and check again."),
+      "no-sign-mechanism":de("Das Modul meldet kein passendes Signaturverfahren. SecSigner verwenden.","The module reports no compatible signing mechanism. Use SecSigner."),
+      "no-protected-path":de("Keine geschützte PIN-Eingabe am Leser. SecSigner verwenden.","No protected PIN entry at the reader. Use SecSigner."),
+      "no-public-certificate":de("Kein auslesbares Signaturzertifikat. Karte in der Herstellersoftware prüfen.","No readable signing certificate. Check the card in the vendor application."),
+      "expired":de("Mindestens ein Zertifikat ist abgelaufen.","At least one certificate has expired."),
+      "future":de("Ein Zertifikat ist noch nicht gültig. Rechnerdatum prüfen.","A certificate is not yet valid. Check the system date."),
+      "incomplete":de("Ein Zertifikat ist nicht vollständig lesbar.","A certificate could not be read completely.")
+    };
+    return Array.isArray(d?.issues)?d.issues.filter(code=>Object.hasOwn(hints,code)).map(code=>hints[code]).join(" "):"";
+  }
+  function diagnosis(d) {
+    if(!d||d.error||!Array.isArray(d.readers))return;
+    if(d.secsigner)lineDiag("SecSigner Web-Run",programHint(d));
+    const details=cardHints(d);
+    if(details)lineDiag(de("Signaturkarte","Signing card"),details);
+    const link=document.createElement("button"), feedback=document.createElement("span");
+    link.type="button";link.id="qesCopyStatus";link.className="secondary";
+    link.textContent=de("Diagnose kopieren","Copy diagnostics");
+    feedback.setAttribute("role","status");
+    link.onclick=async()=>{
+      const allowed=/^[a-z0-9-]{1,28}$/;
+      const code=v=>typeof v==="string"&&allowed.test(v)?v:"-";
+      const text=[
+        "Kartenstart · Windows ZIP 3.6",
+        "PC/SC "+code(d.pcsc)+" · Reader "+d.readers.length+" · Card "+d.readers.filter(r=>r.present===true).length,
+        "PKCS#11 "+code(d.module)+" · Certificates "+(Number.isInteger(d.certificates)?d.certificates:0),
+        "SecSigner "+code(d.secsigner),
+        "Status "+(Array.isArray(d.issues)?d.issues.map(code).join(", "):"-")
+      ].join("\n");
+      try {await navigator.clipboard.writeText(text);feedback.textContent=de("Kopiert. Ohne PIN, Namen oder Rechnungsdaten.","Copied without PIN, names or invoice data.");}
+      catch {feedback.textContent=text;feedback.style.whiteSpace="pre-line";}
+    };
+    const row=document.createElement("div");row.append(link,feedback);results.append(row);
+    function lineDiag(label,text){
+      const row=document.createElement("div"),title=document.createElement("strong"),body=document.createElement("span");
+      title.textContent=label;body.textContent=text;row.append(title,body);results.append(row);
+    }
   }
   function showDevices(){
     optionsFor("qesCert","qesCertWrap","qesCertNotice",mode()==="card");
@@ -6075,6 +6377,7 @@ const QES = (() => {
       "ready":d.certificates>1?de("Mehrere Zertifikate. Bitte eines auswählen.","Multiple certificates. Please select one."):de("Signaturzertifikat gefunden. QES-Status ungeprüft.","Signing certificate found. QES status unverified.")
     };
     line(d.module==="none"?de("Signatursoftware","Signing software"):"PKCS#11",messages[d.module]||de("Modulprüfung fehlgeschlagen.","Module check failed."),d.module==="ready"&&d.certificates===1);
+    diagnosis(d);
   }
   scan.onclick=async()=>{
     if(probing)return;
@@ -6142,9 +6445,9 @@ const QES = (() => {
     $("qesScanTop").textContent=de("Leser und Karte prüfen","Check reader and card");
     $("qesTopLabel").textContent=$("qesLaunch").textContent=de("Kartenstart öffnen","Open card helper");
     if(connected)readerSummary();
-    else $("qesLaunchTip").textContent=de("Erster Start? Im entpackten Ordner auf Kartenstart.cmd doppelklicken. Der Knopf öffnet nach der Einrichtung ein neues Formular.","First use? Double-click Kartenstart.cmd in the extracted folder. After setup the button opens a new form.");
+    else $("qesLaunchTip").textContent=de("Zum ersten Start die ganze ZIP entpacken und auf Kartenstart.cmd doppelklicken. Python ist enthalten.","Extract the entire ZIP and double-click Kartenstart.cmd. Python is included.");
     helpButton.textContent=de("Knopf einrichten","Set up button");
-    $("qesRegisterInfo").textContent=de("Unter Windows im Ordner Signatur einmal Startknopf-einrichten.cmd ausführen. Pfad prüfen und JA eingeben. Danach vor dem Ausfüllen auf „Kartenstart öffnen“ klicken.","With up-to-date Python on Windows, run Startknopf-einrichten.cmd in the Signatur folder once. Check the path and type JA. Then click Open card helper before filling in the form.");
+    $("qesRegisterInfo").textContent=de("Unter Windows im Ordner Signatur einmal Startknopf-einrichten.cmd ausführen. Pfad prüfen und JA eingeben. Danach vor dem Ausfüllen auf „Kartenstart öffnen“ klicken.","On Windows, run Startknopf-einrichten.cmd in the Signatur folder once. Check the path and type JA. Then click Open card helper before filling in the form.");
     $("qesWindowInfo").textContent=de("Kartenstart.cmd funktioniert auch ohne Verknüpfung. Eingaben aus diesem Tab bleiben hier. Zum Entfernen der Verknüpfung Startknopf-entfernen.cmd verwenden.","Kartenstart.cmd also works without the shortcut. Entries stay in this tab. Run Startknopf-entfernen.cmd to remove the shortcut.");
     if(windowsFile) $("qesScanDetails").textContent=de("Nach der Einrichtung im neuen Tab prüfen","Check in the new tab after setup");
   }
@@ -6371,7 +6674,7 @@ const QES = (() => {
           try{ok=(await bridgePost("open",null,{"X-Invoice-SHA256":fingerprint})).ok;}catch{}
           if(!pending||cancelled||!dlg.open)return;
           $("qesInstructions").textContent=ok?de("Öffnen angefordert. Bitte die Rechnung in SecSigner prüfen und dort freigeben. Wenn die Anwendung nicht startet, den Auftrag manuell öffnen.","Launch requested. Check and approve the invoice in SecSigner. If the application does not open, download the request manually."):
-            de("Kein Direktstart möglich. Auftrag herunterladen und mit SecSigner öffnen.","Direct launch unavailable. Download the request and open it with SecSigner.");
+            de("Kein Direktstart möglich. Auftrag herunterladen und mit SecSigner öffnen.","Direct launch unavailable. Download the request and open it with SecSigner.")+" "+programHint(lastCheck);
         };
         $("qesInstructions").textContent=de("SecSigner öffnen oder den Auftrag herunterladen und selbst öffnen. Die Rechnung dort prüfen und freigeben. Die Rückgabe ist zehn Minuten möglich. Die Auftragsdatei enthält die Rechnung. Manuelle Downloads bitte danach löschen.","Open SecSigner or download the request, then review and approve the invoice there. This window waits for up to 10 minutes. Delete the request file afterwards. It contains the invoice.");
         const until=Date.now()+600000;
@@ -6508,6 +6811,8 @@ const QES = (() => {
     const d=lastCheck,t=d?.readers||[];
     D("Device").textContent=probing?de("Suche läuft …","Checking …"):t.length?t.map(r=>r.name+" · "+(r.present===true?de("Karte erkannt","Card inserted"):r.present===false?de("ohne Karte","empty"):de("Status offen","unknown"))).join(", "):de("Kein Leser erkannt","No reader detected");
     optionsFor("dsCert","dsCertWrap","dsCertHint",D("Method").value==="card");
+    const hint=D("Method").value==="card"?cardHints(d):programHint(d);
+    if(hint){D("CertHint").hidden=false;D("CertHint").append(" "+hint);}
   }
   function displayMark(){
     const detached=D("Format").value==="cades";
@@ -8211,11 +8516,10 @@ async function archivAktion(aktion) {
   try {
     if (aktion === "xml") return await archivDownload(bytes, m.dateiname, status);
     if (aktion === "vcf") {
-      const card = await window.invoicePocket.cardFromXml(new Blob([bytes]));
+      const card = await window.invoicePocket.addressFromXml(new Blob([bytes]));
       if (!$("archivDialog").open || archivAktiv()?.key !== m.key) return;
       if (!card) throw Error(tr("Empfänger nicht lesbar.", "Recipient unavailable."));
-      window.invoicePocket.download(card);
-      status.textContent = tr("Kontaktkarte zum Speichern übergeben.","Contact card sent for saving.");
+      window.kontaktExport.open(card, sprache === "en");
       return;
     }
     if (aktion === "storno") {
@@ -10419,9 +10723,9 @@ window.invoicePocket = (() => {
     container.replaceChildren(info,box,note);
     offer(box,note,file,"xml",text("XML speichern","Save XML"),text("XML teilen","Share XML"));
     // Die Kontaktkarte gehört zum Beleg, auch wenn das Formular inzwischen geändert wurde.
-    cardFromXml(file).then(card=>{
-      if (card && box.parentNode===container)
-        offer(box,note,card,"vcf",text("Kontaktkarte speichern","Save contact"),text("Kontakt teilen","Share contact"));
+    addressFromXml(file).then(card=>{
+      if (card?.name && box.parentNode===container)
+        action(box,text("Kontakt exportieren …","Export contact …"),"vcf",()=>window.kontaktExport.open(card,sprache==="en"));
     }).catch(()=>{ /* Die Rechnung bleibt auch ohne Kontakt exportierbar. */ });
   }
   async function contact() {
@@ -10439,33 +10743,11 @@ window.invoicePocket = (() => {
       return lager.geht && exists();
     } catch { return false; }
   }
-  // vCard 3.0 mit UTF-8-Faltung nach 75 Oktetten und maskierten Textwerten.
-  function card(a) {
-    const clean=x=>String(x||"").replace(/[\x00-\x1f\x7f-\x9f\u2028\u2029]/g," ").trim();
-    const esc=x=>clean(x).replace(/[\\;,]/g,"\\$&");
-    const name=clean(a?.name);
-    if (!name) throw Error(text("Bitte einen Empfängernamen angeben.","Enter the recipient’s name."));
-    const country=a.land||"DE";
-    const lines=["BEGIN:VCARD","VERSION:3.0","FN:"+esc(name),"N:"+esc(name)+";;;;",
-      "ADR;TYPE=WORK:"+["",a.zusatz,a.strasse,a.ort,"",a.plz,country].map(esc).join(";")];
-    if (/^[A-Za-z]{2}$/.test(country)) lines.push("X-ABADR:"+country.toLowerCase());
-    if (a.email) lines.push("EMAIL;TYPE=INTERNET,WORK:"+esc(a.email));
-    if (a.telefon) lines.push("TEL;TYPE=WORK,VOICE:"+esc(a.telefon));
-    lines.push("END:VCARD");
-    const encoder=new TextEncoder(), result=[];
-    for (const line of lines) {
-      let part="", size=0;
-      for (const ch of line) {
-        const n=encoder.encode(ch).length;
-        if (size+n>75) { result.push(part); part=" "; size=1; }
-        part+=ch; size+=n;
-      }
-      result.push(part);
-    }
-    const label=Array.from(name.replace(/[<>:"/\\|?*]/g,"_")).slice(0,48).join("");
-    return new File([result.join("\r\n")+"\r\n"],text("Kontakt - ","Contact - ")+label+".vcf",{type:"text/vcard"});
-  }
   async function cardFromXml(file) {
+    const a=await addressFromXml(file);
+    return a ? window.kontaktExport.file(a,"apple",sprache==="en") : null;
+  }
+  async function addressFromXml(file) {
     const xml=new Uint8Array(await file.arrayBuffer());
     const {root}=leseArchivDokument(xml,()=>Error("XML"));
     const ram="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100";
@@ -10477,27 +10759,31 @@ window.invoicePocket = (() => {
       const party=agg(agg(root,"AccountingCustomerParty"),"Party");
       if (!party) return null;
       const ad=agg(party,"PostalAddress"), ct=agg(party,"Contact");
-      return card({name:basic(agg(party,"PartyLegalEntity"),"RegistrationName") || basic(agg(party,"PartyName"),"Name"),
+      const endpoint=party.getElementsByTagNameNS(urn+"CommonBasicComponents-2","EndpointID")[0];
+      return {name:basic(agg(party,"PartyLegalEntity"),"RegistrationName") || basic(agg(party,"PartyName"),"Name"),
         strasse:basic(ad,"StreetName"),zusatz:basic(ad,"AdditionalStreetName"),ort:basic(ad,"CityName"),
         plz:basic(ad,"PostalZone"),land:basic(agg(ad,"Country"),"IdentificationCode"),
-        email:basic(ct,"ElectronicMail"),telefon:basic(ct,"Telephone")});
+        email:basic(ct,"ElectronicMail") || (endpoint?.getAttribute("schemeID")==="EM" ? endpoint.textContent.trim() : ""),
+        telefon:basic(ct,"Telephone")};
     }
     const field=(tag,source=k)=>source?.getElementsByTagNameNS(ram,tag)[0];
     const v=(tag,source)=>field(tag,source)?.textContent.trim() || "";
     const addr=field("PostalTradeAddress");
-    return card({name:v("Name"),zusatz:v("LineTwo",addr),strasse:v("LineOne",addr),
+    const endpoint=field("URIID",field("URIUniversalCommunication")||null);
+    return {name:v("Name"),zusatz:v("LineTwo",addr),strasse:v("LineOne",addr),
       ort:v("CityName",addr),plz:v("PostcodeCode",addr),land:v("CountryID",addr),
-      email:v("URIID",field("EmailURIUniversalCommunication")||null),telefon:v("CompleteNumber")});
+      email:v("URIID",field("EmailURIUniversalCommunication")||null) ||
+        (endpoint?.getAttribute("schemeID")==="EM" ? endpoint.textContent.trim() : ""),
+      telefon:v("CompleteNumber",field("TelephoneUniversalCommunication")||null)};
   }
   for (const [id,read,target] of [["invoiceVcard",adressForm,"adressAutoStatus"],["bookVcard",adressAuswahl,"adressStatus"]]) {
     $(id).onclick=()=>{
       try {
-        download(card(read()));
-        adressMeldung(target,"Kontaktkarte zum Speichern übergeben.","Contact card sent for saving.");
+        window.kontaktExport.open(read(),sprache==="en");
       } catch (error) { $(target).textContent=error.message; }
     };
   }
-  return {present,store,contact,download,cardFromXml,fallback,rows,bytes,save,same,shelf};
+  return {present,store,contact,download,cardFromXml,addressFromXml,fallback,rows,bytes,save,same,shelf};
 })();
 
 const zielBereit = ladeZiel();

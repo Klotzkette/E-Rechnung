@@ -114,7 +114,18 @@ def _details(cert, fingerprint, state):
             'algorithm': cert.public_key.algorithm.upper()}
 
 
-def signing_options(module_path, *, overview=None):
+def pin_issue(flags, definitions):
+    """Der dringendste Hinweis je Karte, sowohl beim Prüfen als auch vor der Freigabe."""
+    for flag, code in ((definitions.USER_PIN_LOCKED, 'pin-locked'),
+                       (definitions.USER_PIN_FINAL_TRY, 'pin-final'),
+                       (definitions.USER_PIN_TO_BE_CHANGED, 'pin-change'),
+                       (getattr(definitions, 'USER_PIN_COUNT_LOW', 0x10000), 'pin-low')):
+        if flags & flag:
+            return code
+    return None
+
+
+def signing_options(module_path, *, overview=None, issues=None):
     """Lesend prüfen. Für Diagnose und Freigabe gelten dieselben Kriterien.
 
     Die Zertifikate bleiben im lokalen Prozess. protected_signer wiederholt
@@ -122,6 +133,8 @@ def signing_options(module_path, *, overview=None):
     """
     if not module_path:
         return 'none', []
+    if issues is None:
+        issues = set()
     try:
         path = Path(module_path)
         if not path.is_absolute() or str(path).startswith(('//', '\\\\')):
@@ -143,12 +156,19 @@ def signing_options(module_path, *, overview=None):
             candidates = (card.available_certificates(path, inactive=inactive)
                           if overview is not None else card.available_certificates(path))
             protected = [c for c in candidates if c.protected]
+            if len(protected) < len(candidates):
+                issues.add('no-protected-path')
+            if not candidates and not inactive:
+                issues.add('no-public-certificate')
+            for _, _, state in inactive:
+                issues.add(state if state in ('expired', 'future') else 'incomplete')
             # Der Signierer kann pro Token und Schlüssel-ID nur genau
             # ein öffentlich sichtbares Zertifikat eindeutig auswählen.
             matches = Counter((c.binding, c.key_id) for c in candidates)
             usable = []
             for choice in protected:
                 if matches[choice.binding, choice.key_id] != 1:
+                    issues.add('ambiguous')
                     continue
                 slot = slots.get(choice.binding[1])
                 if slot is None:
@@ -157,18 +177,23 @@ def signing_options(module_path, *, overview=None):
                 if card._binding(path, token) != choice.binding:
                     return 'error', []
                 if not token.flags & card.F.PROTECTED_AUTHENTICATION_PATH:
+                    issues.add('no-protected-path')
                     continue
-                if token.flags & (card.F.USER_PIN_LOCKED | card.F.USER_PIN_FINAL_TRY |
-                                  card.F.USER_PIN_TO_BE_CHANGED):
+                problem = pin_issue(token.flags, card.F)
+                if problem:
+                    issues.add(problem)
                     continue
                 try:
                     card._mechanism(slot, choice.cert.public_key.algorithm)
                 except card.CardError:
+                    issues.add('no-sign-mechanism')
                     continue
                 usable.append(choice)
             # Ein Fingerabdruck darf keine zwei verschiedenen Karten bezeichnen.
             if len(usable) > 1:
                 counts = Counter(c.fingerprint for c in usable)
+                if len(counts) != len(usable):
+                    issues.add('ambiguous')
                 usable = [c for c in usable if counts[c.fingerprint] == 1]
             if overview is not None:
                 allowed = {(c.fingerprint, c.binding, c.key_id) for c in usable}
@@ -201,8 +226,11 @@ def scan_readers(module_path=None):
     except Exception:
         pcsc, readers = 'error', []
     overview = []
-    module, choices = signing_options(module_path, overview=overview)
+    issues = set()
+    module, choices = signing_options(module_path, overview=overview, issues=issues)
     result = {'readers': readers, 'pcsc': pcsc, 'module': module, 'certificates': len(choices)}
+    if issues:
+        result['issues'] = sorted(issues)
     if overview:
         result['options'] = overview
     return result

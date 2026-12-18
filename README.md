@@ -4,6 +4,10 @@
 
 ## Herunterladen und starten
 
+**[Windows x64 mit Kartenstart herunterladen (ZIP)](https://github.com/Klotzkette/E-Rechnung/releases/latest/download/E-Rechnung-Signatur.zip)**
+
+Entpacken Sie die komplette ZIP in einen neuen lokalen Ordner und öffnen Sie **Kartenstart.cmd** per Doppelklick. Python und alle benötigten Python-Pakete sind enthalten. Die Einrichtung läuft offline ohne Administratorrechte. Der Kartenleser braucht seinen Windows-Treiber. Zum Signieren benötigen Sie eine geeignete Signaturkarte und entweder SecSigner mit Web-Run oder ein eingerichtetes PKCS#11-Modul des Kartenanbieters.
+
 **[HTML-Datei herunterladen](https://github.com/Klotzkette/E-Rechnung/releases/latest/download/E-Rechnung.html)**
 
 1. Legen Sie auf dem Desktop einen eigenen Ordner an. Speichern Sie `E-Rechnung.html` darin und öffnen Sie die Datei per Doppelklick. Das Formular läuft lokal im Browser, auch ohne Internet.
@@ -43,15 +47,19 @@ Prüfen Sie die Meldung nach dem Finalisieren. Wenn die App den lokalen Speicher
 
 ### PDF digital signieren
 
-**[Formular mit Kartenstart herunterladen (ZIP)](https://github.com/Klotzkette/E-Rechnung/releases/download/v3.5/E-Rechnung-Signatur.zip)** · [Anleitung zu Kartenleser, SecSigner und DATA Boreum](Signatur/Anleitung.txt)
+**[Formular mit Kartenstart herunterladen (ZIP)](https://github.com/Klotzkette/E-Rechnung/releases/download/v3.6/E-Rechnung-Signatur.zip)** · [Anleitung zu Kartenleser, SecSigner und DATA Boreum](Signatur/Anleitung.txt)
 
 Der Signaturbereich steht rechts unter der Rechnungsvorschau, auf kleinen Bildschirmen unter der Vorschau. Die Funktion ist optional und experimentell. Ohne Zusatzinstallation können Sie über **PDF digital signieren → Extern signieren** ein leeres PDF-Signaturfeld vorbereiten. Wählen Sie **Unsichtbar** oder verschieben Sie den Rahmen in der Vorschau auf eine freie Stelle. Eine Datei mit **UNSIGNIERT** im Namen müssen Sie anschließend in einer Signaturanwendung signieren.
 
 #### Kartenstart unter Windows
 
-1. Entpacken Sie die ZIP vollständig in einen neuen, kurzen lokalen Ordner. Der automatische Start ist für Windows x64 gedacht. Wenn noch kein Python installiert ist, installieren Sie [Python 3.14 x64](https://www.python.org/downloads/windows/) mit dem Windows-Launcher.
-2. Schließen Sie den Leser an, stecken Sie die Karte ein und öffnen Sie **`Kartenstart.cmd`** neben der HTML-Datei. Lassen Sie das Fenster geöffnet. Der Helfer sucht ein geeignetes Python (3.12 ab 3.12.4, 3.13 oder 3.14). Findet er nur eine ältere Version ab 3.8 oder eine zu neue Version, lädt er eine geprüfte Python-3.14.11-Kopie von NuGet in den Formularordner. Die vorhandene Installation bleibt erhalten. Die Signaturpakete kommen beim ersten Start von PyPI. Der Helfer prüft die SHA-256-Werte und die benötigten Importe, bevor er das Formular öffnet.
-3. Erstellen Sie Ihre Rechnung und starten Sie den PDF-Export. Ohne eingerichtetes Kartenmodul ist SecSigner Web-Run voreingestellt. Klicken Sie auf **SecSigner öffnen**, prüfen Sie den Auftrag und geben Sie ihn dort frei. Eine erkannte Karte garantiert keine QES. Geben Sie die PIN niemals im Formular oder im Konsolenfenster ein. Beenden Sie den Helfer nach der Arbeit mit **Strg+C**.
+1. Laden Sie die Datei **E-Rechnung-Signatur.zip** aus der Veröffentlichung herunter. Der automatisch erzeugte GitHub-Quellcode enthält keine Windows-Laufzeit. Wählen Sie **Alle extrahieren** und einen neuen kurzen lokalen Pfad, z. B. `C:\Rechnung`. Bewahren Sie bestehende Daten getrennt auf.
+2. Schließen Sie den Leser an, stecken Sie die Karte ein und öffnen Sie **Kartenstart.cmd**. Lassen Sie das Fenster geöffnet. Der erste Start richtet eine eigene Umgebung unter `Signatur\.sec-env` ein. Die Dateien werden auf Vollständigkeit und Integrität geprüft. Die lokale Python-Installation des Rechners bleibt unberührt.
+3. Klicken Sie unter der Vorschau auf **Leser und Karte prüfen**. Sie sehen den Status des PC/SC-Dienstes, der Karte, der verfügbaren Signaturzertifikate im direkten Modus und der Windows-Dateizuordnung für SecSigner Web-Run. **Diagnose kopieren** übernimmt nur technische Statuswerte und Anzahlen. Die Erkennung einer Karte oder einer Dateizuordnung allein bestätigt keine QES.
+4. Über **PDF signieren** können Sie eine vorhandene PDF öffnen oder eine Rechnung vorbereiten. Prüfen Sie beim Web-Run die Datei und das aktuelle Signaturzertifikat in SecSigner. Falls Windows die Datei `.secsignerwr` nicht zuordnen kann, wählen Sie **Auftrag herunterladen** und öffnen Sie diesen direkt in SecSigner. Die Auftragsdatei enthält das Dokument. Löschen Sie die Arbeitskopie nach dem Vorgang.
+5. Beim direkten Kartenweg bestätigen Sie genau einen Auftrag im Kartenstart-Fenster und geben die PIN am geschützten Leser ein. Bei Hinweisen auf wenige PIN-Versuche bitte aufhören und den PIN-Status mit der Herstellersoftware klären. Geben Sie die PIN nie im Formular oder im Konsolenfenster ein.
+
+Die Installation erfolgt offline. Je nach Verfahren können Signatursoftware und Zeitstempeldienst eigene Netzwerkverbindungen benötigen. Bei Fehlern lässt sich im entpackten Ordner in der Windows-Eingabeaufforderung `Kartenstart.cmd pruefen` ausführen. Der Test prüft die lokale Umgebung und meldet den Status der Schnittstellen, ohne zu signieren.
 
 **Optional direkt aus der HTML starten.** Eine normale Webseite kann den PC/SC-Dienst von Windows nicht direkt ansprechen. Öffnen Sie einmal `Signatur\Startknopf-einrichten.cmd`, prüfen Sie den Pfad und bestätigen Sie mit **JA**. Klicken Sie künftig vor dem Ausfüllen auf **Kartenstart öffnen**. Der Link öffnet das Formular in einem neuen Tab. Eingaben aus dem alten Tab bleiben dort. Die Verknüpfung gilt für Ihr Windows-Konto. Andere Webseiten können den Start anfragen. Der Link übergibt keine Daten. Jede Signatur erfordert eine Freigabe. Mit `Signatur\Startknopf-entfernen.cmd` entfernen Sie die Verknüpfung.
 
@@ -99,6 +107,17 @@ Je nach Browser müssen Sie beim nächsten Öffnen die Freigabe bestätigen. Üb
 In der Voreinstellung verwendet das Formular das ZUGFeRD-Profil EN 16931. Sind auch die Zusatzangaben für XRechnung vollständig, bettet es die XRechnungs-XML in die PDF ein. Das aktive Profil steht oben im Formular. Mit **Nur XML speichern** können Sie die Rechnungsdaten auch einzeln herunterladen. Verlangt der Empfänger ausdrücklich eine XRechnung, wählen Sie **Nur XRechnung (XML)**. In dieser Einstellung prüft das Formular die erforderlichen Zusatzangaben vor der Ausgabe.
 
 Mit **Übersendungs-E-Mail** erstellen Sie einen Nachrichtentext in der Rechnungssprache. Er übernimmt die Anrede, das Rechnungsdatum, das Format und, falls vorhanden, die Empfängeradresse. Prüfen und bearbeiten Sie den Text, kopieren Sie ihn oder öffnen Sie ihn im E-Mail-Programm. Hängen Sie dort die angegebene PDF- oder XML-Datei an und senden Sie die Nachricht selbst.
+
+### Kontakte exportieren
+
+Klicken Sie beim Empfänger, im Adressbuch oder bei einer gespeicherten Rechnung auf die Kontaktfunktion und wählen Sie das Ziel. Prüfen Sie bei Firmen die Aufteilung von Personenname und Organisation.
+
+- **iPhone** benötigt eine vCard (.vcf). Öffnen oder teilen Sie die Datei und wählen Sie „Neuen Kontakt erstellen“.
+- **Klassisches Outlook für Windows** kann die eigene Outlook-vCard öffnen. Wählen Sie anschließend „Speichern und schließen“.
+- **Neues Outlook** importiert eine CSV-Datei in **Personen → Kontakte verwalten → Kontakte importieren**. Wählen Sie die Outlook-Spalten passend zur Sprache der Oberfläche.
+- **Google Kontakte** importiert die Google-CSV oder die vCard über **Importieren**. Die Kontakte sind danach auch in Gmail verfügbar.
+
+Speichern Sie die CSV direkt aus dem Formular und importieren Sie sie ohne erneutes Speichern in Excel. So bleiben Telefonnummern, führende Nullen und Umlaute erhalten.
 
 ### Adressen wiederverwenden
 
@@ -149,8 +168,16 @@ Die ELSTER-Ansicht dient der Sichtprüfung. Für eine technische Prüfung eignen
 
 </details>
 
+## Paket prüfen und bauen
+
+Vergleichen Sie vor dem Entpacken `Get-FileHash .\E-Rechnung-Signatur.zip -Algorithm SHA256` in PowerShell mit `SHA256SUMS.txt` derselben Veröffentlichung. Verwenden Sie einen Ordner, den nur Sie ändern können. Die Integritätsprüfung im entpackten Paket erkennt beschädigte Dateien. Sie ersetzt die Prüfung der heruntergeladenen ZIP nicht.
+
+Für die Entwicklung baut `python3 scripts/signaturpaket.py` das Paket. Nur beim Bau lädt das Skript die in `scripts/windows-x64.json` festgelegten Originaldateien herunter und prüft Größe und SHA-256. Mit `--offline ORDNER` verwendet es die Originaldateien aus einem lokalen Verzeichnis. Auf einem Windows-x64-Testrechner prüft `pwsh -File test/WindowsTest.ps1` die ZIP in einem temporären Verzeichnis ohne System-Python im Suchpfad.
+
 ## Lizenz
 
 Für den eigenen Formularcode und den lokalen Kartenstart können Sie zwischen [MIT](LICENSE-MIT) und [Apache 2.0](LICENSE-APACHE) wählen (`MIT OR Apache-2.0`). Beide Lizenztexte stehen auch im Quelltext der HTML-Datei. Für separat installierte Python-Pakete und Signaturprogramme gelten deren jeweilige Lizenzen.
 
 Die eingebetteten Schriften „Rechnung Serif“ und „Rechnung Sans“ basieren auf Liberation Serif und Liberation Sans. Beide stehen unter der SIL Open Font License 1.1. Die Copyright-Vermerke und den Lizenztext finden Sie im Formular unter „Schrift und Lizenz“. Das eingebettete sRGB-Farbprofil trägt den Vermerk „No copyright, use freely“. [Lizenzhinweise zu früheren Veröffentlichungen](https://github.com/Klotzkette/E-Rechnung/blob/4db1685fd874f2351e1139c4673ad800445be3aa/README.md#lizenz)
+
+Die enthaltenen Fremdkomponenten unterliegen ihren eigenen Lizenzen. Die ZIP enthält [Hinweise zu Drittanbietern](Signatur/DRITTANBIETER.txt), die Lizenzen der Windows-Laufzeit und der Python-Pakete sowie Quellarchive unter `Signatur/Quellen`.

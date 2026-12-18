@@ -20,9 +20,11 @@ from urllib.parse import urlsplit
 import webbrowser
 
 FORM_NAME = 'E-Rechnung.html'
-HTML_DIGEST = '3f4c0cfca351c85060a437d56bb71fa5da19a4ef24b7b50c98f5889905062093'
+HTML_DIGEST = 'ae816b42f28a19aeae78e1e056007f3472288b26c31fdf5628b721481d90bc3b'
 MAX_PDF = 32 * 1024 * 1024
-MAX_FORM = 48 * 1024 * 1024
+MAX_FORM = 96 * 1024 * 1024
+MAX_DETACHED_FORM = 4 * 1024 * 1024
+MAX_CLIENTS = 12
 
 
 class Hinweis(Exception):
@@ -35,6 +37,7 @@ class _Auftrag:
     deadline: float
     original: bytes = b''
     state: str = 'creating'
+    failure: int = 0
     signed: bytes = b''
     style: str = ''
     generic: bool = False
@@ -45,12 +48,38 @@ class _Auftrag:
 
     def close(self):
         if self.temporary is not None:
-            self.temporary.cleanup()
+            folder = self.temporary
             self.temporary = None
+            try:
+                folder.cleanup()
+            except OSError:
+                # Eine gesperrte Datei darf den lokalen Server nicht beenden.
+                print('Temporäre Auftragsdatei konnte nicht vollständig entfernt werden.')
 
 
 class _Server(ThreadingHTTPServer):
     allow_reuse_address = False
+
+    def __init__(self, *args, **kwargs):
+        self._slots = threading.BoundedSemaphore(MAX_CLIENTS)
+        super().__init__(*args, **kwargs)
+
+    def process_request(self, request, client_address):
+        # Auch Verbindungen ohne vollständige HTTP-Kopfzeilen belegen einen Platz.
+        if not self._slots.acquire(blocking=False):
+            self.shutdown_request(request)
+            return
+        try:
+            super().process_request(request, client_address)
+        except Exception:
+            self._slots.release()
+            raise
+
+    def process_request_thread(self, request, client_address):
+        try:
+            super().process_request_thread(request, client_address)
+        finally:
+            self._slots.release()
 
     def get_request(self):
         conn, peer = super().get_request()
@@ -90,6 +119,9 @@ def make_server(html: bytes, css: bytes, sign_callback=None, tsa_enabled=False, 
                 job = None
 
     class Handler(BaseHTTPRequestHandler):
+        def version_string(self):
+            return 'E-Rechnung'
+
         def log_message(self, *args):
             pass
 
@@ -120,6 +152,7 @@ def make_server(html: bytes, css: bytes, sign_callback=None, tsa_enabled=False, 
             values = self.headers.get_all
             return (
                 self.client_address[0] == '127.0.0.1'
+                and self.request_version in ('HTTP/1.0', 'HTTP/1.1')
                 and values('Host') == [host]
                 and values('Origin') in (None, [origin])
                 and values('Referer') in (None, [origin + prefix])
@@ -132,6 +165,8 @@ def make_server(html: bytes, css: bytes, sign_callback=None, tsa_enabled=False, 
             nonlocal job
             if not self.allowed() or self.headers.get_all('Content-Length') not in (None, ['0']):
                 return self.send_error(403)
+            if webrun and self.path == '/secsigner-fertig':
+                return self.reply(200, 'Rückgabe beendet. Bitte das Ergebnis im Rechnungsformular prüfen.')
             if self.path == prefix:
                 return self.reply(200, page, 'text/html; charset=utf-8')
             if webrun:
@@ -141,8 +176,14 @@ def make_server(html: bytes, css: bytes, sign_callback=None, tsa_enabled=False, 
                         if job is None:
                             response = (422, 'Der Auftrag wurde abgebrochen, ist abgelaufen oder nicht vorhanden.')
                         elif job.state == 'failed':
+                            messages = {
+                                408: 'Zeitüberschreitung bei der Rückgabe von SecSigner.',
+                                413: 'Die Rückgabe ist zu groß. Bitte kleinere PDF oder separate Signatur wählen.',
+                                415: 'Unerwartetes Rückgabeformat. SecSigner Web-Run und Ausgabeformat prüfen.',
+                            }
+                            response = (422, messages.get(job.failure,
+                                'SecSigner-Rückgabe ungültig. Signaturformat und unveränderte PDF prüfen.'))
                             job = None
-                            response = (422, 'Die Rückgabe von SecSigner konnte nicht geprüft werden.')
                         elif job.state == 'done':
                             response = (200, job.signed, 'application/pkcs7-signature' if job.detached else 'application/pdf')
                             job = None
@@ -174,6 +215,7 @@ def make_server(html: bytes, css: bytes, sign_callback=None, tsa_enabled=False, 
             return bytes(buffer)
 
         def new_job(self, current, pdf, style):
+            nonlocal job
             try:
                 from webjob import request_bytes
                 if current.generic:
@@ -194,7 +236,16 @@ def make_server(html: bytes, css: bytes, sign_callback=None, tsa_enabled=False, 
                     current.state = 'waiting'
             if not active:
                 return self.reply(422, 'Auftrag abgebrochen oder abgelaufen.')
-            self.reply(200, payload, 'application/octet-stream')
+            try:
+                self.reply(200, payload, 'application/octet-stream')
+            except OSError:
+                # Der Browser konnte den Auftrag nicht übernehmen. Wiederholungen
+                # dürfen weder zehn Minuten warten noch einen Folgeauftrag löschen.
+                with job_lock:
+                    if job is current and current.state == 'waiting':
+                        current.close()
+                        job = None
+                raise
 
         def receive_result(self):
             expire()
@@ -219,7 +270,7 @@ def make_server(html: bytes, css: bytes, sign_callback=None, tsa_enabled=False, 
                     status = 415
                 elif len(sizes) != 1 or not re.fullmatch('[1-9][0-9]{0,9}', sizes[0]):
                     status = 400
-                elif int(sizes[0]) > MAX_FORM:
+                elif int(sizes[0]) > (MAX_DETACHED_FORM if current.detached else MAX_FORM):
                     status = 413
                 else:
                     raw = self.read_body(int(sizes[0]))
@@ -249,6 +300,7 @@ def make_server(html: bytes, css: bytes, sign_callback=None, tsa_enabled=False, 
                     current.close()
                     current.original = b''
                     current.signed = signed if status == 200 else b''
+                    current.failure = status
                     current.state = 'done' if status == 200 else 'failed'
             self.reply(status, 'OK' if status == 200 else 'Rückgabe abgelehnt.')
 
@@ -261,6 +313,9 @@ def make_server(html: bytes, css: bytes, sign_callback=None, tsa_enabled=False, 
             try:
                 from reader import scan_readers
                 result = scan_readers(module_path)
+                if sys.platform == 'win32' and webrun:
+                    from desktop import secsigner_status
+                    result['secsigner'] = secsigner_status()
             except Exception:
                 return self.send_error(503)
             finally:
@@ -285,10 +340,9 @@ def make_server(html: bytes, css: bytes, sign_callback=None, tsa_enabled=False, 
             except Exception:
                 return self.reply(422, 'Bitte den Auftrag manuell in SecSigner öffnen.')
             with job_lock:
-                if job is current and job.state == 'waiting':
-                    current.temporary = folder
-                else:
-                    folder.cleanup()
+                current.temporary = folder
+                if job is not current or current.state != 'waiting':
+                    current.close()
             self.reply(200, 'OK')
 
         def handoff_to_boreum(self):
@@ -521,8 +575,12 @@ def _validate_invoice(pdf, style, display):
 def _run(server):
     with server:
         print('Lokale Sitzung. Dieses Fenster geöffnet lassen. Mit Strg+C beenden.')
-        print('Private Sitzungsadresse, bitte nicht weitergeben:', server.url)
-        webbrowser.open(server.url, new=2)
+        try:
+            opened = webbrowser.open(server.url, new=2)
+        except (OSError, webbrowser.Error):
+            opened = False
+        if not opened:
+            print('Browser bitte manuell öffnen. Private Sitzungsadresse nicht weitergeben:', server.url)
         server.serve_forever()
 
 
@@ -570,7 +628,7 @@ def _automatic_mode(module):
         try:
             env = Path(__file__).resolve().parent / '.sec-env'
             if (not (sys.stdin and sys.stdin.isatty())
-                    or not (env / 'karte-v35-bereit.txt').is_file() or not env.samefile(sys.prefix)):
+                    or not (env / 'karte-v36-bereit.txt').is_file() or not env.samefile(sys.prefix)):
                 raise ValueError
             module = _trusted_module(module)
         except (ValueError, OSError, RuntimeError):
