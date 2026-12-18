@@ -20,7 +20,7 @@ from urllib.parse import urlsplit
 import webbrowser
 
 FORM_NAME = 'E-Rechnung.html'
-HTML_DIGEST = '6eb916ce462808f4af89d8b6b4295d56253ffe276349222386cb30d7a33eca70'
+HTML_DIGEST = '443c796ffce88fab00c28cdd853d36148987da702a3a0b7cd657e6cd48ca758d'
 MAX_PDF = 32 * 1024 * 1024
 MAX_FORM = 48 * 1024 * 1024
 
@@ -37,6 +37,9 @@ class _Auftrag:
     state: str = 'creating'
     signed: bytes = b''
     style: str = ''
+    generic: bool = False
+    detached: bool = False
+    field: str = 'Unterschrift'
     opened: bool = False
     temporary: object = None
 
@@ -141,7 +144,7 @@ def make_server(html: bytes, css: bytes, sign_callback=None, tsa_enabled=False, 
                             job = None
                             response = (422, 'Die Rückgabe von SecSigner konnte nicht geprüft werden.')
                         elif job.state == 'done':
-                            response = (200, job.signed, 'application/pdf')
+                            response = (200, job.signed, 'application/pkcs7-signature' if job.detached else 'application/pdf')
                             job = None
                         else:
                             response = (202, 'SecSigner wird ausgeführt.')
@@ -173,8 +176,14 @@ def make_server(html: bytes, css: bytes, sign_callback=None, tsa_enabled=False, 
         def new_job(self, current, pdf, style):
             try:
                 from webjob import request_bytes
-                _validate_invoice(pdf, style, display=False)
-                payload = request_bytes(pdf, style, origin + current.path)
+                if current.generic:
+                    from genericsign import inspect_pdf, prepared_field_name
+                    inspect_pdf(pdf)
+                    if not current.detached:
+                        current.field = prepared_field_name(pdf)
+                else:
+                    _validate_invoice(pdf, style, display=False)
+                payload = request_bytes(pdf, style, origin + current.path, current.field, current.detached)
             except Exception:
                 return self.reply(422, 'Rechnung oder Signaturfeld für SecSigner nicht verwendbar.')
             with job_lock:
@@ -216,8 +225,16 @@ def make_server(html: bytes, css: bytes, sign_callback=None, tsa_enabled=False, 
                     raw = self.read_body(int(sizes[0]))
                     if len(raw) != int(sizes[0]):
                         raise ValueError
-                    signed = webrun_callback(current.original, raw)
-                    if not isinstance(signed, bytes) or not signed.startswith(b'%PDF-'):
+                    if current.detached:
+                        from webjob import detached_result
+                        signed = detached_result(current.original, raw)
+                    elif current.generic:
+                        from webjob import result_bytes
+                        from genericsign import verify_external
+                        signed = result_bytes(current.original, raw, verifier=verify_external)
+                    else:
+                        signed = webrun_callback(current.original, raw)
+                    if not isinstance(signed, bytes) or (not current.detached and not signed.startswith(b'%PDF-')):
                         raise ValueError
                     status = 200
             except TimeoutError:
@@ -262,7 +279,7 @@ def make_server(html: bytes, css: bytes, sign_callback=None, tsa_enabled=False, 
                     return self.send_error(409)
                 current.opened = True
                 # Keine vom Browser vorgegebenen Dateinamen, Ziele oder Programmparameter.
-                payload = request_bytes(current.original, current.style, origin + current.path)
+                payload = request_bytes(current.original, current.style, origin + current.path, current.field, current.detached)
             try:
                 folder = open_request(payload)
             except Exception:
@@ -296,6 +313,45 @@ def make_server(html: bytes, css: bytes, sign_callback=None, tsa_enabled=False, 
                 busy.release()
             self.answer_json(response)
 
+        def document_view(self, kind):
+            """Keine Dateinamen oder Pfade vom Browser. Nur die angezeigten Bytes verwenden."""
+            h = self.headers
+            if (h.get_all('Content-Type') != ['application/pdf'] or
+                    len(h.get_all('Content-Length', [])) != 1 or
+                    not re.fullmatch('[1-9][0-9]{0,8}', h['Content-Length']) or
+                    int(h['Content-Length']) > MAX_PDF):
+                return self.send_error(400)
+            if not busy.acquire(blocking=False):
+                return self.send_error(409)
+            try:
+                blob = self.read_body(int(h['Content-Length']))
+                if len(blob) != int(h['Content-Length']) or not blob.startswith(b'%PDF-'):
+                    return self.send_error(400)
+                if h.get_all('X-Doc-Hash') != [hashlib.sha256(blob).hexdigest()]:
+                    return self.send_error(409)
+                from genericsign import inspect_pdf, prepare_pdf
+                if kind == 'inspect':
+                    return self.answer_json(inspect_pdf(blob))
+                if kind == 'render':
+                    from preview_pdf import render
+                    number = _page_number(h)
+                    return self.reply(200, render(blob, number), 'image/png')
+                if kind == 'prepare':
+                    style = h.get('X-Sign-Style')
+                    if (style not in ('hidden','name','date','time')
+                            or h.get_all('X-Sign-Style') != [style]):
+                        return self.send_error(400)
+                    prepared = prepare_pdf(blob, style, _page_number(h), _box(h,style))
+                    if len(prepared) > MAX_PDF or not prepared.startswith(blob):
+                        return self.send_error(422)
+                    return self.reply(200, prepared, 'application/pdf')
+                return self.send_error(404)
+            except Exception:
+                return self.reply(422, 'PDF nicht lesbar oder für diese Aktion ungeeignet. '
+                                  'Bitte Schutz, Seitenformat, vorhandene Signaturen und Kartenstart prüfen.')
+            finally:
+                busy.release()
+
         def do_POST(self):
             nonlocal job
             h = self.headers
@@ -323,8 +379,11 @@ def make_server(html: bytes, css: bytes, sign_callback=None, tsa_enabled=False, 
                         job.close()
                     job = None
                 return self.reply(200, 'OK')
-            web_request = webrun and self.path == prefix + 'job'
-            if not web_request and not (self.path == prefix + 'card' and sign_callback):
+            if self.path in {prefix+'inspect', prefix+'render', prefix+'prepare'}:
+                return self.document_view(self.path[len(prefix):])
+            generic = self.path in (prefix+'document-job', prefix+'document-card')
+            web_request = webrun and self.path in (prefix+'job', prefix+'document-job')
+            if not web_request and not (self.path in (prefix+'card', prefix+'document-card') and sign_callback):
                 return self.send_error(404)
             if h.get_all('Content-Type') != ['application/pdf']:
                 return self.send_error(415)
@@ -335,6 +394,23 @@ def make_server(html: bytes, css: bytes, sign_callback=None, tsa_enabled=False, 
             if (style not in ('hidden', 'name', 'date', 'time') or lang not in ('de', 'en')
                     or stamp not in ('1', '0') or not re.fullmatch('[1-9][0-9]{0,9}', length)):
                 return self.send_error(400)
+            fingerprints = h.get_all('X-Card-Fingerprint', [])
+            if fingerprints and (web_request or len(fingerprints) != 1
+                                 or not re.fullmatch('[a-f0-9]{64}', fingerprints[0])):
+                return self.send_error(400)
+            fingerprint = fingerprints[0] if fingerprints else None
+            detached = False
+            if generic:
+                try:
+                    formats = h.get_all('X-Doc-Format')
+                    if formats not in (['pades'], ['cades']):
+                        raise ValueError
+                    detached = formats == ['cades']
+                    if detached and (style != 'hidden' or stamp != '0'):
+                        raise ValueError
+                    spec = (detached, _page_number(h), _box(h,style))
+                except ValueError:
+                    return self.send_error(400)
             if stamp == '1' and (web_request or not tsa_enabled):
                 return self.reply(400, 'Es ist kein Zeitstempeldienst eingerichtet.')
             if int(length) > MAX_PDF:
@@ -354,17 +430,25 @@ def make_server(html: bytes, css: bytes, sign_callback=None, tsa_enabled=False, 
                     data = self.read_body(int(length))
                 except TimeoutError:
                     return self.send_error(408)
-                if len(data) != int(length) or not data.startswith(b'%PDF-1.7'):
+                if generic and h.get_all("X-Doc-Hash") != [hashlib.sha256(data).hexdigest()]:
+                    return self.send_error(409)
+                if len(data) != int(length) or not data.startswith(b'%PDF-' if generic else b'%PDF-1.7'):
                     return self.reply(400, 'Das Rechnungs-PDF ist unvollständig oder ungültig.')
                 if web_request:
+                    current.generic, current.detached = generic, detached
                     return self.new_job(current, data, style)
                 try:
-                    result = sign_callback(data, style, lang, stamp == '1')
+                    options = {}
+                    if fingerprint:
+                        options['fingerprint'] = fingerprint
+                    if generic:
+                        options['spec'] = spec
+                    result = sign_callback(data, style, lang, stamp == '1', **options)
                 except Hinweis as exc:
                     return self.reply(422, str(exc))
                 except Exception:
                     return self.reply(500, 'Signatur fehlgeschlagen. Bitte das lokale Fenster prüfen.')
-                self.reply(200, result, 'application/pdf')
+                self.reply(200, result, 'application/pkcs7-signature' if detached else 'application/pdf')
             finally:
                 if current is not None:
                     with job_lock:
@@ -486,7 +570,7 @@ def _automatic_mode(module):
         try:
             env = Path(__file__).resolve().parent / '.sec-env'
             if (not (sys.stdin and sys.stdin.isatty())
-                    or not (env / 'karte-bereit.txt').is_file() or not env.samefile(sys.prefix)):
+                    or not (env / 'karte-v34-bereit.txt').is_file() or not env.samefile(sys.prefix)):
                 raise ValueError
             module = _trusted_module(module)
         except (ValueError, OSError, RuntimeError):
@@ -509,18 +593,25 @@ def _automatic_mode(module):
         return None
     print('Direkter Kartenmodus. Geeignete Signaturzertifikate:', status['certificates'])
     if status['certificates'] > 1:
-        print('Mehrere Signaturzertifikate. Bitte nur eine passende Karte verwenden.')
+        print('Mehrere Signaturzertifikate. Bitte im Formular eines auswählen.')
     return module
 
 
-def _certificate(module, automatic, signer_name):
+def _certificate(module, automatic, signer_name, fingerprint=None):
     from reader import signing_options
     status, choices = signing_options(module)
     if status != 'ready' or not choices:
         raise Hinweis('Kein geeignetes Signaturzertifikat mit geschützter PIN-Eingabe gefunden.')
+    # Nie auf ein anderes Zertifikat ausweichen, auch wenn nur noch eines da ist.
+    if fingerprint is not None:
+        if not isinstance(fingerprint, str) or not re.fullmatch('[a-fA-F0-9]{64}', fingerprint):
+            raise Hinweis('Ungültiger Zertifikat-Fingerabdruck.')
+        choices = [c for c in choices if c.fingerprint == fingerprint.lower()]
+        if len(choices) != 1:
+            raise Hinweis('Gewähltes Zertifikat nicht eindeutig verfügbar oder nicht mehr gültig. '
+                          'Bitte erneut prüfen und auswählen.')
     if automatic and len(choices) != 1:
-        raise Hinweis('Mehrere Signaturzertifikate gefunden. Bitte nur eine passende Karte verwenden '
-                      'oder in der Signatursoftware gezielt auswählen.')
+        raise Hinweis('Mehrere Signaturzertifikate gefunden. Bitte im Formular eines auswählen.')
     for i, choice in enumerate(choices, 1):
         print(f'[{i}]' if len(choices) > 1 else 'Signatur mit', _text(signer_name(choice.cert)),
               '·', choice.cert.public_key.algorithm.upper(), '·', _text(choice.token_label),
@@ -532,6 +623,57 @@ def _certificate(module, automatic, signer_name):
     if selected not in map(str, range(1, len(choices) + 1)):
         raise Hinweis('Zertifikatauswahl abgebrochen.')
     return choices[int(selected) - 1]
+
+
+
+
+def _page_number(headers):
+    v = headers.get_all('X-Doc-Page', [])
+    if len(v) != 1 or not re.fullmatch('0|[1-9][0-9]{0,2}', v[0]):
+        raise ValueError
+    return int(v[0])
+
+
+def _box(headers, style):
+    fields = headers.get_all('X-Doc-Box', [])
+    if style == 'hidden' and not fields:
+        return None
+    if style == 'hidden' or len(fields) != 1 or len(fields[0]) > 50:
+        raise ValueError
+    values = fields[0].split(',')
+    if len(values) != 2 or not all(re.fullmatch(r'[0-9]{1,6}(\.[0-9]{1,4})?', v) for v in values):
+        raise ValueError
+    return [float(v) for v in values] + [180, 46]
+
+
+def _accept_document(pdf, style, lang, stamp, fingerprint, spec, select, module, font, tsa):
+    from card import protected_signer
+    from genericsign import inspect_pdf, sign_pdf, detached
+    meta = inspect_pdf(pdf)
+    sidecar, page, box = spec
+    if page >= meta['count']:
+        raise Hinweis('Seite fehlt.')
+    if meta['locked'] and not sidecar:
+        raise Hinweis('Geschütztes PDF. Nur separate Signatur möglich.')
+    sheet = meta['pages'][page]
+    if box and (box[0] + box[2] > sheet['width'] or box[1] + box[3] > sheet['height']):
+        raise Hinweis('Das Feld liegt außerhalb der Seite.')
+    if stamp and sidecar:
+        raise Hinweis('Zeitstempel ist hier nur für die PDF-Signatur möglich.')
+    print('\nNeue Signaturanfrage für eine PDF-Datei mit', meta['count'], 'Seite(n)')
+    print('Verfahren:', 'CAdES, separate Datei' if sidecar else 'PAdES, eingebettet')
+    if not sidecar:
+        print('Anzeige:', style, 'Seite:', page + 1, 'Position:', box or 'unsichtbar')
+    print('PDF SHA-256:', hashlib.sha256(pdf).hexdigest())
+    choice = select(fingerprint)
+    print('Bitte Inhalt und Prüfwert mit der Vorschau vergleichen. Die Qualifikation wird nicht geprüft.')
+    if input('Genau diese Datei signieren? Zur einmaligen Freigabe JA eingeben: ').strip() != 'JA':
+        raise Hinweis('Freigabe abgebrochen.')
+    print('PIN nur direkt am Kartenleser eingeben.')
+    with protected_signer(module, choice) as signer:
+        if sidecar:
+            return detached(pdf, signer)
+        return sign_pdf(pdf, signer, style, font, lang, page, box, timestamper=tsa)
 
 
 def main():
@@ -607,7 +749,7 @@ def main():
     print('Geben Sie hier und im Browser niemals Ihre PIN ein.')
     module = args.modul or input('Absoluter Pfad zum PKCS#11-Modul: ').strip().strip('"')
 
-    def confirm(pdf, style, lang, stamp):
+    def confirm(pdf, style, lang, stamp, fingerprint):
         try:
             print('\nNeue Signaturanfrage für eine Rechnung')
             _validate_invoice(pdf, style, display=True)
@@ -616,7 +758,7 @@ def main():
         print('  PDF SHA-256  ', hashlib.sha256(pdf).hexdigest())
         print('  Anzeige      ', {'hidden': 'unsichtbar', 'name': 'Name', 'date': 'Name und Datum',
                                    'time': 'Name, Datum und Uhrzeit'}[style], '(' + lang + ')')
-        choice = _certificate(module, args.auto, signer_name)
+        choice = _certificate(module, args.auto, signer_name, fingerprint)
         tsa = None
         if stamp:
             print('Externer Zeitstempel über', url.netloc)
@@ -630,9 +772,17 @@ def main():
         with protected_signer(module, choice) as signer:
             return sign_document(pdf, signer, style, font, lang=lang, timestamper=tsa)
 
-    def sign(pdf, style, lang, stamp):
+    def sign(pdf, style, lang, stamp, fingerprint=None, spec=None):
         try:
-            result = confirm(pdf, style, lang, stamp)
+            if spec is not None:
+                def choose(fp):
+                    return _certificate(module, args.auto, signer_name, fp)
+                if stamp:
+                    print('Zeitstempel über', url.netloc, 'überträgt einen Prüfwert.')
+                result = _accept_document(pdf, style, lang, stamp, fingerprint, spec, choose,
+                                          module, font, Zeitdienst(tsa_url, https=True, timeout=15) if stamp else None)
+            else:
+                result = confirm(pdf, style, lang, stamp, fingerprint)
         except (CardError, Hinweis) as exc:
             print(_text(exc))
             raise Hinweis(_text(exc)) from None

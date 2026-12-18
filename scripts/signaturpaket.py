@@ -12,7 +12,7 @@ FILES = (
     "Signatur/boreum.py", "Signatur/card.py", "Signatur/desktop.py",
     "Signatur/karte.txt", "Signatur/pades.py", "Signatur/reader.py",
     "Signatur/requirements.txt", "Signatur/start.py", "Signatur/webauth.py",
-    "Signatur/webjob.py",
+    "Signatur/webjob.py", "Signatur/genericsign.py", "Signatur/preview_pdf.py",
 )
 
 

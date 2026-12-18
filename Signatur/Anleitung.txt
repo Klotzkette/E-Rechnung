@@ -50,6 +50,27 @@ Umständen nicht sichtbar. Daten bei Bedarf vorher sichern, den Rechnungsordner
 erneut wählen und lokale Daten importieren. Bei einer Aktualisierung das vollständige
 neue Paket verwenden. Der Helfer prüft die SHA-256-Summe der mitgelieferten HTML.
 
+PDF signieren · eigene Datei oder aus dem Formular
+--------------------------------------------------
+1. Im Kartenstart „PDF signieren“ öffnen. Eine vorhandene PDF auswählen oder
+   die Rechnung vorbereiten. Für § 127 die Erklärung im Formular aktivieren.
+   Rechnung und Erklärung gemeinsam, einzeln oder als gemeinsame PDF mit
+   zusätzlicher separater Erklärung auswählen. Auch die einzelne Erklärung
+   lässt sich aus ihrem eigenen Fenster signieren.
+2. Vorschau erstellen und alle Seiten prüfen. Unterstützt werden PDFs bis
+   32 MiB und 1.000 Seiten. Verschlüsselte Dateien, aktive Inhalte und nicht
+   sicher prüfbare Änderungen werden abgewiesen.
+3. Bei eingebetteter Signatur (PAdES) die Seite wählen. Das Feld lässt sich
+   verschieben. Sichtbar sind wahlweise Name, Datum und Uhrzeit. Für eine
+   unsichtbare Signatur die Anzeige abschalten. Die Darstellung in SecSigner
+   kann von der Vorschau abweichen.
+4. Alternativ eine separate Signatur wählen. In diesem Fall die unveränderte
+   PDF und die zugehörige .pdf.p7s-Datei zusammen speichern und weitergeben.
+5. Bei Bedarf den vorgeschlagenen Namen mit dem Zusatz _signiert ändern.
+   Zertifikat und Dokument prüfen, signieren und das Ergebnis speichern.
+   Unterstützte Browser können den ursprünglichen Ordner vorschlagen.
+   Für zwei PDFs jeden Auftrag einzeln prüfen, freigeben und speichern.
+
 A. SecSigner
 ------------
 Die installierte Ausgabe muss Web-Run unterstützen. „SecSigner · Web-Run“ wählen,
@@ -59,8 +80,10 @@ Die Rechnung in SecSigner vergleichen. Das qualifizierte Signaturzertifikat wäh
 und den Vorgang in der Signatursoftware freigeben. Die PIN niemals in die Webseite
 eingeben. Bei DGN-Karten der Generation 4 das ECC-Zertifikat verwenden.
 
-Für die Rückgabe hat der Auftrag zehn Minuten Zeit. Nur eine vollständige,
-inkrementell signierte PAdES-Datei im vorhandenen Feld „Unterschrift“ wird
+Für die Rückgabe hat der Auftrag zehn Minuten Zeit. Bei separater Signatur
+muss SecSigner eine technisch prüfbare CAdES-Datei liefern. Für die eingebettete
+Rechnungssignatur wird nur eine vollständige,
+inkrementell signierte PAdES-Datei im vorhandenen Feld „Unterschrift“
 übernommen. Die Prüfung kontrolliert die Signatur über das ganze Dokument, die
 unveränderten Eingabedaten und die eingebettete XML. Sie kann auch eine anderweitig
 gültige Datei abweisen, etwa wenn die Software ein neues Feld anlegt. Bei Abbruch
@@ -111,7 +134,10 @@ DLL-Pfad ohne Anführungszeichen. Danach Windows neu anmelden und einmal die
 Kartenstart.cmd öffnen. Sie richtet die Kartenunterstützung in .sec-env ein.
 Bei einem nicht ladbaren Modul öffnet sich der Weg über SecSigner. Ein
 unbrauchbares Zertifikat oder ein abgebrochener Auftrag löst keine weitere
-Signatur aus. Bei mehreren geeigneten Zertifikaten in SecSigner gezielt wählen.
+Signatur aus. Bei mehreren geeigneten Zertifikaten eines im Formular wählen.
+Abgelaufene oder noch nicht gültige Zertifikate werden angezeigt und gesperrt.
+Nach einem Kartenwechsel „Prüfen“ anklicken. Beim Web-Run erfolgt die Auswahl
+in SecSigner.
 Zum Abschalten die Variable entfernen und Windows erneut anmelden.
 
 Der direkte Weg setzt einen geschützten PIN-Weg, ein vor der Anmeldung sichtbares
@@ -148,9 +174,8 @@ externer Signatur den Zeitstempel im Signaturprogramm einrichten. Für einen
 qualifizierten Zeitstempel muss der Dienst entsprechend qualifiziert sein.
 
 Die Signatur schützt die vollständige Rechnungs-PDF mitsamt der eingebetteten XML.
-Eine einzeln versandte XML erbt diese Signatur nicht. Word, Excel, separate
-Erklärungen, Stornos, importierte Leseansichten und Entwürfe erhalten über diese
-Funktion keine Signatur. Die Signaturprogramme und Zeitstempeldienste können
+Eine einzeln versandte XML erbt diese Signatur nicht. Word und Excel bleiben
+unsigniert. Jede separate PDF braucht eine eigene Freigabe. Die Signaturprogramme und Zeitstempeldienste können
 eigene Netzwerkverbindungen nutzen. Lizenzen für den beruflichen Einsatz prüfen.
 
 Vertrauensstatus, Widerruf, Signaturerstellungseinheit und QES-Qualifikation

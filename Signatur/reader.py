@@ -100,7 +100,21 @@ def _probe(lib, platform):
         release(ctx)
 
 
-def signing_options(module_path):
+def _details(cert, fingerprint, state):
+    """Nur Angaben zur lokalen Auswahl. Keine Kartenkennung, Schlüssel-ID oder DER."""
+    from pades import signer_name
+    try:
+        name = signer_name(cert)
+    except (ValueError, TypeError, AttributeError):
+        name = ''
+        if state == 'valid':
+            state = 'blocked'
+    return {'name': name, 'fingerprint': fingerprint, 'state': state,
+            'expires': cert.not_valid_after.date().isoformat(),
+            'algorithm': cert.public_key.algorithm.upper()}
+
+
+def signing_options(module_path, *, overview=None):
     """Lesend prüfen. Für Diagnose und Freigabe gelten dieselben Kriterien.
 
     Die Zertifikate bleiben im lokalen Prozess. protected_signer wiederholt
@@ -125,10 +139,10 @@ def signing_options(module_path):
                 return 'error', []
             if not slots:
                 return 'no-card', []
-            candidates = card.available_certificates(path)
+            inactive = []
+            candidates = (card.available_certificates(path, inactive=inactive)
+                          if overview is not None else card.available_certificates(path))
             protected = [c for c in candidates if c.protected]
-            if candidates and not protected:
-                return 'no-protected-path', []
             # Der Signierer kann pro Token und Schlüssel-ID nur genau
             # ein öffentlich sichtbares Zertifikat eindeutig auswählen.
             matches = Counter((c.binding, c.key_id) for c in candidates)
@@ -152,6 +166,19 @@ def signing_options(module_path):
                 except card.CardError:
                     continue
                 usable.append(choice)
+            # Ein Fingerabdruck darf keine zwei verschiedenen Karten bezeichnen.
+            if len(usable) > 1:
+                counts = Counter(c.fingerprint for c in usable)
+                usable = [c for c in usable if counts[c.fingerprint] == 1]
+            if overview is not None:
+                allowed = {(c.fingerprint, c.binding, c.key_id) for c in usable}
+                rows = [_details(c.cert, c.fingerprint,
+                                 'valid' if (c.fingerprint, c.binding, c.key_id) in allowed else 'blocked')
+                        for c in candidates]
+                rows.extend(_details(*item) for item in inactive)
+                overview.extend(rows)
+            if candidates and not protected:
+                return 'no-protected-path', []
             return ('ready' if usable else 'no-cert'), usable
     except (ImportError, OSError):
         return 'unavailable', []
@@ -173,5 +200,9 @@ def scan_readers(module_path=None):
         pcsc, readers = 'unavailable', []
     except Exception:
         pcsc, readers = 'error', []
-    module, count = _module_status(module_path)
-    return {'readers': readers, 'pcsc': pcsc, 'module': module, 'certificates': count}
+    overview = []
+    module, choices = signing_options(module_path, overview=overview)
+    result = {'readers': readers, 'pcsc': pcsc, 'module': module, 'certificates': len(choices)}
+    if overview:
+        result['options'] = overview
+    return result

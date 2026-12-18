@@ -17,6 +17,20 @@ Klicken Sie oben auf **ZUGFeRD testen** oder **XRechnung testen**. Beide Beispie
 
 **Zurück zu meinen Eingaben** stellt Ihren Entwurf wieder her. Die Muster belegen keine Rechnungsnummer und werden weder im Adressbuch noch im Rechnungsarchiv abgelegt. Bitte keine Muster versenden oder bezahlen.
 
+### Leistungstext und Datum
+
+- **Standard** setzt das Leistungsdatum direkt in den Satz.
+- **Freitext mit Vorlage** beginnt mit „für die …“ und endet mit „berechne ich folgendes Honorar:“. Beide Textteile können Sie ändern.
+- **Ganz frei** lässt Ihnen den ganzen Wortlaut. Setzen Sie den Cursor an die gewünschte Stelle und wählen Sie **Datum im Text**. Schreiben Sie vor und hinter dem Datum weiter.
+
+Mit **Wie Rechnungsdatum** folgt das Leistungsdatum dem Rechnungsdatum. Alternativ wählen Sie einen eigenen Tag oder Zeitraum. Im Freitext können Sie mit **Leistungsdatum separat angeben** das Datum aus dem Satz herausnehmen. Die strukturierten Angaben bleiben in der XML erhalten.
+
+### XML automatisch ablegen
+
+Nach dem PDF-Export speichert das Formular die Rechnungs-XML ohne weitere Rückfrage im Browserarchiv und bei freigegebenem Formularordner zusätzlich in `Rechnungen/XML`. Beim nächsten Export mit derselben Rechnungsnummer und demselben Aussteller aktualisiert es die eigene Arbeitsfassung. Finalisierte, stornierte, importierte und zwischenzeitlich fremd geänderte Belege bleiben geschützt. Muster und unvollständige Entwürfe werden nicht archiviert.
+
+Prüfen Sie den Speicherhinweis. Wenn der Browser die Ablage blockiert, sichern Sie die XML selbst. Vor dem Versand können Sie die Arbeitsfassung finalisieren.
+
 ### Rechnung finalisieren
 
 Mit **Rechnung finalisieren** prüfen Sie die Eingaben und legen die Original-XML in der **Rechnungsübersicht** auf diesem Gerät ab. Mit **Storno finalisieren** geht das auch für eine Stornorechnung. Dabei entstehen keine zusätzlichen PDF-, Word- oder Excel-Dateien. Dieselbe XML wird nur einmal archiviert. Weicht der Inhalt bei derselben Belegnummer und demselben Aussteller ab, bleibt der frühere Beleg erhalten.
@@ -29,7 +43,7 @@ Prüfen Sie die Meldung nach dem Finalisieren. Wenn die App den lokalen Speicher
 
 ### PDF digital signieren
 
-**[Formular mit Kartenstart herunterladen (ZIP)](https://github.com/Klotzkette/E-Rechnung/releases/download/v3.3/E-Rechnung-Signatur.zip)** · [Anleitung zu Kartenleser, SecSigner und DATA Boreum](Signatur/Anleitung.txt)
+**[Formular mit Kartenstart herunterladen (ZIP)](https://github.com/Klotzkette/E-Rechnung/releases/download/v3.4/E-Rechnung-Signatur.zip)** · [Anleitung zu Kartenleser, SecSigner und DATA Boreum](Signatur/Anleitung.txt)
 
 Die Signaturfunktion ist optional und experimentell. Ohne Zusatzinstallation können Sie über **PDF digital signieren → Extern signieren** ein leeres PDF-Signaturfeld vorbereiten. Wählen Sie **Unsichtbar** oder verschieben Sie den Rahmen in der Vorschau auf eine freie Stelle. Eine Datei mit **UNSIGNIERT** im Namen müssen Sie anschließend in einer Signaturanwendung signieren.
 
@@ -41,15 +55,24 @@ Die Signaturfunktion ist optional und experimentell. Ohne Zusatzinstallation kö
 
 **Optional direkt aus der HTML starten.** Eine normale Webseite kann den PC/SC-Dienst von Windows nicht direkt ansprechen. Öffnen Sie einmal `Signatur\Startknopf-einrichten.cmd`, prüfen Sie den Pfad und bestätigen Sie mit **JA**. Klicken Sie künftig vor dem Ausfüllen auf **Kartenstart öffnen**. Der Link öffnet das Formular in einem neuen Tab. Eingaben aus dem alten Tab bleiben dort. Die Verknüpfung gilt für Ihr Windows-Konto. Andere Webseiten können den Start anfragen. Der Link übergibt keine Daten. Jede Signatur erfordert eine Freigabe. Mit `Signatur\Startknopf-entfernen.cmd` entfernen Sie die Verknüpfung.
 
+#### Eigene PDF, Rechnung oder Erklärung unterschreiben
+
+1. Öffnen Sie im Kartenstart **PDF signieren** und wählen Sie eine eigene PDF oder die Rechnung. Für eine gemeinsame oder getrennte Ausgabe mit § 127 aktivieren Sie vorher die Erklärung im Formular. **Gemeinsame PDF und § 127 separat** erzeugt zwei Signaturaufträge. Die Erklärung allein können Sie auch in ihrem eigenen Fenster signieren.
+2. Prüfen Sie Vorschau und Seiten. Bei **PAdES** wählen Sie eine beliebige Seite und verschieben das Feld mit Maus, Touch oder Pfeiltasten. Möglich sind eine unsichtbare Signatur, Name, Name mit Datum oder zusätzlich die Uhrzeit. Eine sichtbare Darstellung hängt bei externer Software auch von deren Einstellungen ab.
+3. Für eine abgetrennte Signatur wählen Sie **PDF + separate Signatur**. Bewahren Sie die unveränderte PDF und die zugehörige `.pdf.p7s` gemeinsam auf. Nur zusammen lassen sie sich prüfen.
+4. Überprüfen Sie Dateinamen, Dokument und Zertifikat vor jeder Freigabe. Speichern Sie danach jedes Ergebnis. Der vorgeschlagene Name endet auf `_signiert.pdf`. Bei geöffneten Dateien kann der Browser den Ausgangsordner vorschlagen. Alternativ wählen Sie einen anderen Ordner oder nutzen die Downloadlinks.
+
+Das lokale Programm nimmt unverschlüsselte PDFs bis 32 MiB und 1.000 Seiten an. Es lehnt unter anderem aktive Inhalte und nicht sicher prüfbare Signaturen ab. Bei geschützten Dokumenten kann nur eine abgetrennte Signatur möglich sein. Die Vorschau wird lokal erzeugt.
+
 #### Signaturverfahren
 
-- **SecSigner** öffnet auf Wunsch einen lokalen Web-Run-Auftrag. Prüfen Sie Rechnung und Zertifikat vor der Freigabe. Die Rückgabe setzt eine passende Installation und eine inkrementelle PAdES-Signatur im bestehenden Feld voraus.
+- **SecSigner** öffnet einen lokalen Web-Run-Auftrag. Wählen Sie das Zertifikat in SecSigner. Ihre Installation muss die gewünschte Rückgabe unterstützen, entweder eine inkrementelle PAdES-Signatur im bestehenden Feld oder eine abgetrennte CAdES-Signatur.
 - **DATA Boreum** können Sie nach dem Export über **An DATA Boreum übergeben** aufrufen. Der Helfer speichert dafür nach Bestätigung eine zusätzliche PDF unter **Signaturauftraege**. Unter Windows nutzt er die registrierte Explorer-Aktion, falls verfügbar. Andernfalls ziehen Sie die PDF selbst in das Programm. Signieren und prüfen Sie die Datei dort.
-- **Direkte Karte** setzt ein geeignetes, ausdrücklich eingerichtetes PKCS#11-Modul des Kartenanbieters voraus. Die [Anleitung](Signatur/Anleitung.txt) erläutert die Einrichtung über `ERECHNUNG_PKCS11`. Bei mehreren geeigneten Zertifikaten stoppt die Automatik. Die PIN gehört ausschließlich an den geschützten Leser. Für [DGN-Signaturkarten](https://www.dgn.de/support/article/signatursoftware-fuer-dgn-signaturkarten/) das ECC-Zertifikat wählen.
+- **Direkte Karte** setzt ein geeignetes, ausdrücklich eingerichtetes PKCS#11-Modul des Kartenanbieters voraus. Die [Anleitung](Signatur/Anleitung.txt) erläutert die Einrichtung über `ERECHNUNG_PKCS11`. Bei mehreren geeigneten Zertifikaten wählen Sie eines aus. Abgelaufene und noch nicht gültige Zertifikate sind gesperrt. Prüfen Sie nach einem Kartenwechsel erneut. Die PIN gehört ausschließlich an den geschützten Leser. Für [DGN-Signaturkarten](https://www.dgn.de/support/article/signatursoftware-fuer-dgn-signaturkarten/) das ECC-Zertifikat wählen.
 
 Der Kartenstart verwendet pro Sitzung eine eigene lokale Browseradresse. Sichern Sie Ihre Daten vorher und wählen Sie den Rechnungsordner erneut. Eine eingescannte Unterschrift oder die angezeigte Uhrzeit belegen weder eine QES noch einen qualifizierten Zeitstempel. Ein optionaler Zeitstempeldienst erhält einen Prüfwert der Signatur. Signaturprogramme können eigene Verbindungen aufbauen.
 
-**Prüfen und archivieren Sie die signierte Original-PDF.** Die PAdES-Signatur erfasst auch die darin eingebettete XML. Separat exportierte XML, Word, Excel und die eigenständige §-127-Erklärung bleiben unsigniert. Das Formular prüft keine QES-Qualifikation. Der kartenlose Weg über [beA und authentigo](https://onlinehilfe.bnotk.de/einrichtungen/zertifizierungsstelle/kundenportal/funktionen-im-kundenportal/kartenlos-signieren.html) beginnt in beA und erzeugt eine getrennte Signaturdatei.
+**Prüfen und archivieren Sie die signierten Originaldateien.** Die PDF-Signatur schützt auch die eingebettete XML. Separat exportierte XML-, Word- und Excel-Dateien erhalten dadurch keine Signatur. Für getrennte PDFs geben Sie jede Signatur einzeln frei. Das Formular kontrolliert die kryptografische Integrität der zurückgegebenen Dateien. Vertrauenskette, Widerruf und QES-Qualifikation müssen Sie unabhängig prüfen. Die automatisierten Tests verwenden Testschlüssel und simulierte Geräte.
 
 ### Hell oder dunkel arbeiten
 
@@ -59,7 +82,7 @@ Oben neben der Sprache wählen Sie **System**, **Hell** oder **Dunkel**. Auf dem
 
 Öffnen Sie die HTML-Datei in Chrome oder Edge auf dem Computer. Klicken Sie bei der ersten Ausgabe auf **Formularordner wählen** und wählen Sie den Ordner, in dem die HTML-Datei liegt. Der Browser verlangt eine ausdrückliche Schreibfreigabe. Verwenden Sie einen privaten Ordner, denn wer darauf Zugriff hat, kann auch die Adressdaten lesen.
 
-Das Formular legt dort den Unterordner `Rechnungen` an. Sie können einen bereits vorhandenen Ordner dieses Namens auch direkt auswählen. Das vollständige Rechnungspaket enthält PDF, Word, Excel und XML. Bei einem Einzelexport wird jeweils das ausgewählte Format gespeichert. Auch die Stornorechnung und die separate Erklärung nach § 127 SGB IV landen in diesem Unterordner.
+Das Formular legt dort den Unterordner `Rechnungen` an. Sie können einen bereits vorhandenen Ordner dieses Namens auch direkt auswählen. Das vollständige Rechnungspaket enthält PDF, Word, Excel und XML. Beim PDF-Einzelexport kommt die automatische XML-Ablage hinzu. Auch die Stornorechnung und die separate Erklärung nach § 127 SGB IV landen in diesem Unterordner.
 
 Prüfen Sie vor dem Ersetzen vorhandener Dateien die angezeigten Namen. Wenn sich eine Datei zwischenzeitlich geändert hat, fragt das Formular erneut. Bei einem Schreibfehler zeigt es an, welche Dateien schon gespeichert sind und welche noch fehlen. Der Hauptbeleg wird zuletzt gespeichert. Prüfen Sie nach einem Abbruch den Ordner, bevor Sie den Vorgang wiederholen.
 
@@ -83,7 +106,7 @@ Eine vollständige Empfängeranschrift speichert das Formular nach einer kurzen 
 
 ### Rechnungen aufbewahren und stornieren
 
-Mit **Rechnung finalisieren** oder über die Nachfrage nach der Ausgabe hinterlegen Sie die Original-XML in der **Rechnungsübersicht**. Dort können Sie Belege suchen, die ursprüngliche XML herunterladen und **PDF erzeugen** oder **Word erzeugen** wählen. Lässt sich eine eigene Rechnung aus den XML-Angaben bytegenau rekonstruieren, wird die Original-XML in die neue PDF eingebettet. Für andere Belege erhalten Sie eine Leseansicht. Eine individuelle Anrede, das komplette Layout, Anlagen und Unterschriften lassen sich aus der XML allein nicht zuverlässig wiederherstellen. Bewahren Sie insbesondere eine signierte Original-PDF gesondert auf.
+Mit **Rechnung finalisieren** hinterlegen Sie die Original-XML in der **Rechnungsübersicht**. Dort können Sie Belege suchen, die ursprüngliche XML herunterladen und **PDF erzeugen** oder **Word erzeugen** wählen. Lässt sich eine eigene Rechnung aus den XML-Angaben bytegenau rekonstruieren, wird die Original-XML in die neue PDF eingebettet. Für andere Belege erhalten Sie eine Leseansicht. Eine individuelle Anrede, das komplette Layout, Anlagen und Unterschriften lassen sich aus der XML allein nicht zuverlässig wiederherstellen. Bewahren Sie insbesondere eine signierte Original-PDF gesondert auf.
 
 Über **XML-Dateien hinzufügen** können Sie auch mehrere Rechnungen auf einmal einlesen. Das Formular prüft jede Datei einzeln und überspringt beschädigte oder zu große Dateien (über 16 MB). Laden Sie wichtige XML-Dateien zusätzlich in Ihren eigenen Rechnungsordner herunter. Der lokale Browserspeicher kann beim Löschen des Profils oder beim Gerätewechsel verloren gehen.
 

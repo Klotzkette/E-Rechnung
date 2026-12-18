@@ -113,8 +113,8 @@ def _timestamps(sig):
                 raise ValueError("Die Zeitstempelsignatur passt nicht zur Rechnung.")
 
 
-def _signature(sig, original_size, result):
-    if (sig.field_name != FIELD or sig.sig_object["/Type"] != "/Sig"
+def _signature(sig, original_size, result, field_name=FIELD):
+    if (sig.field_name != field_name or sig.sig_object["/Type"] != "/Sig"
             or sig.sig_object["/SubFilter"] != "/ETSI.CAdES.detached"
             or sig.md_algorithm != _hash(sig.signer_info)
             or sig.signed_revision != sig.reader.total_revisions - 1
@@ -154,6 +154,10 @@ def verify_pdf(original: bytes, result: bytes) -> None:
         _changes(before, after)
         if len(after.embedded_signatures) != 1:
             raise ValueError("Genau eine Signatur im Feld „Unterschrift“ erforderlich.")
+        from datetime import datetime, timezone
+        cert = after.embedded_signatures[0].signer_cert
+        if not cert.not_valid_before <= datetime.now(timezone.utc) <= cert.not_valid_after:
+            raise ValueError('Signaturzertifikat außerhalb des Gültigkeitszeitraums.')
         _signature(after.embedded_signatures[0], len(original), result)
     except ValueError:
         raise
