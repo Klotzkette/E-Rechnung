@@ -57,7 +57,7 @@ class Kartenstart(unittest.TestCase):
 
     def test_fixed_command(self):
         self.assertEqual(launch.command(self.folder),
-                         rf'"{self.folder}\.sec-env\Scripts\python.exe" -I -B "{self.folder}\Startknopf.py" --open')
+                         rf'"{self.folder}\Laufzeit\python.exe" -I -S -B "{self.folder}\kartenhilfe.py" --open')
         for path in [r'C:\%1', r'\\server\share\app', r'..\app', r'C:\app"']:
             with self.subTest(path=path), self.assertRaises(ValueError):
                 launch.command(path)
@@ -81,6 +81,16 @@ class Kartenstart(unittest.TestCase):
         self.assertEqual(self.reg.keys, original)
         self.update('JA', remove=True)
         self.assertEqual(self.reg.keys, {})
+
+    def test_migrate_only_exact_own_legacy_registration(self):
+        self.update("JA")
+        key = ("HKCU", self.key + r'\shell\open\command')
+        original = launch.command(self.folder, legacy=True)
+        self.reg.keys[key][""] = (original, self.reg.REG_SZ)
+        self.update("")
+        self.assertEqual(self.reg.keys[key][""][0], original)
+        self.update("JA")
+        self.assertEqual(self.reg.keys[key][""][0], launch.command(self.folder))
 
     def test_foreign_command_untouched(self):
         self.update('JA')

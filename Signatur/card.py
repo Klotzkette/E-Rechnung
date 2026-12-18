@@ -14,8 +14,10 @@ Die Auswahl prüft weder Vertrauenskette, Widerruf noch den Status als QES.
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
+from functools import lru_cache
 from hashlib import sha256
 from pathlib import Path
+import sys
 from threading import RLock
 
 import pkcs11 as p11
@@ -42,6 +44,21 @@ _lock = RLock()
 _changed = "Karte oder Zertifikat geändert. Bitte die Karte neu auswählen."
 
 
+@lru_cache(maxsize=1)
+def _windows_module(path):
+    """Herstellerabhängigkeiten nur neben der gewählten DLL und in System32 suchen."""
+    import ctypes
+    if path.suffix.casefold() != '.dll' or ':' in str(path)[2:]:
+        raise ValueError
+    # python-pkcs11 0.9.5 verwendet LoadLibraryW. Die ausdrücklich gewählte
+    # Bibliothek vorher über LoadLibraryExW mit eingeschränkter Suche laden
+    # und bis zur eigenen Referenz des Treibers festhalten.
+    vendor = ctypes.WinDLL(str(path), winmode=0x100 | 0x800)
+    if not hasattr(vendor, 'C_GetFunctionList'):
+        raise ValueError
+    return p11.lib(str(path))
+
+
 def _module(path):
     try:
         p = Path(path)
@@ -50,7 +67,7 @@ def _module(path):
         p = p.resolve(strict=True)
         if not p.is_file() or str(p).startswith(("//", "\\\\")):
             raise ValueError
-        return str(p), p11.lib(str(p))
+        return str(p), (_windows_module(p) if sys.platform == 'win32' else p11.lib(str(p)))
     except (ValueError, TypeError, OSError, p11.PKCS11Error, RuntimeError):
         raise CardError("Das lokale PKCS#11-Modul konnte nicht geladen werden. "
                         "Bitte Herstellerdatei, Pfad und Systemarchitektur prüfen.") from None
@@ -131,16 +148,28 @@ def _mechanism(slot, algorithm):
     # Vor der Anmeldung genau einen Mechanismus bestimmen. Kein zweiter Versuch.
     mechanisms = slot.get_mechanisms()
     combined, raw = (M.ECDSA_SHA256, M.ECDSA) if algorithm == 'ec' else (M.SHA256_RSA_PKCS, M.RSA_PKCS)
-    if combined in mechanisms:
-        return False
-    if raw in mechanisms:
-        return True
+    for mechanism in (combined, raw):
+        if mechanism not in mechanisms:
+            continue
+        # Die Liste umfasst auch Verfahren, die nur zum Prüfen zugelassen
+        # sind. SHA-256 bei Bedarf durch pyHanko vor dem Signieren anwenden.
+        info = getattr(slot, 'get_mechanism_info', None)
+        if info is not None:
+            try:
+                if not info(mechanism).flags & p11.MechanismFlag.SIGN:
+                    continue
+            except p11.MechanismInvalid:
+                continue
+            except p11.FunctionNotSupported:
+                pass  # Ältere Module melden nur die Mechanismenliste.
+        return mechanism == raw
     raise CardError("Kein passendes Signaturverfahren für SHA-256 auf der Karte gefunden.")
 
 
 @contextmanager
 def protected_signer(module_path: str, choice: Choice):
     """Erst nach ausdrücklicher Freigabe aufrufen. Keine PIN über die Anwendung."""
+    from reader import pin_issue
     with _lock:
         path, module = _module(module_path)
         try:
@@ -162,7 +191,7 @@ def protected_signer(module_path: str, choice: Choice):
             if not token.flags & F.PROTECTED_AUTHENTICATION_PATH:
                 raise CardError("Der Kartentreiber meldet keinen geschützten Anmeldeweg. "
                                 "Bitte die Signatursoftware des Anbieters verwenden.")
-            if token.flags & (F.USER_PIN_LOCKED | F.USER_PIN_FINAL_TRY | F.USER_PIN_TO_BE_CHANGED):
+            if pin_issue(token.flags, F):
                 raise CardError("Die Karte meldet einen kritischen PIN-Status. "
                                 "Bitte zuerst mit der Software des Kartenanbieters prüfen.")
             with token.open(user_pin=p11.PROTECTED_AUTH) as session:
@@ -178,6 +207,9 @@ def protected_signer(module_path: str, choice: Choice):
             raise CardError("Freigabe abgelehnt. Bitte PIN-Status mit der Herstellersoftware prüfen.") from None
         except (p11.DeviceRemoved, p11.TokenNotPresent):
             raise CardError(_changed) from None
-        except p11.PKCS11Error:
+        except p11.PKCS11Error as exc:
+            if isinstance(exc, p11.UserNotLoggedIn):
+                raise CardError("Die Karte verlangt eine weitere Anmeldung. Bitte mit der "
+                                "Signatursoftware des Kartenanbieters signieren.") from None
             raise CardError("Signatur mit dieser Karte fehlgeschlagen. Bitte Karte, "
                             "Leser und Treiber prüfen. Es erfolgt kein automatischer Neuversuch.") from None

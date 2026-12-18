@@ -86,7 +86,7 @@ test("Kein falscher Erfolg bei gesperrtem oder vollem App-Speicher",async()=>{
 });
 
 test("Kontaktkarte faltet UTF-8 und behandelt Sonderzeichen und Zeilenumbrüche als Text", async()=>{
-  const card = new Function("text",teil("  function card(a) {","  async function cardFromXml(file) {")+"\nreturn card;")(de=>de);
+  const card = new Function("window",teil("window.kontaktExport = (() => {","</script>")+"\nreturn window.kontaktExport.file;")({});
   const file=card({name:"Ä".repeat(90)+" GmbH, A;B",strasse:"Weg 1\r\nTEL:123",ort:"Köln",email:"test@example.invalid"});
   assert.equal(file.type,"text/vcard");
   const text=await file.text();

@@ -10,21 +10,24 @@ CLASSES = 'Software\\Classes\\'
 SUBKEYS = ('shell', 'shell\\open', 'shell\\open\\command')
 
 
-def command(folder):
+def command(folder, *, legacy=False):
     # Die aufrufende Webseite kann weder Argumente noch Dateien an den Helfer übergeben.
     folder = PureWindowsPath(folder)
     if (len(folder.drive) != 2 or not folder.is_absolute()
             or any(t in str(folder) for t in ('%', '"', '\r', '\n'))
             or '..' in folder.parts):
         raise ValueError('Bitte einen lokalen Ordner ohne Prozentzeichen verwenden.')
+    if not legacy:
+        python = folder / "Laufzeit" / "python.exe"
+        return f'"{python}" -I -S -B "{folder / "kartenhilfe.py"}" --open'
     python = folder / '.sec-env' / 'Scripts' / 'python.exe'
     return f'"{python}" -I -B "{folder / "Startknopf.py"}" --open'
 
 
-def entries(folder):
+def entries(folder, *, legacy=False):
     return {'': {'': 'URL:' + LABEL, 'URL Protocol': '', 'Application': IDENTIFIER,
                  'Installation': str(folder)}, SUBKEYS[0]: {}, SUBKEYS[1]: {},
-            SUBKEYS[2]: {'': command(folder)}}
+            SUBKEYS[2]: {'': command(folder, legacy=legacy)}}
 
 
 def read_tree(reg, root, path):
@@ -54,7 +57,7 @@ def update(reg, folder, remove=False, confirm=input):
     previous = read_tree(reg, reg.HKEY_CURRENT_USER, key)
     if previous is not None:
         old = previous[''].get('Installation')
-        if not old or previous != entries(old):
+        if not old or previous not in (entries(old), entries(old, legacy=True)):
             raise ValueError('Eine andere App verwendet diese Verknüpfung. Keine Änderung.')
     elif remove:
         print('Kein eigener Startknopf eingerichtet.')
@@ -127,7 +130,7 @@ def main():
     if mode == ['--remove'] and len(sys.argv) == 2:
         update(winreg, folder, remove=True)
         return
-    if mode not in (['--install'], ['--open']):
+    if mode not in (['--install'], ['--open'], ['--check']):
         raise ValueError('Bitte nur über Kartenstart.cmd starten.')
     command(folder)
     exe = folder / '.sec-env' / 'Scripts' / 'python.exe'
@@ -146,6 +149,14 @@ def main():
     import start
     from webauth import verify_pdf
     start.load_html(folder.parent)
+    if mode == ['--check']:
+        from genericsign import inspect_pdf
+        from desktop import secsigner_status
+        from reader import scan_readers
+        from pades import sign_document
+        print("Formular und Offline-Pakete OK.")
+        print("PC/SC", scan_readers()["pcsc"], "SecSigner Web-Run", secsigner_status())
+        return
     update(winreg, folder)
 
 
