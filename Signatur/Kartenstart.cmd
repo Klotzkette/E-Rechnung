@@ -5,23 +5,27 @@ title E-Rechnung - Kartenstart
 echo E-Rechnung - Kartenstart
 echo Bitte den Leser anschliessen und die Signaturkarte einstecken.
 echo Dieses Fenster offen lassen. Die PIN niemals hier eingeben.
-if "%~1"=="entfernen" goto remove
 set "PY=.sec-env\Scripts\python.exe"
-if exist ".sec-env\v34-bereit.txt" if exist "%PY%" goto ready
-echo Erster Start: Python ab 3.12.4 mit dem Windows-Launcher py empfohlen.
-echo Lade die benoetigten Python-Pakete in den lokalen Signaturordner.
-py -3 -I -m venv .sec-env || goto problem
-"%PY%" -I -m pip --disable-pip-version-check install --only-binary=:all: -r requirements.txt || goto problem
-echo OK>".sec-env\v34-bereit.txt"
-:ready
-if not defined ERECHNUNG_PKCS11 goto start
-if exist ".sec-env\karte-v34-bereit.txt" goto start
-echo Richte die Schnittstelle fuer das angegebene Kartenmodul ein.
-"%PY%" -I -m pip --disable-pip-version-check install --only-binary=:all: -r karte.txt || goto fallback
-echo OK>".sec-env\karte-v34-bereit.txt"
-goto start
-:fallback
-echo Kartenmodul nicht verfuegbar. Weiter mit SecSigner.
+if "%~1"=="entfernen" if exist "%PY%" goto remove
+if not exist ".sec-env\karte-v35-bereit.txt" goto prepare
+if not exist "%PY%" goto prepare
+"%PY%" -I -B -c "import sys; sys.exit(0)" >nul 2>nul
+if not errorlevel 1 goto start
+:prepare
+set "BOOT=py -3"
+if exist "Laufzeit\python.exe" goto bundle
+py -3 -I -S -c "import sys; sys.exit(sys.version_info < (3,8))" >nul 2>nul
+if not errorlevel 1 goto setup
+set "BOOT=python"
+python -I -S -c "import sys; sys.exit(sys.version_info < (3,8))" >nul 2>nul
+if not errorlevel 1 goto setup
+echo Python fehlt. Bitte Python 3.14 x64 mit Launcher von python.org installieren.
+goto problem
+:bundle
+set "BOOT=Laufzeit\python.exe"
+:setup
+if "%~1"=="entfernen" goto removeboot
+%BOOT% -I -B -S kartenhilfe.py || goto problem
 :start
 if "%~1"=="einrichten" goto register
 "%PY%" -I -B Startknopf.py --open
@@ -32,11 +36,16 @@ exit /b 0
 pause
 exit /b 0
 :remove
-py -3 -I -B Startknopf.py --remove || goto problem
+"%PY%" -I -B Startknopf.py --remove || goto problem
+pause
+exit /b 0
+:removeboot
+%BOOT% -I -B Startknopf.py --remove || goto problem
 pause
 exit /b 0
 :problem
-echo Kartenstart abgebrochen. Python und entpackten Ordner pruefen.
+echo Kartenstart abgebrochen. Bei Problemen die ZIP vollstaendig in einen
+echo neuen kurzen Ordner entpacken. Bitte die Meldung oben beachten.
 echo Die HTML-Datei kann auch ohne lokalen Helfer geoeffnet werden.
 pause
 exit /b 1

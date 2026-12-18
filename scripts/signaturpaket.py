@@ -9,6 +9,7 @@ FILES = (
     "LICENSE-APACHE", "LICENSE-MIT", "Signatur/Anleitung.txt",
     "Kartenstart.cmd", "Signatur/Startknopf-einrichten.cmd", "Signatur/Startknopf-entfernen.cmd",
     "Signatur/Kartenstart.cmd", "Signatur/Startknopf.py",
+    "Signatur/kartenhilfe.py", "Signatur/windows-x64.txt",
     "Signatur/boreum.py", "Signatur/card.py", "Signatur/desktop.py",
     "Signatur/karte.txt", "Signatur/pades.py", "Signatur/reader.py",
     "Signatur/requirements.txt", "Signatur/start.py", "Signatur/webauth.py",

@@ -247,7 +247,6 @@ LICENSE-APACHE
 <script>
 // Anzeige unabhängig von den Rechnungsdaten einrichten, noch bevor das Formular zu sehen ist.
 (() => {
-  const key = "e-rechnung-darstellung-v1";
   const system = window.matchMedia?.("(prefers-color-scheme: dark)");
   const root = document.documentElement;
   let mode, group;
@@ -257,15 +256,10 @@ LICENSE-APACHE
     if (group) for (const button of group.querySelectorAll("button"))
       button.setAttribute("aria-pressed", String(button.dataset.mode === mode));
   }
-  let saved;
-  try { saved = localStorage.getItem(key); } catch {}
-  apply(saved);
+  apply("light");
   const follow = () => { if (mode === "auto") apply(mode); };
   if (system?.addEventListener) system.addEventListener("change", follow);
   else system?.addListener?.(follow);
-  window.addEventListener("storage", event => {
-    if (event.key === key || event.key === null) apply(event.newValue);
-  });
   document.addEventListener("DOMContentLoaded", () => {
     group = document.getElementById("themeMode");
     apply(mode);
@@ -273,7 +267,6 @@ LICENSE-APACHE
       const button = event.target.closest("button[data-mode]");
       if (!button) return;
       apply(button.dataset.mode);
-      try { localStorage.setItem(key, mode); } catch { /* Die Auswahl gilt für dieses Fenster. */ }
     });
   });
 })();
@@ -945,6 +938,43 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
     .musterwahl button {padding:5px 2px;min-height:44px;font-size:.81rem}
   }
 </style>
+<style>
+/* Testrechnungen direkt nach dem Titel, Signaturwerkzeuge unter der Vorschau. */
+#sampleActions {
+  display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;
+  padding:12px 16px;margin:0 0 16px;border:1px solid var(--line);
+  background:var(--paper);border-radius:11px;box-shadow:var(--soft-shadow);
+  font-size:.92rem;line-height:1.35;color:var(--ink)
+}
+#sampleActions strong {display:inline-flex;align-items:center;gap:8px;margin-right:6px;color:var(--ink);font-weight:650}
+#sampleActions svg {width:19px;height:20px;flex-shrink:0;color:var(--teal)}
+#sampleActions .hint {color:var(--muted);margin:0;flex:1 1 235px;font-size:.84rem}
+#sampleActions button:not([hidden]) {
+  display:inline-flex;justify-content:center;align-items:center;min-height:42px;width:auto;
+  padding:9px 16px;font:600 .9rem/1.26 var(--sans,system-ui,sans-serif);border-radius:7px;
+  background:var(--pale);color:var(--teal);border:1px solid var(--teal)
+}
+#sampleActions button:not([hidden]):is(:enabled:hover,[aria-pressed=true]){
+  color:var(--on-teal,white);background:var(--teal)
+}
+#sampleActions #bspInfo {flex-basis:100%}
+#signTools {margin:16px 0 0;border-radius:11px;background:var(--paper);border:1px solid var(--line);box-shadow:var(--soft-shadow);overflow-wrap:anywhere}
+#signTools #dsBar {padding:14px 16px;margin:0}
+#signTools #qesStartBar,#signTools #qesPanel {border:0;border-top:1px solid var(--line);margin:0;box-shadow:none;border-radius:0;background:transparent}
+#signTools #qesStartBar .qesBarLine {align-items:center;gap:10px;display:flex;flex-wrap:wrap}
+#signTools #qesLaunchTip {flex:1 1 200px;color:var(--muted);font-size:.84rem}
+#signTools #dsOpen {gap:8px;white-space:normal;max-width:100%}
+#signTools #dsOpen svg {flex-shrink:0}
+@media(min-width:900px){html:has(.right #signTools:is(:hover,:active,:focus-within)) {overflow-anchor:none}}
+.right:has(#signTools),.arbeitsplatz > .ausgabe:has(#signTools) {position:static}
+@media (max-width:660px) {
+  #sampleActions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px}
+  #sampleActions :is(strong,.hint,#bspInfo,#bspZurueck) {grid-column:1/-1}
+  #sampleActions button:not([hidden]) {padding:8px 4px;min-height:44px;font-size:.85rem;white-space:normal}
+  #signTools #dsOpen {width:100%;justify-content:center}
+}
+@media print{#sampleActions,#signTools{display:none!important}}
+</style>
 </head>
 <body>
 <noscript><p style="margin:16px;padding:12px;border:2px solid #b00;background:#fff;color:#000;font:16px/1.4 sans-serif">Dieses Formular braucht JavaScript. Bitte aktivieren Sie es oder nutzen Sie einen aktuellen Browser. / This form needs JavaScript. Please enable it or use a current browser.</p></noscript>
@@ -965,35 +995,19 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
   <div class="seitentitel"><h1 data-en="Create invoice">Rechnung erstellen</h1>
     <span class="marke" id="marke" title="Welches Profil die XML erhält" data-en-title="Which profile the XML uses">ZUGFeRD · EN 16931</span>
   </div>
-<div id="dsBar">
-  <button type="button" class="secondary" id="dsOpen" aria-haspopup="dialog" aria-controls="docSign"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m4 14 12-12 4 4L8 18l-5 1zM14 4l4 4M3 22h18"/></svg><b id="dsOpenText">PDF signieren</b></button>
-  <span id="dsIntro"></span>
-</div>
-<div id="qesStartBar" hidden>
-  <div class="qesBarLine">
-    <a id="qesLaunchTop" class="qesLaunchButton" hidden rel="noopener noreferrer" href="erechnung-kartenstart://start" aria-describedby="qesLaunchTip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><rect x="6" y="9" width="5" height="6" rx="1"/><path d="M15 10h3m-3 4h3"/></svg><span id="qesTopLabel">Kartenstart öffnen</span></a>
-    <button id="qesScanTop" type="button" class="secondary" hidden>Leser und Karte prüfen</button>
-    <span id="qesLaunchTip" role="status" aria-live="polite"></span>
-    <button id="qesHelpSwitch" type="button" class="secondary" aria-expanded="false" aria-controls="qesLaunchHelp">Einrichtung</button>
+  <div class="musterwahl" id="sampleActions" role="group" aria-labelledby="bspTitel">
+    <strong id="bspTitel"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h10l4 4v14H5zM14 3v5h5M9 12h6m-6 4h4"/></svg><span data-en="Test invoice">Testrechnung</span></strong>
+    <button type="button" id="bsp" disabled aria-pressed="false" data-en="Try ZUGFeRD">ZUGFeRD testen</button>
+    <button type="button" id="bspX" disabled aria-pressed="false" data-en="Try XRechnung">XRechnung testen</button>
+    <button type="button" id="bspZurueck" hidden data-en="Back to my draft">Zurück zu meinen Eingaben</button>
+    <span role="status" id="bspInfo" hidden data-en="Test mode. Downloads only. No contacts or invoices will be saved.">Testmodus. Nur Downloads. Adressbuch und Rechnungsarchiv bleiben unverändert.</span>
   </div>
-  <div id="qesLaunchHelp" hidden>
-    <p><a href="https://github.com/Klotzkette/E-Rechnung/releases/download/v3.4/E-Rechnung-Signatur.zip" rel="noopener noreferrer" target="_blank" data-en="Download the form with the card helper (ZIP)">Formular mit Kartenstart herunterladen (ZIP)</a></p>
-    <p id="qesRegisterInfo"></p><p id="qesWindowInfo"></p></div>
-</div>
-
   <div class="workspace-tools">
     <button type="button" id="archivOeffnen" aria-haspopup="dialog" aria-controls="archivDialog" aria-label="Rechnungsübersicht" data-en-aria-label="Invoice archive" class="with-icon"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 4h18v4H3z M5 8v12h14V8 M10 12h4"/></svg><span class="lang" data-en="Invoice archive">Rechnungsübersicht</span><span class="kurz" data-en="Invoices">Rechnungen</span></button>
     <button type="button" class="with-icon still" id="creditOpen" aria-controls="creditDialog" aria-haspopup="dialog" data-en="Create credit note"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5l-6 6 6 6 M3 11h11a6 6 0 016 6v2"/></svg>Storno erstellen</button>
     <button type="button" id="lehrOeffnen" class="with-icon" aria-haspopup="dialog" aria-controls="lehrDialog" data-en="Section 127 SGB IV declaration"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h10l4 4v14H5z M14 3v5h5 M9 14l2 2 4-5"/></svg>Erklärung § 127 SGB IV</button>
     <button type="button" id="bookShortcut" aria-haspopup="dialog" data-en="Address book" class="with-icon"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 3h15v18H5z M3 7h4 M3 12h4 M3 17h4 M13 7a2 2 0 100 4 2 2 0 100-4 M9.5 16a3.5 3.5 0 017 0"/></svg>Adressbuch</button>
     <button type="button" id="leer" data-en="Clear form" class="with-icon"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 10a8 8 0 11.6 6 M4 4v6h6"/></svg>Formular leeren</button>
-  </div>
-  <div class="musterwahl" role="group" aria-labelledby="bspTitel">
-    <strong id="bspTitel" data-en="Sample invoice">Musterrechnung</strong>
-    <button type="button" id="bsp" disabled aria-pressed="false" data-en="Try ZUGFeRD">ZUGFeRD testen</button>
-    <button type="button" id="bspX" disabled aria-pressed="false" data-en="Try XRechnung">XRechnung testen</button>
-    <button type="button" id="bspZurueck" hidden data-en="Back to my draft">Zurück zu meinen Eingaben</button>
-    <span role="status" id="bspInfo" hidden data-en="Test mode. Downloads only. No contacts or invoices will be saved.">Testmodus. Nur Downloads. Adressbuch und Rechnungsarchiv bleiben unverändert.</span>
   </div>
   <nav class="quick-access" aria-label="Schnellzugriff" data-en-aria-label="Quick access">
   <button type="button" class="with-icon" id="editJump" data-en="Form"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 20V4h11v5 M4 20h15v-4 M8 8h3 M8 12h2 M12 14l7-7 2 2-7 7-3 1z"/></svg>Formular</button>
@@ -1194,52 +1208,6 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
 <p id="elsterHinweis" class="elsterCheck pruefhinweis"><a href="https://www.elster.de/eportal/e-rechnung" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" data-en="Check XML or PDF in ELSTER ↗">XML oder PDF bei ELSTER prüfen ↗</a><span data-en="Choose the file yourself on ELSTER. The visual check does not establish full compliance.">Datei dort selbst auswählen. Die Sichtprüfung ist unverbindlich und bestätigt keine vollständige Konformität.</span></p>
 <div id="erg" role="status" aria-live="polite"></div>
   </section>
-<details id="qesPanel">
-  <summary><span id="qesHeading">PDF digital signieren</span><span id="qesBadge">Aus</span></summary>
-  <div class="qesInner">
-    <div class="field"><label for="qesMode" id="qesModeLabel">Signaturverfahren</label>
-      <select id="qesMode" autocomplete="off">
-        <option value="off">Ohne digitale Signatur</option>
-        <option value="external">Extern signieren</option>
-        <option value="card" disabled>Karte · Zusatzstart</option>
-        <option value="secsigner">SecSigner · Test</option>
-      </select>
-    </div>
-    <div class="qesScanRow"><a class="qesLaunchButton" id="qesLaunch" href="erechnung-kartenstart://start" rel="noopener noreferrer" hidden>Kartenstart öffnen</a><button class="secondary" type="button" id="qesScan" aria-controls="qesDevices">Leser und Karte prüfen</button><span id="qesScanDetails" class="hint"></span></div>
-    <div id="qesDevices" role="status" aria-live="polite"></div>
-    <div id="qesCertWrap" class="field" hidden><label for="qesCert" id="qesCertLabel">Signaturzertifikat</label><select autocomplete="off" id="qesCert"></select></div>
-    <p id="qesCertNotice" role="status" hidden></p>
-    <p id="qesNote" class="hint"></p>
-    <div id="qesSettings" hidden>
-      <div class="row two">
-        <div class="field"><label for="qesStyle" id="qesStyleLabel">Anzeige in der PDF</label>
-          <select id="qesStyle" autocomplete="off">
-            <option value="hidden">Unsichtbar</option><option value="name" selected>Name</option>
-            <option value="date">Name und Datum</option><option value="time">Name, Datum und Uhrzeit</option>
-          </select>
-        </div>
-        <div class="field" id="qesPageWrap"><label for="qesPage" id="qesPageLabel">Rechnungsseite</label>
-          <select id="qesPage" autocomplete="off"></select>
-        </div>
-      </div>
-      <p class="hint" id="qesHelp"></p>
-      <div id="qesPosition" class="actions">
-        <button type="button" class="secondary" id="qesZoom">Im Dokument platzieren</button>
-        <button type="button" class="secondary" id="qesReset">Zurücksetzen</button>
-      </div>
-      <label id="qesStampLine" hidden class="check"><input type="checkbox" id="qesStamp" autocomplete="off"><span id="qesStampText"></span></label>
-      <button type="button" id="qesTransfer" hidden>An DATA Boreum übergeben</button>
-      <p id="qesState" role="status" aria-live="polite"></p>
-    </div>
-    <details id="qesSetup" class="qesInfo"><summary id="qesInfoTitle">Karte und Fernsignatur einrichten</summary>
-      <p class="hint" id="qesLocal"></p>
-      <p class="hint"><a href="https://github.com/Klotzkette/E-Rechnung/releases/download/v3.4/E-Rechnung-Signatur.zip" rel="noopener noreferrer" target="_blank" data-en="Download local signing package (ZIP)">Paket mit Kartenstart herunterladen (ZIP)</a></p>
-      <p class="hint" id="qesRemote"></p>
-      <h3 id="qesRemoteTitle"></h3>
-      <p class="hint" id="qesMobile"></p>
-    </details>
-  </div>
-</details>
   <section class="vorschaukarte">
     <div class="vorschaukante"><h2 data-en="Invoice preview">Rechnungsvorschau</h2><span id="seitenzahl"></span><button type="button" id="openPreview" class="with-icon wide-view" aria-label="Vorschau vergrößern" aria-controls="zoomView" aria-haspopup="dialog" data-en-aria-label="Enlarge preview"><svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4H4v5 M15 4h5v5 M4 15v5h5 M15 20h5v-5"/></svg><span data-en="Enlarge">Vergrößern</span></button></div>
     <div class="layoutwahl">
@@ -1283,6 +1251,69 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
     <div id="vorschauBrief" class="vorschaurahmen"></div>
     <p class="hinweis" data-en="Up to three A4 pages.">Bis zu drei A4-Seiten.</p>
   </section>
+<div id="signTools">
+<div id="dsBar">
+  <button type="button" class="secondary" id="dsOpen" aria-haspopup="dialog" aria-controls="docSign"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m4 14 12-12 4 4L8 18l-5 1zM14 4l4 4M3 22h18"/></svg><b id="dsOpenText">PDF signieren</b></button>
+  <span id="dsIntro"></span>
+</div>
+<div id="qesStartBar" hidden>
+  <div class="qesBarLine">
+    <a id="qesLaunchTop" class="qesLaunchButton" hidden rel="noopener noreferrer" href="erechnung-kartenstart://start" aria-describedby="qesLaunchTip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><rect x="6" y="9" width="5" height="6" rx="1"/><path d="M15 10h3m-3 4h3"/></svg><span id="qesTopLabel">Kartenstart öffnen</span></a>
+    <button id="qesScanTop" type="button" class="secondary" hidden>Leser und Karte prüfen</button>
+    <span id="qesLaunchTip" role="status" aria-live="polite"></span>
+    <button id="qesHelpSwitch" type="button" class="secondary" aria-expanded="false" aria-controls="qesLaunchHelp">Einrichtung</button>
+  </div>
+  <div id="qesLaunchHelp" hidden>
+    <p><a href="https://github.com/Klotzkette/E-Rechnung/releases/download/v3.5/E-Rechnung-Signatur.zip" rel="noopener noreferrer" target="_blank" data-en="Download the form with the card helper (ZIP)">Formular mit Kartenstart herunterladen (ZIP)</a></p>
+    <p id="qesRegisterInfo"></p><p id="qesWindowInfo"></p></div>
+</div>
+<details id="qesPanel">
+  <summary><span id="qesHeading">PDF digital signieren</span><span id="qesBadge">Aus</span></summary>
+  <div class="qesInner">
+    <div class="field"><label for="qesMode" id="qesModeLabel">Signaturverfahren</label>
+      <select id="qesMode" autocomplete="off">
+        <option value="off">Ohne digitale Signatur</option>
+        <option value="external">Extern signieren</option>
+        <option value="card" disabled>Karte · Zusatzstart</option>
+        <option value="secsigner">SecSigner · Test</option>
+      </select>
+    </div>
+    <div class="qesScanRow"><a class="qesLaunchButton" id="qesLaunch" href="erechnung-kartenstart://start" rel="noopener noreferrer" hidden>Kartenstart öffnen</a><button class="secondary" type="button" id="qesScan" aria-controls="qesDevices">Leser und Karte prüfen</button><span id="qesScanDetails" class="hint"></span></div>
+    <div id="qesDevices" role="status" aria-live="polite"></div>
+    <div id="qesCertWrap" class="field" hidden><label for="qesCert" id="qesCertLabel">Signaturzertifikat</label><select autocomplete="off" id="qesCert"></select></div>
+    <p id="qesCertNotice" role="status" hidden></p>
+    <p id="qesNote" class="hint"></p>
+    <div id="qesSettings" hidden>
+      <div class="row two">
+        <div class="field"><label for="qesStyle" id="qesStyleLabel">Anzeige in der PDF</label>
+          <select id="qesStyle" autocomplete="off">
+            <option value="hidden">Unsichtbar</option><option value="name" selected>Name</option>
+            <option value="date">Name und Datum</option><option value="time">Name, Datum und Uhrzeit</option>
+          </select>
+        </div>
+        <div class="field" id="qesPageWrap"><label for="qesPage" id="qesPageLabel">Rechnungsseite</label>
+          <select id="qesPage" autocomplete="off"></select>
+        </div>
+      </div>
+      <p class="hint" id="qesHelp"></p>
+      <div id="qesPosition" class="actions">
+        <button type="button" class="secondary" id="qesZoom">Im Dokument platzieren</button>
+        <button type="button" class="secondary" id="qesReset">Zurücksetzen</button>
+      </div>
+      <label id="qesStampLine" hidden class="check"><input type="checkbox" id="qesStamp" autocomplete="off"><span id="qesStampText"></span></label>
+      <button type="button" id="qesTransfer" hidden>An DATA Boreum übergeben</button>
+      <p id="qesState" role="status" aria-live="polite"></p>
+    </div>
+    <details id="qesSetup" class="qesInfo"><summary id="qesInfoTitle">Karte und Fernsignatur einrichten</summary>
+      <p class="hint" id="qesLocal"></p>
+      <p class="hint"><a href="https://github.com/Klotzkette/E-Rechnung/releases/download/v3.5/E-Rechnung-Signatur.zip" rel="noopener noreferrer" target="_blank" data-en="Download local signing package (ZIP)">Paket mit Kartenstart herunterladen (ZIP)</a></p>
+      <p class="hint" id="qesRemote"></p>
+      <h3 id="qesRemoteTitle"></h3>
+      <p class="hint" id="qesMobile"></p>
+    </details>
+  </div>
+</details>
+</div>
 </aside></div>
 
 </main>
@@ -1349,7 +1380,7 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
   <div id="dsSetup" hidden>
     <p id="dsWhy"></p><p id="dsHow"></p>
     <button type="button" class="secondary" id="dsLaunch" hidden>Kartenstart öffnen</button>
-    <a href="https://github.com/Klotzkette/E-Rechnung/releases/download/v3.4/E-Rechnung-Signatur.zip" rel="noopener noreferrer" target="_blank" data-en="Download signing package">Paket mit Kartenstart herunterladen</a>
+    <a href="https://github.com/Klotzkette/E-Rechnung/releases/download/v3.5/E-Rechnung-Signatur.zip" rel="noopener noreferrer" target="_blank" data-en="Download signing package">Paket mit Kartenstart herunterladen</a>
   </div>
   <div id="dsBody" class="ds-split">
     <div id="dsControls">
@@ -3685,7 +3716,7 @@ WFlaIAAAAAAAACSfAAAPhAAAtsNYWVogAAAAAAAAYpcAALeHAAAY2XBhcmEAAAAAAAMAAAACZmYAAPKn
    PDF/A-3b mit eingebetteter XML. Keine fremden Bibliotheken; läuft im Browser und in Node. */
 const ERechnung = (() => {
 "use strict";
-const VERSION = "3.4";
+const VERSION = "3.5";
 const MONATE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const LAENDER = {AT: "Österreich", CH: "Schweiz", FR: "Frankreich", NL: "Niederlande", BE: "Belgien", LU: "Luxemburg", IT: "Italien",
@@ -6113,7 +6144,7 @@ const QES = (() => {
     if(connected)readerSummary();
     else $("qesLaunchTip").textContent=de("Erster Start? Im entpackten Ordner auf Kartenstart.cmd doppelklicken. Der Knopf öffnet nach der Einrichtung ein neues Formular.","First use? Double-click Kartenstart.cmd in the extracted folder. After setup the button opens a new form.");
     helpButton.textContent=de("Knopf einrichten","Set up button");
-    $("qesRegisterInfo").textContent=de("Mit aktuellem Python unter Windows im Ordner Signatur einmal Startknopf-einrichten.cmd ausführen. Pfad prüfen und JA eingeben. Danach vor dem Ausfüllen auf „Kartenstart öffnen“ klicken.","With up-to-date Python on Windows, run Startknopf-einrichten.cmd in the Signatur folder once. Check the path and type JA. Then click Open card helper before filling in the form.");
+    $("qesRegisterInfo").textContent=de("Unter Windows im Ordner Signatur einmal Startknopf-einrichten.cmd ausführen. Pfad prüfen und JA eingeben. Danach vor dem Ausfüllen auf „Kartenstart öffnen“ klicken.","With up-to-date Python on Windows, run Startknopf-einrichten.cmd in the Signatur folder once. Check the path and type JA. Then click Open card helper before filling in the form.");
     $("qesWindowInfo").textContent=de("Kartenstart.cmd funktioniert auch ohne Verknüpfung. Eingaben aus diesem Tab bleiben hier. Zum Entfernen der Verknüpfung Startknopf-entfernen.cmd verwenden.","Kartenstart.cmd also works without the shortcut. Entries stay in this tab. Run Startknopf-entfernen.cmd to remove the shortcut.");
     if(windowsFile) $("qesScanDetails").textContent=de("Nach der Einrichtung im neuen Tab prüfen","Check in the new tab after setup");
   }

@@ -149,7 +149,7 @@ test("Lokale Arial: prüft Familie, Schnitt und Einbettungsrechte vor der PDF-Au
   assert.match(pdf, /\/BaseFont \/[A-Z]{6}\+Arial-BoldMT\b/);
 });
 
-test("Darstellung folgt dem System, behält die Auswahl und funktioniert auch bei gesperrtem Speicher", () => {
+test("Jeder Start ist hell, auch bei dunklem System und früherer Auswahl. Umschalten bleibt möglich", () => {
   const script = skripte.find(s => s.inhalt.includes('getElementById("themeMode")')).inhalt;
   function fenster(wert, gesperrt = false) {
     const buttons = ["auto","dark","light"].map(mode => ({
@@ -183,19 +183,23 @@ test("Darstellung folgt dem System, behält die Auswahl und funktioniert auch be
     };
   }
   for (const gesperrt of [false,true]) {
-    const f = fenster("unbekannt",gesperrt);
-    f.pruefe("dark","auto");
-    f.system(false);
-    f.pruefe("light","auto");
-    f.waehle("light");
-    f.system(true);
-    f.pruefe("light","light");
-    f.lade().pruefe(gesperrt ? "dark" : "light", gesperrt ? "auto" : "light");
-    f.waehle("dark");
-    f.system(false);
-    f.pruefe("dark","dark");
-    f.waehle("auto");
-    f.pruefe("light","auto");
+    for (const wert of [null, "unbekannt","auto","dark","light"]) {
+      const f = fenster(wert,gesperrt);
+      f.pruefe("light","light");
+      f.system(false);
+      f.system(true);
+      f.pruefe("light","light");
+      f.waehle("dark");
+      f.system(false);
+      f.pruefe("dark","dark");
+      f.lade().pruefe("light","light");
+      f.waehle("auto");
+      f.pruefe("light","auto");
+      f.system(true);
+      f.pruefe("dark","auto");
+      f.waehle("light");
+      f.pruefe("light","light");
+    }
   }
 });
 
@@ -217,5 +221,15 @@ test("§ 127 SGB IV lässt sich aus dem Schnellzugriff ohne Rechnungsdaten als P
     assert.equal(pdf.name,name+".pdf");
     assert.equal(word.name,name+".docx");
     await assert.rejects(erzeuge({...e,leistung_bis:"2026-02-28"},"pdf"), /Beginn|start date|its start/);
+  }
+});
+
+test("Testrechnungen direkt unter dem Titel, Kartenstart unter der Vorschau", () => {
+  const pos = id => html.indexOf('id="' + id + '"');
+  assert.ok(pos("sampleActions") > 0 && pos("sampleActions") < pos("archivOeffnen"));
+  for (const id of ["bsp", "bspX"]) assert.ok(pos(id) > pos("sampleActions") && pos(id) < pos("angaben"));
+  const vorschau = pos("vorschauBrief"), end = html.indexOf("</aside>", vorschau);
+  for (const id of ["dsOpen", "qesStartBar", "qesLaunchTop", "qesPanel"]) {
+    assert.ok(vorschau > 0 && pos(id) > vorschau && pos(id) < end, id);
   }
 });
