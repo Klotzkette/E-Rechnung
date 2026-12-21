@@ -178,6 +178,7 @@ for (const name of Object.keys(FAELLE)) test(`PDF ${name}: beginnt mit %PDF-1.x,
   // pdfLies hat jeden Eintrag der Tabelle gegen sein Objekt geprüft; dazu: Größe, Wurzel, Kennung, nichts Unerlaubtes
   assert.equal(+/\/Size (\d+)/.exec(p.trailer)[1], p.anzahl, "/Size im Trailer = Zahl der Einträge");
   assert.equal(p.objekte.size, p.anzahl - 1);
+  assert.equal(finde(p, /\/AcroForm\b|\/FT\s*\/Sig\b/).length, 0, "kein leeres Signaturfeld");
   assert.ok(p.erstesObjekt < 32, "das erste Objekt folgt unmittelbar auf den Dateikopf");
   assert.match(katalog(p).dict, /\/Type\s*\/Catalog/);
   assert.match(p.trailer, /\/ID\s*\[\s*<[0-9A-Fa-f]{32}>\s*<[0-9A-Fa-f]{32}>\s*\]/, "Kennung der Datei (für PDF/A Pflicht)");
