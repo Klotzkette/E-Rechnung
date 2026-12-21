@@ -1,4 +1,4 @@
-# Prüft das Formular. Ein passender Versionstag veröffentlicht HTML, Signaturpaket und Prüfsummen.
+# Prüft das Formular. Ein passender Versionstag veröffentlicht HTML, ZIP und Prüfsummen.
 name: Prüfen und bauen
 
 on:
@@ -36,32 +36,12 @@ jobs:
           if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$version" ]; then
             echo "Tag $GITHUB_REF_NAME passt nicht zu VERSION $version in docs/index.html"; exit 1
           fi
-      - name: Kartenstart und Paket prüfen
-        run: |
-          python3 -m unittest discover -s test -p 'test_*.py'
-          python3 scripts/signaturpaket.py
-          python3 -m zipfile -t dist/E-Rechnung-Signatur.zip
       - name: Seite prüfen (Node)
         run: node --test "test/*.test.js"
 
-  windows:
-    name: Kartenstart unter Windows x64
-    runs-on: windows-2025
-    timeout-minutes: 12
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Vollständiges Windows-Paket bauen
-        shell: pwsh
-        run: python scripts/signaturpaket.py
-      - name: ZIP zweimal ohne System-Python und ohne Paketindex starten
-        shell: pwsh
-        run: ./test/WindowsTest.ps1
-
   freigabe:
     if: github.ref_type == 'tag'
-    needs: [pruefen, windows]
+    needs: pruefen
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -70,13 +50,18 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: HTML und Signaturpaket vorbereiten
-        run: python3 scripts/signaturpaket.py
+      - name: HTML und ZIP mit Lizenztexten vorbereiten
+        run: |
+          mkdir dist
+          cp docs/index.html dist/E-Rechnung.html
+          zip -j dist/E-Rechnung.zip dist/E-Rechnung.html LICENSE-MIT LICENSE-APACHE
+          unzip -t dist/E-Rechnung.zip
+          unzip -p dist/E-Rechnung.zip E-Rechnung.html | cmp docs/index.html -
       - name: Veröffentlichen
         working-directory: dist
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          sha256sum E-Rechnung.html E-Rechnung-Signatur.zip > SHA256SUMS.txt
-          gh release create "$GITHUB_REF_NAME" E-Rechnung.html E-Rechnung-Signatur.zip SHA256SUMS.txt --verify-tag --generate-notes --title "E-Rechnung-Formular ${GITHUB_REF_NAME#v}"
+          sha256sum E-Rechnung.html E-Rechnung.zip > SHA256SUMS.txt
+          gh release create "$GITHUB_REF_NAME" E-Rechnung.html E-Rechnung.zip SHA256SUMS.txt --verify-tag --generate-notes --title "E-Rechnung-Formular ${GITHUB_REF_NAME#v}"

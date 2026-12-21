@@ -4,11 +4,9 @@
 
 ## Herunterladen und starten
 
-**[Windows x64 mit Kartenstart herunterladen (ZIP)](https://github.com/Klotzkette/E-Rechnung/releases/latest/download/E-Rechnung-Signatur.zip)**
+**[HTML-Datei herunterladen](https://github.com/Klotzkette/E-Rechnung/releases/latest/download/E-Rechnung.html)** · [ZIP mit beiden Lizenztexten](https://github.com/Klotzkette/E-Rechnung/releases/latest/download/E-Rechnung.zip)
 
-Entpacken Sie die komplette ZIP in einen neuen lokalen Ordner und öffnen Sie **Kartenstart.cmd** per Doppelklick. Python und alle benötigten Python-Pakete sind enthalten. Die Einrichtung läuft offline ohne Administratorrechte. Der Kartenleser braucht seinen Windows-Treiber. Zum Signieren benötigen Sie eine geeignete Signaturkarte und entweder SecSigner mit Web-Run oder ein eingerichtetes PKCS#11-Modul des Kartenanbieters.
-
-**[HTML-Datei herunterladen](https://github.com/Klotzkette/E-Rechnung/releases/latest/download/E-Rechnung.html)**
+Zum Starten genügt die HTML-Datei. Wenn Sie die ZIP herunterladen, entpacken Sie sie zuerst.
 
 1. Legen Sie auf dem Desktop einen eigenen Ordner an. Speichern Sie `E-Rechnung.html` darin und öffnen Sie die Datei per Doppelklick. Das Formular läuft lokal im Browser, auch ohne Internet.
 2. Tragen Sie unter **Meine Angaben** Ihre Absenderdaten ein. Ergänzen Sie Empfänger, Rechnungsdatum, Leistungsbeschreibung und Honorar. Für längere Beschreibungen können Sie mehrere Absätze verwenden. Die Vorschau zeigt den Umbruch auf bis zu drei Rechnungsseiten.
@@ -45,42 +43,9 @@ Mit **Rechnung finalisieren** prüfen Sie die Eingaben und legen die Original-XM
 
 Prüfen Sie die Meldung nach dem Finalisieren. Wenn die App den lokalen Speicher sperrt oder dieser voll ist, sichern Sie die XML direkt als Datei. Bewahren Sie vor einem Gerätewechsel, einer Aktualisierung oder dem Löschen der App Kopien von XML und Adressbuch auf.
 
-### PDF digital signieren
+### Grafische Unterschrift
 
-**[Formular mit Kartenstart herunterladen (ZIP)](https://github.com/Klotzkette/E-Rechnung/releases/download/v3.6/E-Rechnung-Signatur.zip)** · [Anleitung zu Kartenleser, SecSigner und DATA Boreum](Signatur/Anleitung.txt)
-
-Der Signaturbereich steht rechts unter der Rechnungsvorschau, auf kleinen Bildschirmen unter der Vorschau. Die Funktion ist optional und experimentell. Ohne Zusatzinstallation können Sie über **PDF digital signieren → Extern signieren** ein leeres PDF-Signaturfeld vorbereiten. Wählen Sie **Unsichtbar** oder verschieben Sie den Rahmen in der Vorschau auf eine freie Stelle. Eine Datei mit **UNSIGNIERT** im Namen müssen Sie anschließend in einer Signaturanwendung signieren.
-
-#### Kartenstart unter Windows
-
-1. Laden Sie die Datei **E-Rechnung-Signatur.zip** aus der Veröffentlichung herunter. Der automatisch erzeugte GitHub-Quellcode enthält keine Windows-Laufzeit. Wählen Sie **Alle extrahieren** und einen neuen kurzen lokalen Pfad, z. B. `C:\Rechnung`. Bewahren Sie bestehende Daten getrennt auf.
-2. Schließen Sie den Leser an, stecken Sie die Karte ein und öffnen Sie **Kartenstart.cmd**. Lassen Sie das Fenster geöffnet. Der erste Start richtet eine eigene Umgebung unter `Signatur\.sec-env` ein. Die Dateien werden auf Vollständigkeit und Integrität geprüft. Die lokale Python-Installation des Rechners bleibt unberührt.
-3. Klicken Sie unter der Vorschau auf **Leser und Karte prüfen**. Sie sehen den Status des PC/SC-Dienstes, der Karte, der verfügbaren Signaturzertifikate im direkten Modus und der Windows-Dateizuordnung für SecSigner Web-Run. **Diagnose kopieren** übernimmt nur technische Statuswerte und Anzahlen. Die Erkennung einer Karte oder einer Dateizuordnung allein bestätigt keine QES.
-4. Über **PDF signieren** können Sie eine vorhandene PDF öffnen oder eine Rechnung vorbereiten. Prüfen Sie beim Web-Run die Datei und das aktuelle Signaturzertifikat in SecSigner. Falls Windows die Datei `.secsignerwr` nicht zuordnen kann, wählen Sie **Auftrag herunterladen** und öffnen Sie diesen direkt in SecSigner. Die Auftragsdatei enthält das Dokument. Löschen Sie die Arbeitskopie nach dem Vorgang.
-5. Beim direkten Kartenweg bestätigen Sie genau einen Auftrag im Kartenstart-Fenster und geben die PIN am geschützten Leser ein. Bei Hinweisen auf wenige PIN-Versuche bitte aufhören und den PIN-Status mit der Herstellersoftware klären. Geben Sie die PIN nie im Formular oder im Konsolenfenster ein.
-
-Die Installation erfolgt offline. Je nach Verfahren können Signatursoftware und Zeitstempeldienst eigene Netzwerkverbindungen benötigen. Bei Fehlern lässt sich im entpackten Ordner in der Windows-Eingabeaufforderung `Kartenstart.cmd pruefen` ausführen. Der Test prüft die lokale Umgebung und meldet den Status der Schnittstellen, ohne zu signieren.
-
-**Optional direkt aus der HTML starten.** Eine normale Webseite kann den PC/SC-Dienst von Windows nicht direkt ansprechen. Öffnen Sie einmal `Signatur\Startknopf-einrichten.cmd`, prüfen Sie den Pfad und bestätigen Sie mit **JA**. Klicken Sie künftig vor dem Ausfüllen auf **Kartenstart öffnen**. Der Link öffnet das Formular in einem neuen Tab. Eingaben aus dem alten Tab bleiben dort. Die Verknüpfung gilt für Ihr Windows-Konto. Andere Webseiten können den Start anfragen. Der Link übergibt keine Daten. Jede Signatur erfordert eine Freigabe. Mit `Signatur\Startknopf-entfernen.cmd` entfernen Sie die Verknüpfung.
-
-#### Eigene PDF, Rechnung oder Erklärung unterschreiben
-
-1. Öffnen Sie im Kartenstart **PDF signieren** und wählen Sie eine eigene PDF oder die Rechnung. Für eine gemeinsame oder getrennte Ausgabe mit § 127 aktivieren Sie vorher die Erklärung im Formular. **Gemeinsame PDF und § 127 separat** erzeugt zwei Signaturaufträge. Die Erklärung allein können Sie auch in ihrem eigenen Fenster signieren.
-2. Prüfen Sie Vorschau und Seiten. Bei **PAdES** wählen Sie eine beliebige Seite und verschieben das Feld mit Maus, Touch oder Pfeiltasten. Möglich sind eine unsichtbare Signatur, Name, Name mit Datum oder zusätzlich die Uhrzeit. Eine sichtbare Darstellung hängt bei externer Software auch von deren Einstellungen ab.
-3. Für eine abgetrennte Signatur wählen Sie **PDF + separate Signatur**. Bewahren Sie die unveränderte PDF und die zugehörige `.pdf.p7s` gemeinsam auf. Nur zusammen lassen sie sich prüfen.
-4. Überprüfen Sie Dateinamen, Dokument und Zertifikat vor jeder Freigabe. Speichern Sie danach jedes Ergebnis. Der vorgeschlagene Name endet auf `_signiert.pdf`. Bei geöffneten Dateien kann der Browser den Ausgangsordner vorschlagen. Alternativ wählen Sie einen anderen Ordner oder nutzen die Downloadlinks.
-
-Das lokale Programm nimmt unverschlüsselte PDFs bis 32 MiB und 1.000 Seiten an. Es lehnt unter anderem aktive Inhalte und nicht sicher prüfbare Signaturen ab. Bei geschützten Dokumenten kann nur eine abgetrennte Signatur möglich sein. Die Vorschau wird lokal erzeugt.
-
-#### Signaturverfahren
-
-- **SecSigner** öffnet einen lokalen Web-Run-Auftrag. Wählen Sie das Zertifikat in SecSigner. Ihre Installation muss die gewünschte Rückgabe unterstützen, entweder eine inkrementelle PAdES-Signatur im bestehenden Feld oder eine abgetrennte CAdES-Signatur.
-- **DATA Boreum** können Sie nach dem Export über **An DATA Boreum übergeben** aufrufen. Der Helfer speichert dafür nach Bestätigung eine zusätzliche PDF unter **Signaturauftraege**. Unter Windows nutzt er die registrierte Explorer-Aktion, falls verfügbar. Andernfalls ziehen Sie die PDF selbst in das Programm. Signieren und prüfen Sie die Datei dort.
-- **Direkte Karte** setzt ein geeignetes, ausdrücklich eingerichtetes PKCS#11-Modul des Kartenanbieters voraus. Die [Anleitung](Signatur/Anleitung.txt) erläutert die Einrichtung über `ERECHNUNG_PKCS11`. Bei mehreren geeigneten Zertifikaten wählen Sie eines aus. Abgelaufene und noch nicht gültige Zertifikate sind gesperrt. Prüfen Sie nach einem Kartenwechsel erneut. Die PIN gehört ausschließlich an den geschützten Leser. Für [DGN-Signaturkarten](https://www.dgn.de/support/article/signatursoftware-fuer-dgn-signaturkarten/) das ECC-Zertifikat wählen.
-
-Der Kartenstart verwendet pro Sitzung eine eigene lokale Browseradresse. Sichern Sie Ihre Daten vorher und wählen Sie den Rechnungsordner erneut. Eine eingescannte Unterschrift oder die angezeigte Uhrzeit belegen weder eine QES noch einen qualifizierten Zeitstempel. Ein optionaler Zeitstempeldienst erhält einen Prüfwert der Signatur. Signaturprogramme können eigene Verbindungen aufbauen.
-
-**Prüfen und archivieren Sie die signierten Originaldateien.** Die PDF-Signatur schützt auch die eingebettete XML. Separat exportierte XML-, Word- und Excel-Dateien erhalten dadurch keine Signatur. Für getrennte PDFs geben Sie jede Signatur einzeln frei. Das Formular kontrolliert die kryptografische Integrität der zurückgegebenen Dateien. Vertrauenskette, Widerruf und QES-Qualifikation müssen Sie unabhängig prüfen. Die automatisierten Tests verwenden Testschlüssel und simulierte Geräte.
+Unter **Grafische Unterschrift** können Sie ein PNG- oder JPEG-Bild auswählen. Das Formular fügt es in die Rechnung ein. Für die Erklärung nach § 127 SGB IV können Sie die Grafik separat auswählen. Das Bild dient nur der Darstellung.
 
 ### Hell oder dunkel arbeiten
 
@@ -125,7 +90,7 @@ Eine vollständige Empfängeranschrift speichert das Formular nach einer kurzen 
 
 ### Rechnungen aufbewahren und stornieren
 
-Mit **Rechnung finalisieren** hinterlegen Sie die Original-XML in der **Rechnungsübersicht**. Dort können Sie Belege suchen, die ursprüngliche XML herunterladen und **PDF erzeugen** oder **Word erzeugen** wählen. Lässt sich eine eigene Rechnung aus den XML-Angaben bytegenau rekonstruieren, wird die Original-XML in die neue PDF eingebettet. Für andere Belege erhalten Sie eine Leseansicht. Eine individuelle Anrede, das komplette Layout, Anlagen und Unterschriften lassen sich aus der XML allein nicht zuverlässig wiederherstellen. Bewahren Sie insbesondere eine signierte Original-PDF gesondert auf.
+Mit **Rechnung finalisieren** hinterlegen Sie die Original-XML in der **Rechnungsübersicht**. Dort können Sie Belege suchen, die ursprüngliche XML herunterladen und **PDF erzeugen** oder **Word erzeugen** wählen. Lässt sich eine eigene Rechnung aus den XML-Angaben bytegenau rekonstruieren, wird die Original-XML in die neue PDF eingebettet. Für andere Belege erhalten Sie eine Leseansicht. Eine individuelle Anrede, das komplette Layout, Anlagen und Unterschriften lassen sich aus der XML allein nicht zuverlässig wiederherstellen. Bewahren Sie die versandte Original-PDF gesondert auf.
 
 Über **XML-Dateien hinzufügen** können Sie auch mehrere Rechnungen auf einmal einlesen. Das Formular prüft jede Datei einzeln und überspringt beschädigte oder zu große Dateien (über 16 MB). Laden Sie wichtige XML-Dateien zusätzlich in Ihren eigenen Rechnungsordner herunter. Der lokale Browserspeicher kann beim Löschen des Profils oder beim Gerätewechsel verloren gehen.
 
@@ -141,7 +106,7 @@ Die lokale Nummernliste hilft, einen doppelten Vollstorno zu vermeiden. Sie merk
 
 **Ohne Rechnung** öffnen Sie oben **Erklärung § 127 SGB IV**. Tragen Sie die Lehrperson, den Vertragspartner, das Datum der Erklärung und den Lehrtag oder Zeitraum ein. Thema und Anschriften sind optional. Prüfen Sie den Wortlaut und wählen Sie **PDF speichern** oder **Word speichern**. Eine Rechnungsnummer, Bankverbindung oder ein Honorar brauchen Sie dafür nicht.
 
-Das Fenster übernimmt vorhandene Angaben aus dem Formular. Sie können dort zum Beispiel eine andere Anschrift eintragen, ohne die Rechnung zu ändern. Wählen Sie vor dem Öffnen Deutsch oder Englisch. Ein unter **Unterschrift** geladenes Bild lässt sich auf Wunsch in die Erklärung einfügen.
+Das Fenster übernimmt vorhandene Angaben aus dem Formular. Sie können dort zum Beispiel eine andere Anschrift eintragen, ohne die Rechnung zu ändern. Wählen Sie vor dem Öffnen Deutsch oder Englisch. Ein unter **Grafische Unterschrift** geladenes Bild lässt sich auf Wunsch in die Erklärung einfügen.
 
 **Zusammen mit der Rechnung** öffnen Sie im Formular **Erklärung nach § 127 SGB IV** und setzen den Haken bei **Beim Speichern der Rechnung als separate PDF beilegen**. Über **PDF und Erklärung speichern** erhalten Sie zwei getrennte PDF-Dateien. Die Erklärung liegt auch dem vollständigen Rechnungspaket bei. **Nur XML speichern** gibt weiterhin ausschließlich die Rechnungsdaten aus.
 
@@ -168,16 +133,12 @@ Die ELSTER-Ansicht dient der Sichtprüfung. Für eine technische Prüfung eignen
 
 </details>
 
-## Paket prüfen und bauen
+## Download prüfen
 
-Vergleichen Sie vor dem Entpacken `Get-FileHash .\E-Rechnung-Signatur.zip -Algorithm SHA256` in PowerShell mit `SHA256SUMS.txt` derselben Veröffentlichung. Verwenden Sie einen Ordner, den nur Sie ändern können. Die Integritätsprüfung im entpackten Paket erkennt beschädigte Dateien. Sie ersetzt die Prüfung der heruntergeladenen ZIP nicht.
-
-Für die Entwicklung baut `python3 scripts/signaturpaket.py` das Paket. Nur beim Bau lädt das Skript die in `scripts/windows-x64.json` festgelegten Originaldateien herunter und prüft Größe und SHA-256. Mit `--offline ORDNER` verwendet es die Originaldateien aus einem lokalen Verzeichnis. Auf einem Windows-x64-Testrechner prüft `pwsh -File test/WindowsTest.ps1` die ZIP in einem temporären Verzeichnis ohne System-Python im Suchpfad.
+Unter [Veröffentlichungen](https://github.com/Klotzkette/E-Rechnung/releases/latest) finden Sie die Datei `SHA256SUMS.txt`. Vergleichen Sie die Prüfsumme Ihrer Datei mit dem gleichnamigen Eintrag. In PowerShell erhalten Sie die Prüfsumme mit `Get-FileHash .\E-Rechnung.html -Algorithm SHA256` oder `Get-FileHash .\E-Rechnung.zip -Algorithm SHA256`.
 
 ## Lizenz
 
-Für den eigenen Formularcode und den lokalen Kartenstart können Sie zwischen [MIT](LICENSE-MIT) und [Apache 2.0](LICENSE-APACHE) wählen (`MIT OR Apache-2.0`). Beide Lizenztexte stehen auch im Quelltext der HTML-Datei. Für separat installierte Python-Pakete und Signaturprogramme gelten deren jeweilige Lizenzen.
+Für den eigenen Formularcode können Sie zwischen [MIT](LICENSE-MIT) und [Apache 2.0](LICENSE-APACHE) wählen (`MIT OR Apache-2.0`). Beide Lizenztexte stehen auch im Quelltext der HTML-Datei.
 
 Die eingebetteten Schriften „Rechnung Serif“ und „Rechnung Sans“ basieren auf Liberation Serif und Liberation Sans. Beide stehen unter der SIL Open Font License 1.1. Die Copyright-Vermerke und den Lizenztext finden Sie im Formular unter „Schrift und Lizenz“. Das eingebettete sRGB-Farbprofil trägt den Vermerk „No copyright, use freely“. [Lizenzhinweise zu früheren Veröffentlichungen](https://github.com/Klotzkette/E-Rechnung/blob/4db1685fd874f2351e1139c4673ad800445be3aa/README.md#lizenz)
-
-Die enthaltenen Fremdkomponenten unterliegen ihren eigenen Lizenzen. Die ZIP enthält [Hinweise zu Drittanbietern](Signatur/DRITTANBIETER.txt), die Lizenzen der Windows-Laufzeit und der Python-Pakete sowie Quellarchive unter `Signatur/Quellen`.

@@ -224,12 +224,21 @@ test("§ 127 SGB IV lässt sich aus dem Schnellzugriff ohne Rechnungsdaten als P
   }
 });
 
-test("Testrechnungen direkt unter dem Titel, Kartenstart unter der Vorschau", () => {
+test("Testrechnungen direkt unter dem Titel", () => {
   const pos = id => html.indexOf('id="' + id + '"');
   assert.ok(pos("sampleActions") > 0 && pos("sampleActions") < pos("archivOeffnen"));
   for (const id of ["bsp", "bspX"]) assert.ok(pos(id) > pos("sampleActions") && pos(id) < pos("angaben"));
-  const vorschau = pos("vorschauBrief"), end = html.indexOf("</aside>", vorschau);
-  for (const id of ["dsOpen", "qesStartBar", "qesLaunchTop", "qesPanel"]) {
-    assert.ok(vorschau > 0 && pos(id) > vorschau && pos(id) < end, id);
+});
+
+test("Grafische Unterschrift für Rechnung und Erklärung ohne Kartenstart", () => {
+  for (const id of ["signaturDatei", "signaturWahl", "lehrsignatur", "soloSignatur"]) {
+    assert.ok(ohneBloecke.includes('id="' + id + '"'), id);
   }
+  assert.doesNotMatch(ohneBloecke, /qesPanel|docSign|local-signing|Kartenstart|SecSigner|Boreum|QES\./i);
+});
+
+test("Die Steuerung für gespeicherte Angaben bleibt in der Fußzeile erhalten", () => {
+  const footer = ohneBloecke.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/)[1];
+  assert.match(footer, /<span id="merkt">/);
+  assert.match(footer, /<button [^>]*id="vergiss"/);
 });
