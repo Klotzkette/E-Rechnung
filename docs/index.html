@@ -769,8 +769,33 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
   #lehrDialog .adresskopf {padding-top:21px}
   #lehrDialog #soloHinweis {margin:9px 0 18px;font-size:.92rem}
   #lehrDialog summary {font-weight:600;line-height:1.45;font-size:.9rem}
-  #soloAnschriften {margin:16px 0;padding:13px 0;border-block:1px solid var(--line)}
+  #soloAnschriften {margin:0 0 16px;padding:13px 0;border-bottom:1px solid var(--line)}
   #soloAnschriften .felder {margin-top:13px}
+  .lehrBereich,.lehrTermin,.lehrFirma {display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+  .lehrBereich {margin-top:14px}
+  .lehrBereich .eingabefeld {gap:5px}
+  .lehrBereich [data-termine]:empty {display:none}
+  .lehrBereich [data-termine] .lehrTermin {border-left:3px solid var(--line);padding-left:12px}
+  .lehrBereich [data-termine] .lehrTermin + .lehrTermin {margin-top:16px}
+  .lehrBereich button {justify-self:start;white-space:normal;min-height:36px}
+  .lehrBereich .lehrTermin button {justify-self:end}
+  .lehrBereich .lehrFirma {grid-template-columns:minmax(0,1fr) auto;align-items:end}
+  .lehrBereich .lehrFirma + .lehrFirma {margin-top:10px}
+  .lehrBereich .lehrFirmen {border-block:1px solid var(--line);padding:12px 0}
+  .lehrBereich .lehrFirmen summary {font-weight:600;font-size:.92rem}
+  .lehrFirmen .wahl,.lehrFirmen button[data-plus],.lehrFirmen [data-firmen]:not(:empty) {margin-top:12px}
+  .lehrBereich .wahl {align-items:baseline}
+  .lehrBereich [data-anzahl]:not(:empty) {font-size:.83rem;font-weight:500;padding:2px 8px;border-radius:12px;background:var(--pale)}
+  .lehrBereich input[type=date] {min-width:0;max-width:100%;display:block}
+  #soloWortlaut,#lehrwortlaut {overflow-wrap:anywhere}
+  #lehrwortlaut {font:1rem/1.53 var(--serif);border-left:3px solid var(--teal);padding-left:13px}
+  #lehrwortlaut p {margin:10px 0}
+  #lehrerklaerung>.wahl,#lehrerklaerung>.leiste {margin-top:12px}
+  #lehrwortlaut.fehler,#soloWortlaut.fehler {color:var(--err);border-color:var(--err)}
+  @media(max-width:500px){
+    .lehrBereich .felder,#lehrDialog .lehrBereich .felder {grid-template-columns:minmax(0,1fr)}
+    .lehrBereich button {min-height:42px}
+  }
   #soloWortlaut {font:1.03rem/1.53 var(--serif);border-left:3px solid var(--teal);padding-left:15px}
   #soloWortlaut p {margin:10px 0}
   #lehrDialog .soloAusgabe {position:sticky;bottom:0;background:var(--paper);border-top:1px solid var(--line);padding:14px 0 16px}
@@ -1047,15 +1072,12 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
 <section>
   <details id="lehrerklaerung">
     <summary data-en="Declaration under section 127 SGB IV">Erklärung nach § 127 SGB IV</summary>
-    <p class="hinweis" data-en="For a teaching engagement. The declaration uses the sender, recipient and service dates above. The invoice date is the date of the declaration.">Für einen Lehrauftrag. Die Erklärung übernimmt Absender, Empfänger und Leistungszeitraum aus dem Formular. Das Rechnungsdatum ist das Datum der Erklärung.</p>
+    <p class="hinweis" data-en="This declaration uses the invoice date and addresses. You can choose different event dates or omit them.">Die Erklärung übernimmt Rechnungsdatum und Anschriften. Die Veranstaltungstermine können Sie ändern oder weglassen.</p>
     <div class="felder">
       <label class="breit"><span data-en="Teacher’s full name (if different from the sender)">Name der Lehrperson (falls abweichend vom Absender)</span><input id="lehrperson" maxlength="160" autocomplete="off"></label>
-      <label class="breit"><span data-en="Course or topic (optional)">Veranstaltung oder Thema (optional)</span><input id="lehrthema" maxlength="220"></label>
     </div>
-    <div id="lehrwortlaut">
-      <p data-en="When the contract was concluded, my contracting party and I both understood that I would carry out the teaching activity on a self-employed basis.">Mein Vertragspartner und ich sind bei Vertragsschluss übereinstimmend davon ausgegangen, dass ich die Lehrtätigkeit selbständig ausübe.</p>
-      <p data-en="I hereby give my consent to my contracting party to the application of the transitional provision in section 127(1) of Book IV of the German Social Code (SGB IV) to the teaching activity specified in this declaration.">Gegenüber meinem Vertragspartner stimme ich der Anwendung der Übergangsregelung nach § 127 Absatz 1 SGB IV auf die in dieser Erklärung bezeichnete Lehrtätigkeit zu.</p>
-    </div>
+    <div id="lehrUmfang" class="lehrBereich"></div>
+    <div id="lehrwortlaut"></div>
     <p class="hinweis"><span data-en="Check that the statement and the statutory conditions apply to your engagement.">Prüfen Sie, ob diese Erklärung und die gesetzlichen Voraussetzungen zu Ihrem Lehrauftrag passen.</span> <a href="https://www.gesetze-im-internet.de/sgb_4/__127.html" target="_blank" rel="noopener noreferrer" data-en="Read section 127 SGB IV (German)">§ 127 SGB IV lesen</a></p>
     <label class="wahl" id="lehrsignaturWahl" hidden><input id="lehrsignatur" type="checkbox"><span data-en="Use the selected signature image in the declaration">Gewähltes Unterschriftsbild in die Erklärung einfügen</span></label>
     <label class="wahl"><input id="erklaerungBeilegen" type="checkbox"><span data-en="Include a separate declaration PDF when saving the invoice">Beim Speichern der Rechnung als separate PDF beilegen</span></label>
@@ -1159,6 +1181,37 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
 </aside></div>
 
 </main>
+<template id="lehrBereich">
+  <div class="lehrTermin">
+    <label class="eingabefeld"><span data-en="Event name (optional)">Name der Veranstaltung (optional)</span><input data-thema maxlength="220" autocomplete="off"></label>
+    <label class="eingabefeld"><span data-en="Event date">Veranstaltungstermin</span>
+      <select data-zeit>
+        <option value="leistung" data-en="Use the invoice service dates">Leistungsdatum der Rechnung</option>
+        <option value="eigen" data-en="Choose a date or period">Datum oder Zeitraum angeben</option>
+        <option value="ohne" data-en="General · no event date">Allgemein · ohne Veranstaltungsdatum</option>
+      </select>
+    </label>
+    <div class="felder">
+      <label><span data-en="Date or start (optional)">Tag oder Beginn (optional)</span><input data-von type="date" min="2000-01-01" max="2099-12-31"></label>
+      <label><span data-en="End (optional)">Ende (optional)</span><input data-bis type="date" min="2000-01-01" max="2099-12-31"></label>
+    </div>
+  </div>
+  <div data-termine></div>
+  <button type="button" class="still" data-plus="termin" data-en="+ Add event">+ Weitere Veranstaltung</button>
+  <details class="lehrFirmen">
+    <summary><span data-en="Additional companies">Weitere Unternehmen</span> <span data-anzahl></span></summary>
+    <label class="wahl"><input type="checkbox" data-gruppe><span data-en="Include the contracting party’s subsidiaries and sister companies">Tochter- und Schwestergesellschaften des Vertragspartners einbeziehen</span></label>
+    <div data-firmen></div>
+    <button type="button" class="still" data-plus="firma" data-en="+ Add company">+ Unternehmen hinzufügen</button>
+    <label class="wahl" hidden><input type="checkbox" data-erster checked><span data-en="List company names in the first paragraph">Unternehmen im ersten Absatz namentlich nennen</span></label>
+  </details>
+</template>
+<template id="lehrFirma">
+  <div class="lehrFirma">
+    <label class="eingabefeld"><span data-en="Company name">Unternehmensname</span><input maxlength="200" autocomplete="off"></label>
+    <button type="button" class="still" data-en="Remove">Entfernen</button>
+  </div>
+</template>
 <dialog id="lehrDialog" class="archivfenster" aria-labelledby="soloTitel" aria-describedby="soloHinweis">
   <div class="adresskopf">
     <h2 id="soloTitel" data-en="Declaration under section 127 SGB IV">Erklärung nach § 127 SGB IV</h2>
@@ -1170,10 +1223,8 @@ footer p{max-width:100ch;margin:5px 0}footer pre{white-space:pre-wrap;overflow-w
     <label><span data-en="Contracting party">Vertragspartner</span><input id="soloEmpfaenger" required maxlength="200" autocomplete="off"></label>
     <label><span data-en="Place of issue (optional)">Ausstellungsort (optional)</span><input id="soloOrt" maxlength="100" autocomplete="off"></label>
     <label><span data-en="Date of declaration">Datum der Erklärung</span><input id="soloDatum" type="date" required min="2000-01-01" max="2099-12-31"></label>
-    <label><span data-en="Teaching date or start date">Lehrtag oder Beginn</span><input id="soloVon" type="date" required min="2000-01-01" max="2099-12-31"></label>
-    <label><span data-en="End date (optional)">Ende (optional)</span><input id="soloBis" type="date" min="2000-01-01" max="2099-12-31"></label>
-    <label class="breit"><span data-en="Course or topic (optional)">Veranstaltung oder Thema (optional)</span><input id="soloThema" maxlength="220"></label>
   </div>
+  <div id="soloUmfang" class="lehrBereich"></div>
   <details id="soloAnschriften">
     <summary data-en="Check or add addresses (optional)">Anschriften prüfen oder ergänzen (optional)</summary>
     <div class="felder">
@@ -3710,7 +3761,7 @@ WFlaIAAAAAAAACSfAAAPhAAAtsNYWVogAAAAAAAAYpcAALeHAAAY2XBhcmEAAAAAAAMAAAACZmYAAPKn
    PDF/A-3b mit eingebetteter XML. Keine fremden Bibliotheken; läuft im Browser und in Node. */
 const ERechnung = (() => {
 "use strict";
-const VERSION = "3.7";
+const VERSION = "3.8";
 const MONATE = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const LAENDER = {AT: "Österreich", CH: "Schweiz", FR: "Frankreich", NL: "Niederlande", BE: "Belgien", LU: "Luxemburg", IT: "Italien",
@@ -6199,6 +6250,7 @@ function pruefeEingabe(feld) {
 function rechne() {
   const e = lies(), v = ERechnung.vorschau(e);
   leAktualisieren(e, v.datumText);
+  zeigeLehrtext($("lehrwortlaut"),{...e,lehrerklaerung:e.lehrerklaerung || erklaerungsangaben()});
   [...po.children].forEach((d, i) => {
     const q = c => d.querySelector("." + c), zeit = q("h").value.trim() !== "";
     q("betrag").readOnly = zeit;
@@ -6609,12 +6661,112 @@ function inBrowserOrdner(ordner, name, bytes) {
   return imRechnungsordner(ordner, [{name,bytes}]);
 }
 
-// Alle Fassungen verwenden dieselben geprüften Rechnungsdaten. Im Ordner liegt die XML auch beim PDF separat.
+// Gleiche Bedienung für die Anlage und die separat bearbeitete Erklärung.
+// Nur die Anlage kann ihren ersten Termin laufend aus der Rechnung beziehen.
+function lehrEditor(solo) {
+  const praefix = solo ? "solo" : "lehr";
+  const box = $(praefix+"Umfang");
+  box.append($("lehrBereich").content.cloneNode(true));
+  const q = key => box.querySelector("[data-"+key+"]");
+  const erstes = box.querySelector(".lehrTermin");
+  const weitere = q("termine"), firmen = q("firmen"), zeit = q("zeit");
+  const plusTermin = box.querySelector('[data-plus="termin"]');
+  const plusFirma = box.querySelector('[data-plus="firma"]');
+  const terminVorlage = erstes.cloneNode(true);
+  terminVorlage.querySelector("select").closest("label").remove();
+  if (solo) zeit.querySelector('[value="leistung"]').remove();
+  for (const [feld, suffix] of Object.entries({thema:solo ? "Thema" : "thema", zeit:"Zeit", von:"Von", bis:"Bis", gruppe:"Gruppe", erster:"Erster"})) {
+    q(feld).id = praefix+suffix;
+  }
+  function status() {
+    const verborgen = zeit.value !== "eigen";
+    erstes.querySelector(".felder").hidden = verborgen;
+    q("von").disabled = q("bis").disabled = verborgen;
+    q("erster").closest("label").hidden = !firmen.childElementCount;
+    const anzahl = [...firmen.querySelectorAll("input")].filter(f => f.value.trim()).length;
+    q("anzahl").textContent = [q("gruppe").checked ? tr("Unternehmensgruppe","Group") : "", anzahl || ""].filter(Boolean).join(" · ");
+  }
+  function einfuegen(art, wert, fokus = false) {
+    const firma = art === "firma";
+    const zeile = firma ? $("lehrFirma").content.firstElementChild.cloneNode(true) : terminVorlage.cloneNode(true);
+    if (firma) {
+      const input = zeile.querySelector("input");
+      if (!document.body.classList.contains("muster-aktiv")) input.setAttribute("list","bekannt");
+      input.value = wert;
+      firmen.append(zeile);
+    } else {
+      for (const feld of ["thema","von","bis"]) zeile.querySelector("[data-"+feld+"]").value = wert[feld] || "";
+      const knopf = document.createElement("button");
+      knopf.type = "button";
+      knopf.className = "still";
+      knopf.textContent = "Veranstaltung entfernen";
+      knopf.dataset.en = "Remove event";
+      zeile.append(knopf);
+      weitere.append(zeile);
+    }
+    beschrifte(zeile);
+    zeile.querySelector("button").onclick = () => {
+      zeile.remove();
+      box.dispatchEvent(new Event("input",{bubbles:true}));
+      (firma ? plusFirma : plusTermin).focus();
+    };
+    if (fokus) {
+      box.dispatchEvent(new Event("input",{bubbles:true}));
+      zeile.querySelector("input").focus();
+    }
+  }
+  plusTermin.onclick = () => einfuegen("termin",{},true);
+  plusFirma.onclick = () => einfuegen("firma","",true);
+  function daten() {
+    return {
+      zeit:zeit.value, von:q("von").value, bis:q("bis").value,
+      weitere:[...weitere.children].map(zeile=>({
+        thema:zeile.querySelector("[data-thema]").value.trim(),
+        von:zeile.querySelector("[data-von]").value, bis:zeile.querySelector("[data-bis]").value
+      })),
+      unvollstaendig:[...box.querySelectorAll('input[type=date]:enabled')].some(f=>!f.validity.valid),
+      gruppe:q("gruppe").checked, erster:q("erster").checked,
+      firmen:[...firmen.querySelectorAll("input")].map(f=>f.value.trim())
+    };
+  }
+  function setze(u = {}) {
+    zeit.value = u.zeit === "ohne" ? "ohne" : solo || u.zeit === "eigen" ? "eigen" : "leistung";
+    q("von").value = u.von || "";
+    q("bis").value = u.bis || "";
+    q("gruppe").checked = u.gruppe === true;
+    q("erster").checked = u.erster !== false;
+    weitere.replaceChildren();
+    firmen.replaceChildren();
+    for (const e of u.weitere || []) einfuegen("termin",e);
+    for (const f of u.firmen || []) einfuegen("firma",f);
+    box.querySelector("details").open = !!(q("gruppe").checked || firmen.childElementCount);
+    status();
+  }
+  box.addEventListener("input",status);
+  document.addEventListener("formularsprache",status);
+  return {daten,setze};
+}
+const lehrUmfang = lehrEditor(false), soloUmfang = lehrEditor(true);
+function zeigeLehrtext(ziel, e) {
+  let absaetze;
+  try {
+    absaetze = lehrWortlaut(e);
+    ziel.classList.remove("fehler");
+  } catch (x) {
+    absaetze = [x.message];
+    ziel.classList.add("fehler");
+  }
+  ziel.replaceChildren(...absaetze.map(text => {
+    const p = document.createElement("p");
+    p.textContent = text;
+    return p;
+  }));
+}
 function erklaerungsangaben() {
   return {
     person: $("lehrperson").value.trim(), thema: $("lehrthema").value.trim(),
     mitSignatur: $("lehrsignatur").checked,
-    wortlaut: [...$("lehrwortlaut").querySelectorAll("p")].map(p => p.textContent.trim())
+    umfang: lehrUmfang.daten()
   };
 }
 
@@ -6627,6 +6779,8 @@ function erklaerungZuruecksetzen() {
   $("erklaerungBeilegen").checked = false;
   $("lehrperson").value = "";
   $("lehrthema").value = "";
+  lehrUmfang.setze();
+  soloUmfang.setze();
   $("erklaerungStatus").textContent = "";
 }
 
@@ -6635,13 +6789,8 @@ async function lehrDatei(e, format) {
   const a = e.absender, b = e.empfaenger, angaben = e.lehrerklaerung;
   const person = angaben.person || a.name.trim();
   if (!person || !b.name.trim()) throw Error(t("Bitte den Namen der Lehrperson und den des Empfängers eintragen.", "Enter the teacher’s name and the recipient’s name."));
-  if (!e.datum || !e.leistung_von || [e.datum, e.leistung_von, e.leistung_bis].some(d => d && !/^(?:20\d\d)-\d\d-\d\d$/.test(d))) {
-    throw Error(t("Bitte Rechnungsdatum und Leistungsdatum vollständig eintragen.", "Enter the invoice date and the service date in full."));
-  }
-  if (e.leistung_bis && e.leistung_bis < e.leistung_von) throw Error(t("Das Ende des Leistungszeitraums liegt vor dem Beginn.", "The end of the service period precedes its start."));
-  const df = new Intl.DateTimeFormat(en ? "en-GB" : "de-DE", {dateStyle:"long", timeZone:"UTC"});
-  const datum = iso => df.format(new Date(iso + "T00:00:00Z"));
-  const zeitraum = datum(e.leistung_von) + (e.leistung_bis && e.leistung_bis !== e.leistung_von ? " – " + datum(e.leistung_bis) : "");
+  if (!e.datum) throw Error(t("Bitte das Datum der Erklärung eintragen.", "Enter the declaration date."));
+  const datum = lehrDatum(e.datum, en);
   const titel = t("Zustimmung nach § 127 SGB IV", "Consent under section 127 SGB IV");
   const ort = partei => [partei.plz, partei.ort].filter(Boolean).join(" ");
   const zeilen = [];
@@ -6659,10 +6808,9 @@ async function lehrDatei(e, format) {
   absatz(b.strasse);
   absatz(ort(b));
   if (b.land && b.land.toUpperCase() !== "DE") absatz(b.land);
-  absatz([e.ausstellungsort ?? a.ort, datum(e.datum)].filter(Boolean).join(", "), {rechts:true, abstand:1});
-  absatz(t("Lehrtätigkeit", "Teaching engagement") + " · " + zeitraum, {fett:true, abstand:1});
-  absatz(angaben.thema);
-  for (const text of angaben.wortlaut) absatz(text, {abstand:1});
+  absatz([e.ausstellungsort ?? a.ort, datum].filter(Boolean).join(", "), {rechts:true, abstand:1});
+  absatz(t("Lehrtätigkeit", "Teaching engagement"), {fett:true, abstand:1});
+  for (const text of lehrWortlaut(e)) absatz(text, {abstand:1});
   if (angaben.mitSignatur && e.signatur) zeilen.push({signatur:true, abstand:1});
   absatz(person, {abstand:angaben.mitSignatur && e.signatur ? 0 : 2});
   const input={titel, autor:person, sprache:e.sprache, schrift:e.schrift, signatur:angaben.mitSignatur ? e.signatur : null, zeilen};
@@ -6672,6 +6820,58 @@ async function lehrDatei(e, format) {
   const name = [t("Erklaerung-127", "Declaration-127"), e.datum, teil(b.name), teil(e.nummer || "")].filter(Boolean).join("-") + "." + format;
   return {typ:t("Erklärung (PDF)", "Declaration (PDF)"), name, bytes,
     mime:format === "docx" ? "application/vnd.openxmlformats-officedocument.wordprocessingml.document" : "application/pdf"};
+}
+
+// Vorschau und beide Dokumentformate teilen sich denselben Wortlaut.
+// Ein Verzicht auf Veranstaltungstermine ändert weder Beleg- noch Leistungsdatum.
+function lehrDatum(iso, en) {
+  const d = new Date(iso+"T00:00:00Z");
+  if (!/^20\d\d-\d\d-\d\d$/.test(iso) || !Number.isFinite(d.getTime()) || d.toISOString().slice(0,10) !== iso) {
+    throw Error(en ? "Please enter a valid date." : "Bitte ein gültiges Datum eintragen.");
+  }
+  return new Intl.DateTimeFormat(en ? "en-GB" : "de-DE", {dateStyle:"long", timeZone:"UTC"}).format(d);
+}
+function lehrWortlaut(e) {
+  const en = e.sprache === "en", t = (de, english) => en ? english : de;
+  const a = e.lehrerklaerung, u = a.umfang || {};
+  if (u.unvollstaendig) throw Error(t("Bitte unvollständige Veranstaltungstermine ergänzen oder leeren.", "Complete or clear any unfinished event dates."));
+  const ersterTermin = u.zeit === "ohne" ? {} : u.zeit === "eigen" ? u : {von:e.leistung_von || e.leistung_bis, bis:e.leistung_bis};
+  const termine = [{thema:a.thema, von:ersterTermin.von, bis:ersterTermin.bis}, ...(u.weitere || [])];
+  const veranstaltungen = [];
+  for (const {thema, von, bis} of termine) {
+    const name = (thema || "").trim().replace(/^(?:"(.+)"|„(.+)“|“(.+)”|»(.+)«|«(.+)»)$/u, "$1$2$3$4$5").trim();
+    if (!name && !von && !bis) continue;
+    if (bis && !von) throw Error(t("Bitte für das Enddatum auch den Beginn der Veranstaltung eintragen.", "Enter a start date for the event with an end date."));
+    if (bis && bis < von) throw Error(t("Das Ende der Veranstaltung liegt vor dem Beginn.", "The event ends before its start date."));
+    const dauer = bis && bis !== von;
+    const datum = !von ? "" : dauer ? t("vom ","from ") + lehrDatum(von,en) + t(" bis zum "," to ") + lehrDatum(bis,en)
+      : t("am ","on ") + lehrDatum(von,en);
+    const titel = name ? (en ? "“" : "„") + name + (en ? "”" : "“") : t("Veranstaltung","Event");
+    veranstaltungen.push([titel,datum].filter(Boolean).join(" "));
+  }
+  const firmen = [...new Set((u.firmen || []).map(s=>s.trim()).filter(Boolean))];
+  const erweitert = u.gruppe || firmen.length;
+  const nennung = firmen.length ? t("Diese Erklärung gilt auch für ", "This declaration also applies to ") + firmen.join(", ").replace(/\.$/,"") + "." : "";
+  const erster = [
+    erweitert
+      ? t("Mein jeweiliger Vertragspartner und ich sind bei Vertragsschluss übereinstimmend davon ausgegangen, dass ich die Lehrtätigkeit selbständig ausübe.",
+          "When each contract was concluded, the respective contracting party and I both understood that I would carry out the teaching activity on a self-employed basis.")
+      : t("Mein Vertragspartner und ich sind bei Vertragsschluss übereinstimmend davon ausgegangen, dass ich die Lehrtätigkeit selbständig ausübe.",
+          "When the contract was concluded, my contracting party and I both understood that I would carry out the teaching activity on a self-employed basis."),
+    u.gruppe && t("Diese Erklärung erstreckt sich auch auf die Tochter- und Schwestergesellschaften meines Vertragspartners.",
+                  "This declaration also covers my contracting party’s subsidiaries and sister companies."),
+    u.erster !== false && nennung
+  ];
+  const text = [erster.filter(Boolean).join(" ")];
+  if (veranstaltungen.length) text.push(veranstaltungen.join(", "));
+  else text.push(t("Diese Erklärung gilt allgemein für meine Lehrtätigkeit.", "This declaration applies to my teaching activities in general."));
+  text.push(erweitert
+    ? t("Gegenüber dem jeweiligen Vertragspartner stimme ich der Anwendung der Übergangsregelung nach § 127 Absatz 1 SGB IV auf meine Lehrtätigkeit zu.",
+        "I give my consent to each contracting party to the application of the transitional provision in section 127(1) of Book IV of the German Social Code (SGB IV) to my teaching activities.")
+    : t("Gegenüber meinem Vertragspartner stimme ich der Anwendung der Übergangsregelung nach § 127 Absatz 1 SGB IV auf die in dieser Erklärung bezeichnete Lehrtätigkeit zu.",
+        "I hereby give my consent to my contracting party to the application of the transitional provision in section 127(1) of Book IV of the German Social Code (SGB IV) to the teaching activity specified in this declaration."));
+  if (erweitert) text.push([u.erster === false && nennung, t("Die Erklärung gilt für alle Vorgenannten.", "This declaration applies to all parties named above.")].filter(Boolean).join(" "));
+  return text;
 }
 
 async function erklaerungSpeichern(e, format, status) {
@@ -6694,19 +6894,21 @@ function soloOeffnen() {
     soloStrasse:a.strasse, soloOrt:a.ort, soloWohnort:a.ort, soloPlz:a.plz,
     soloEmpfaenger:b.name, soloZusatz:b.zusatz, soloZielStrasse:b.strasse,
     soloZielOrt:b.ort, soloZielPlz:b.plz, soloZielLand:b.land,
-    soloDatum:e.datum, soloVon:e.leistung_von, soloBis:e.leistung_bis, soloThema:info.thema
+    soloDatum:e.datum, soloThema:info.thema
   };
-  const quelle = JSON.stringify(felder);
+  const umfang = info.umfang.zeit === "leistung"
+    ? {...info.umfang,zeit:"eigen",von:e.leistung_von || e.leistung_bis,bis:e.leistung_bis}
+    : info.umfang;
+  const quelle = JSON.stringify({felder,umfang});
   if (quelle !== soloQuelle) {
     for (const [id, wert] of Object.entries(felder)) $(id).value = wert || "";
     $("soloAnschriften").open = !!(a.strasse || a.plz || a.ort || a.name && info.person || b.strasse || b.zusatz || b.plz || b.ort);
+    soloUmfang.setze(umfang);
     soloQuelle = quelle;
   }
   $("soloSignaturWahl").hidden = !signatur;
   $("soloSignatur").checked = !!signatur && info.mitSignatur;
-  $("soloWortlaut").replaceChildren(...info.wortlaut.map(text => {
-    const p = document.createElement("p"); p.textContent = text; return p;
-  }));
+  zeigeLehrtext($("soloWortlaut"),soloDaten());
   $("soloStatus").textContent = "";
   for (const el of lehrDialog.querySelectorAll("[aria-invalid]")) el.removeAttribute("aria-invalid");
   lehrDialog.showModal();
@@ -6720,7 +6922,7 @@ function soloDaten() {
     absender:{name:v("Firma"), strasse:v("Strasse"), plz:v("Plz"), ort:v("Wohnort")},
     empfaenger:{name:v("Empfaenger"), zusatz:v("Zusatz"), strasse:v("ZielStrasse"),
       plz:v("ZielPlz"), ort:v("ZielOrt"), land:v("ZielLand")},
-    signatur, lehrerklaerung:{...erklaerungsangaben(), person:v("Person"), thema:v("Thema"), mitSignatur:$("soloSignatur").checked}
+    signatur, lehrerklaerung:{umfang:soloUmfang.daten(), person:v("Person"), thema:v("Thema"), mitSignatur:$("soloSignatur").checked}
   };
 }
 async function soloSpeichern(format) {
@@ -6729,19 +6931,17 @@ async function soloSpeichern(format) {
   status.classList.remove("fehler");
   for (const feld of lehrDialog.querySelectorAll("input")) {
     feld.removeAttribute("aria-invalid");
-    if ((feld.required && !feld.value.trim()) || !feld.validity.valid ||
-        (feld.id === "soloBis" && feld.value && feld.value < $("soloVon").value)) {
+    if (feld.disabled) continue;
+    if ((feld.required && !feld.value.trim()) || !feld.validity.valid) {
       feld.setAttribute("aria-invalid","true");
       feld.focus();
       status.classList.add("fehler");
-      status.textContent = feld.id === "soloBis" && feld.value && feld.value < $("soloVon").value
-        ? tr("Das Ende der Lehrtätigkeit liegt vor dem Beginn.", "The end date precedes the start date.")
-        : tr("Bitte prüfen Sie das Feld „","Please check “") + feld.labels[0].textContent.trim() + tr("“.","”.");
+      status.textContent = tr("Bitte prüfen Sie das Feld „","Please check “") + feld.labels[0].textContent.trim() + tr("“.","”.");
       return;
     }
   }
   const daten = soloDaten();
-  const controls = lehrDialog.querySelectorAll("input,button");
+  const controls = lehrDialog.querySelectorAll("input:enabled, select:enabled, button:enabled");
   soloBeschaeftigt = true;
   controls.forEach(f => f.disabled = true);
   status.textContent = tr("Erklärung wird erstellt …","Creating declaration …");
@@ -6756,6 +6956,7 @@ lehrDialog.addEventListener("cancel", ev => { if (soloBeschaeftigt) ev.preventDe
 lehrDialog.addEventListener("input", ev => {
   ev.stopPropagation();
   ev.target.removeAttribute("aria-invalid");
+  zeigeLehrtext($("soloWortlaut"),soloDaten());
   $("soloStatus").textContent = "";
 });
 $("soloPdf").addEventListener("click", () => soloSpeichern("pdf"));
@@ -6766,7 +6967,8 @@ async function nurErklaerung(format) {
   const knoepfe = [$("erklaerungPdf"), $("erklaerungWord")];
   knoepfe.forEach(b => { b.disabled = true; });
   try {
-    if (datumsfelder.some(f => ["da","lv","lb"].includes(f.quelle.id) && f.unvollstaendig())) {
+    const benoetigt = $("lehrZeit").value === "leistung" ? ["da","lv","lb"] : ["da"];
+    if (datumsfelder.some(f => benoetigt.includes(f.quelle.id) && f.unvollstaendig())) {
       throw Error(tr("Bitte die Datumsangaben vervollständigen.", "Complete the date fields."));
     }
     const e = lies();
@@ -7841,6 +8043,9 @@ async function rechnungSpeichern({e, a, dateien, ordner, bestaetigt, auswahl, nu
       if (gespeichert.length) erstes = {wo:ordner.name};
     }
   } else for (const d of zuSpeichern) {
+    // WebKit kann bei direkt aufeinanderfolgenden Downloads die erste PDF
+    // verwerfen. Vor der nächsten Datei Zeit für die Übergabe lassen.
+    if (!imOrdner && gespeichert.length) await new Promise(fertig=>setTimeout(fertig,150));
     const ergebnis = await speichere(d.name, d.bytes, d.mime, false, ziel, !fragen && da.includes(d.name));
     if (!ergebnis.ok) { fehler = ergebnis; break; }
     gespeichert.push(d.name);
@@ -8278,6 +8483,7 @@ async function beispiel(xr) {
   $("standardMerken").checked = false;
   $("erklaerungBeilegen").checked = false;
   $("lehrperson").value = $("lehrthema").value = "";
+  lehrUmfang.setze();
   layoutPositionen = {}; layoutMeldung(true);
   setzeSignatur();
   $("rechnungsformat").value = xr ? "hybrid" : "zugferd";
@@ -8339,7 +8545,7 @@ function zustand() {                                       // für das Weiterlau
   const f = {};
   for (const id of ["rechnungsformat", ...Object.keys(B_FELDER), ...Object.keys(E_FELDER), ...A_FELDER.map(x => "a_" + x)]) f[id] = $(id).value;
   return {f, sprache, leEditor:leStand(), lehrperson:$("lehrperson").value, lehrthema:$("lehrthema").value,
-    lehrAnlage:$("erklaerungBeilegen").checked, lehrsignatur:$("lehrsignatur").checked, nummerMitJahr: $("nummerMitJahr").checked, positionen: lies().positionen, beispielAbsender, beispielBrief, layoutPositionen};
+    lehrUmfang:lehrUmfang.daten(), lehrAnlage:$("erklaerungBeilegen").checked, lehrsignatur:$("lehrsignatur").checked, nummerMitJahr: $("nummerMitJahr").checked, positionen: lies().positionen, beispielAbsender, beispielBrief, layoutPositionen};
 }
 const ding = v => !!v && typeof v === "object" && !Array.isArray(v);
 // Gemerktes nur in der erwarteten Form übernehmen – beim Start, beim Abgleich und aus einer geladenen Datei: nichts als bekannte Textfelder
@@ -8410,6 +8616,7 @@ function setze(alt, nurBrief) {
   if (Array.isArray(alt.positionen) && alt.positionen.length) { po.replaceChildren(); alt.positionen.forEach(p => zeile(positionszahlen(p, von, sprache))); }
   $("lehrperson").value = typeof alt.lehrperson === "string" ? alt.lehrperson : "";
   $("lehrthema").value = typeof alt.lehrthema === "string" ? alt.lehrthema : "";
+  lehrUmfang.setze(alt.lehrUmfang);
   $("erklaerungBeilegen").checked = alt.lehrAnlage === true;
   $("nummerMitJahr").checked = alt.nummerMitJahr === true;
   synchronisiereDaten(true);
