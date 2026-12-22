@@ -8,6 +8,8 @@
 
 Zum Starten genügt die HTML-Datei. Wenn Sie die ZIP herunterladen, entpacken Sie sie zuerst.
 
+Die HTML-Datei enthält beide Schriftfamilien in komprimierter Form. Das Formular entpackt sie lokal. Beim schnellen Tippen fasst die Vorschau mehrere Eingaben zusammen. In aktuellen Browsern komprimiert das Formular auch Word-, Excel- und ZIP-Dateien, wenn sich dadurch Platz sparen lässt.
+
 1. Legen Sie auf dem Desktop einen eigenen Ordner an. Speichern Sie `E-Rechnung.html` darin und öffnen Sie die Datei per Doppelklick. Das Formular läuft lokal im Browser, auch ohne Internet.
 2. Tragen Sie unter **Meine Angaben** Ihre Absenderdaten ein. Ergänzen Sie Empfänger, Rechnungsdatum, Leistungsbeschreibung und Honorar. Für längere Beschreibungen können Sie mehrere Absätze verwenden. Die Vorschau zeigt den Umbruch auf bis zu drei Rechnungsseiten.
 3. Prüfen Sie den Brief über **Vergrößern** in der Vorschau. Auf dem Handy wechseln Sie oben mit **Formular**, **Vorschau** und **Ausgabe** zwischen den Ansichten.
@@ -64,6 +66,8 @@ Das Formular aktualisiert im selben Unterordner die Datei `E-Rechnung-Adressbuch
 Je nach Browser müssen Sie beim nächsten Öffnen die Freigabe bestätigen. Über **Browser-Downloads verwenden** trennen Sie die Ordnerverbindung. Bereits gespeicherte Dateien bleiben erhalten.
 
 **Auf dem iPhone und in Browsern ohne Ordnerfreigabe** können Sie nach der Ausgabe **ZIP mit Unterordner „Rechnungen“** wählen. Entpacken Sie die ZIP am gewünschten Ort. Das gesamte Adressbuch können Sie jeweils per Häkchen hinzufügen. Behalten Sie diese ZIP für die eigene Ablage und senden Sie nur die für den Empfänger bestimmten Dokumente.
+
+**Wenn der Browser den Speicherzugriff blockiert**, schließen Sie weitere Fenster des Formulars und versuchen Sie es erneut. Wenn das Formular nur im Arbeitsspeicher weiterläuft, sichern Sie Ihre Daten als Dateien, bevor Sie die Seite neu laden.
 
 **Beim Aktualisieren** sichern Sie zuerst Ihre gespeicherten Angaben und Rechnungs-XMLs. Wenn Sie die HTML-Datei verschieben, umbenennen oder in einem anderen Browser öffnen, sehen Sie je nach Browser einen anderen lokalen Datenbestand.
 

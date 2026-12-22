@@ -32,7 +32,10 @@ function ladeSeite(pfad) {
   if (!m) throw new Error("docs/index.html: Der Skriptblock des Kerns (Kommentar „E-Rechnung-Formular – Kern.“) wurde nicht gefunden");
   const modul = {exports: {}};
   new Function("module", m[1])(modul);
-  const [normal, fett, icc, sansNormal, sansFett] = BLOECKE.map(id => block(html, id));
+  const [normal, fett, icc, sansNormal, sansFett] = BLOECKE.map(id => {
+    const bytes = block(html, id);
+    return id === "farbprofil" || !modul.exports.schriftDaten ? bytes : modul.exports.schriftDaten(bytes);
+  });
   return {E: modul.exports, mittel: {normal, fett, icc, arial: {normal: sansNormal, fett: sansFett}}, html};
 }
 

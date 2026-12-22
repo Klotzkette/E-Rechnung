@@ -531,3 +531,14 @@ test("Die IBAN braucht auch bei Rest 1 gültige Prüfziffern und in Deutschland 
     meldet({absender: {iban}}, /IBAN/);
   }
 });
+
+test("Schnelle Vorschau ordnet Stundensummen auch hinter einer unfertigen Position richtig zu", () => {
+  const v = E.vorschau(eingabe({positionen:[
+    {text:"Offen", betrag:""},
+    {text:"Kurs", stunden:"1,5", satz:"120"},
+    {text:"Unklar", stunden:"–", satz:"40"},
+    {text:"Fahrt", stunden:"1", satz:"40"}
+  ]}));
+  assert.deepEqual(v.posNetto, ["180,00", "40,00"]);
+  assert.deepEqual([...v.zeilenNetto], [undefined,"180,00",undefined,"40,00"]);
+});
