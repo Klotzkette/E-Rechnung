@@ -72,8 +72,19 @@ test("Seite: die base64-Blöcke (beide Schriftfamilien und Farbprofil) sind da, 
     bytes[id] = Buffer.from(b64, "base64");
     assert.equal(bytes[id].toString("base64"), b64, `${id}: lässt sich verlustfrei lesen und wieder schreiben`);
   }
-  for (const id of ["schrift-normal", "schrift-fett", "sans-normal", "sans-fett"]) {
-    const b = bytes[id];
+  // Exakt die ursprünglichen Schriften aus Version 3.8, einschließlich aller Zeichen.
+  const hash = {
+    "schrift-normal": "bb816daf1456d8a7ddf407ff6676021d1218a54589effd64da58857181de30f3",
+    "schrift-fett": "47074c2236074dec85bfed455f2f7efbd8a8b0efe10de9a8fcb93a8e26f58cf6",
+    "sans-normal": "bbb5443fff50b820560a52764da07d3bde5bef56ae69c9551f138fa9a711e738",
+    "sans-fett": "ac074ebc684855a36a7412aff70deb554ee697b5aa2a1652d22ab118d62bc373",
+  };
+  for (const id of Object.keys(hash)) {
+    const gepackt = bytes[id], b = Buffer.from(lade().E.schriftDaten(gepackt));
+    assert.ok(gepackt.length < b.length, id);
+    assert.equal(require("node:crypto").createHash("sha256").update(b).digest("hex"), hash[id], id);
+    assert.throws(() => lade().E.schriftDaten(gepackt.subarray(0, -1)), /beschädigt/);
+    bytes[id] = b;
     assert.ok(b.length > 10000, `${id}: eine ganze Schrift`);
     assert.equal(b.readUInt32BE(0), 0x00010000, `${id}: TrueType`);
     const tabellen = Array.from({length: b.readUInt16BE(4)}, (_, i) => b.toString("latin1", 12 + 16 * i, 16 + 16 * i));
@@ -293,4 +304,13 @@ test("§ 127 · mehrere Veranstaltungen und Unternehmen, eigene Zeiträume und v
       await assert.rejects(erzeuge(e,"docx"), /Beginn|start date|Datum|date/);
     }
   }
+});
+
+test("Schriftlader beendet sich bei ungültiger Größe, Länge und Rückverweis", () => {
+  const {E} = lade();
+  for (const daten of [[], [255,255,255,255,0], [1,0,0,0,0xf0,255],
+    [5,0,0,0,0,1,0], [5,0,0,0,16,1,0,0], [7,0,0,0,17,1,1,0]]) {
+    assert.throws(() => E.schriftDaten(Uint8Array.from(daten)), /beschädigt/);
+  }
+  assert.deepEqual([...E.schriftDaten(Uint8Array.of(6,0,0,0,16,3,1,0,16,4))], [3,3,3,3,3,4]);
 });

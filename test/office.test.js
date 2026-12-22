@@ -17,9 +17,16 @@ function paket(bytes) {
     const nameLaenge = zip.readUInt16LE(zeiger + 28);
     const name = zip.toString("utf8", zeiger + 46, zeiger + 46 + nameLaenge);
     assert.equal(zip.readUInt32LE(lokal), 0x04034b50);
-    assert.equal(zip.readUInt16LE(lokal + 8), 0);
+    const methode = zip.readUInt16LE(lokal + 8), gepackt = zip.readUInt32LE(lokal + 18);
+    assert.ok(methode === 0 || methode === 8);
+    assert.equal(methode, zip.readUInt16LE(zeiger + 10));
+    assert.equal(gepackt, zip.readUInt32LE(zeiger + 20));
+    assert.equal(laenge, zip.readUInt32LE(lokal + 22));
     const anfang = lokal + 30 + zip.readUInt16LE(lokal + 26) + zip.readUInt16LE(lokal + 28);
-    dateien.set(name, zip.subarray(anfang, anfang + laenge));
+    const daten = zip.subarray(anfang, anfang + gepackt);
+    const roh = methode === 8 ? require("node:zlib").inflateRawSync(daten) : daten;
+    assert.equal(roh.length, laenge);
+    dateien.set(name, roh);
     zeiger += 46 + nameLaenge + zip.readUInt16LE(zeiger + 30) + zip.readUInt16LE(zeiger + 32);
   }
   assert.equal(zeiger, ende);
@@ -137,4 +144,19 @@ test("Override: unvollständige Angaben exportieren einen Entwurf ohne Rechnungs
   assert.match(text, /Example Studio/);
   assert.match(text, /Design consultation/);
   assert.match(text, /TBD/);
+});
+
+test("ZIP nutzt DEFLATE nur bei Platzgewinn und funktioniert auch ohne CompressionStream", async t => {
+  const inhalt = "Grüße aus Bonn. ".repeat(200), teile = [["Rechnungen/Übung.xml", inhalt], ["a.bin", Uint8Array.of(12)]];
+  const a = await E.officeZip(teile);
+  const stream = globalThis.CompressionStream;
+  t.after(() => { globalThis.CompressionStream = stream; });
+  globalThis.CompressionStream = undefined;
+  const b = await E.officeZip(teile);
+  assert.equal(Buffer.from(b).readUInt16LE(8), 0);
+  assert.deepEqual(paket(a), paket(b));
+  assert.equal(paket(a).get(teile[0][0]).toString(), inhalt);
+  let kannDeflate = false;
+  try { kannDeflate = !!new stream("deflate-raw"); } catch { /* Ältere Node-Version. */ }
+  if (kannDeflate) assert.ok(a.length < b.length / 2);
 });

@@ -53,6 +53,7 @@ function speicher() {
   const feld = {addEventListener(){},classList:{toggle(){}}};
   const liste = [];
   const code = [
+    abschnitt("async function withOutputLock(", "async function outputHandle("),
     abschnitt("const folderContactKey =", "async function reloadFolderContacts("),
     abschnitt("const addressFileName =", "let outputBundle ="),
     "return {outputFolderReady,syncAddressFile};"
@@ -229,4 +230,102 @@ test("Wird eine Datei erst beim Schließen abgelehnt, nennt der Fehler die berei
   const ok = dateiausgabe();
   await ok.speichern();
   assert.equal(ok.fertig.at(-1), "Beleg.pdf");
+});
+
+function zeitlimit() {
+  let ablauf;
+  return {start(fn) { ablauf = fn; }, stop() { ablauf = null; }, ausloesen() { ablauf?.(); }};
+}
+
+test("Ein nicht antwortender Ordnerspeicher blockiert die Ausgabe nicht dauerhaft", async () => {
+  const request = {}, zeit = zeitlimit();
+  const code = abschnitt("async function ordnerMerken(", "const RECHNUNGEN =");
+  const merken = new Function("indexedDB","setTimeout","clearTimeout", code + "return ordnerMerken;")(
+    {open() { return request; }}, zeit.start, zeit.stop);
+  const wartet = merken(false);
+  zeit.ausloesen();
+  await assert.rejects(wartet, /blocked/);
+  let geschlossen = false;
+  request.result = {close() { geschlossen = true; }};
+  request.onsuccess();
+  assert.ok(geschlossen, "späte Datenbankverbindung wieder geschlossen");
+});
+
+test("Zeitlimit bricht eine ausstehende Transaktion ab, abgeschlossene bleiben unberührt", async () => {
+  const zeit = zeitlimit();
+  const frist = new Function("setTimeout","clearTimeout",
+    abschnitt("function speicherFrist(", "const RECHNUNGEN =") + "return speicherFrist;")(zeit.start, zeit.stop);
+  let abbruch = 0;
+  const tx = {abort() { abbruch++; }};
+  frist(tx, assert.fail)();
+  zeit.ausloesen();
+  assert.equal(abbruch, 0);
+  const wartet = new Promise((ok, fehl) => frist(tx, fehl));
+  zeit.ausloesen();
+  await assert.rejects(wartet, /timeout/);
+  assert.equal(abbruch, 1);
+});
+
+function sperre(request, zeit) {
+  const code = abschnitt("async function withOutputLock(", "async function outputHandle(");
+  return new Function("navigator","setTimeout","clearTimeout","tr",code + "return withOutputLock;")(
+    {locks:{request}},zeit.start,zeit.stop,de=>de);
+}
+
+test("Ein blockiertes Web Lock bricht die Warteschlange ab und schreibt auch später nicht", async () => {
+  const zeit = zeitlimit();
+  let start, anzahl = 0;
+  const lock = sperre((key, {signal}, fn) => new Promise((ok,fehl) => {
+    start = fn;
+    signal.addEventListener("abort", () => fehl(signal.reason));
+  }), zeit);
+  const wartet = lock("test", () => ++anzahl);
+  zeit.ausloesen();
+  await assert.rejects(wartet, /belegt/);
+  assert.throws(start, /timeout/);
+  assert.equal(anzahl, 0);
+});
+
+test("Laufende Schreibvorgänge erhalten Zeit und werden bei Fehlern nicht wiederholt", async () => {
+  const zeit = zeitlimit();
+  let anzahl = 0;
+  const lock = sperre(async (key, {signal}, fn) => {
+    const lauf = fn();
+    zeit.ausloesen();
+    assert.equal(signal.aborted, false);
+    return lauf;
+  }, zeit);
+  await assert.rejects(lock("test", async () => {
+    anzahl++;
+    throw new DOMException("Ordner nicht mehr frei","SecurityError");
+  }), /nicht mehr frei/);
+  assert.equal(anzahl, 1);
+  const lokal = sperre(() => { throw new DOMException("nicht erlaubt","SecurityError"); }, zeit);
+  assert.equal(await lokal("test", () => ++anzahl), 2);
+});
+
+test("Auch eine Webansicht ohne Antwort auf das Abbruchsignal lässt einen neuen Versuch zu", async () => {
+  const zeit = zeitlimit();
+  let belegt = true;
+  const lock = sperre((key, options, fn) => belegt ? new Promise(() => {}) : fn(), zeit);
+  const wartet = lock("test", assert.fail);
+  zeit.ausloesen();
+  await assert.rejects(wartet, /belegt/);
+  belegt = false;
+  assert.equal(await lock("test", () => "ok"), "ok");
+});
+
+test("Hängende Ordnerprüfung endet, verspätete Freigabe startet keinen zweiten Zugriff", async () => {
+  const zeit = zeitlimit();
+  let antwort, weitere = 0;
+  const pruefen = new Function("setTimeout","clearTimeout","zugriff","rechnungsordner",
+    abschnitt("async function ordnerPruefen(", "async function ladeZiel(") + "return freigegeben;")(
+    zeit.start, zeit.stop, {mode:"readwrite"}, () => { weitere++; });
+  const basis = {queryPermission:() => new Promise(ok => { antwort = ok; })};
+  const wartet = pruefen({basis, ordner:{}});
+  zeit.ausloesen();
+  assert.equal(await wartet,false);
+  antwort("granted");
+  assert.equal(await pruefen({ordner:{queryPermission:async () => "granted"}}),true);
+  assert.equal(weitere,0);
 });
