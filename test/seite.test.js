@@ -203,17 +203,21 @@ test("Jeder Start ist hell, auch bei dunklem System und früherer Auswahl. Umsch
   }
 });
 
-test("§ 127 SGB IV lässt sich aus dem Schnellzugriff ohne Rechnungsdaten als PDF und Word ausgeben", async () => {
+function ladeErklaerung() {
   const {E,mittel} = lade();
   const start = html.indexOf("async function lehrDatei(");
   const ende = html.indexOf("async function erklaerungSpeichern(",start);
   assert.ok(start > 0 && ende > start);
-  const erzeuge = new Function("ERechnung","ladeMittel",html.slice(start,ende)+"return lehrDatei;")(E,()=>mittel);
+  return new Function("ERechnung","ladeMittel",html.slice(start,ende)+"return lehrDatei;")(E,()=>mittel);
+}
+
+test("§ 127 SGB IV lässt sich aus dem Schnellzugriff ohne Rechnungsdaten als PDF und Word ausgeben", async () => {
+  const erzeuge = ladeErklaerung();
   assert.ok(html.indexOf('id="lehrOeffnen"') > 0 && html.indexOf('id="lehrOeffnen"') < html.indexOf('id="angaben"'));
   for (const sprache of ["de","en"]) {
     const e = {sprache, datum:"2026-03-10", leistung_von:"2026-03-01", leistung_bis:"2026-03-02",
       schrift:"times", ausstellungsort:"Bonn", absender:{name:"",ort:"Köln"}, empfaenger:{name:"Lernhaus"},
-      lehrerklaerung:{person:"Erika Muster", thema:"Kunst", wortlaut:["Absatz 1","Absatz 2"]}};
+      lehrerklaerung:{person:"Erika Muster", thema:"Kunst"}};
     const pdf = await erzeuge(e,"pdf"), word = await erzeuge(e,"docx");
     assert.equal(Buffer.from(pdf.bytes).subarray(0,5).toString(),"%PDF-");
     assert.equal(Buffer.from(word.bytes).subarray(0,2).toString(),"PK");
@@ -241,4 +245,52 @@ test("Die Steuerung für gespeicherte Angaben bleibt in der Fußzeile erhalten",
   const footer = ohneBloecke.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/)[1];
   assert.match(footer, /<span id="merkt">/);
   assert.match(footer, /<button [^>]*id="vergiss"/);
+});
+
+test("§ 127 · Allgemeine Erklärung ohne Veranstaltung, Rechnungsdaten bleiben unverändert", async () => {
+  const erzeuge = ladeErklaerung();
+  for (const sprache of ["de","en"]) {
+    const e = {sprache, datum:"2026-03-10", leistung_von:"2026-03-01", leistung_bis:"2026-03-02",
+      schrift:"times", absender:{name:"Erika Muster"}, empfaenger:{name:"Lernhaus"},
+      lehrerklaerung:{umfang:{zeit:"ohne"}}};
+    const vorher = JSON.stringify(e);
+    const daten = await erzeuge(e,"data");
+    const text = daten.zeilen.map(z=>z.text).join(" ");
+    assert.match(text, sprache === "de" ? /allgemein für meine Lehrtätigkeit/ : /my teaching activities in general/);
+    assert.match(text, sprache === "de" ? /10\. März 2026/ : /10 March 2026/);
+    assert.doesNotMatch(text, /[12]\. März|[12] March|undefined|Invalid Date/);
+    assert.equal(JSON.stringify(e), vorher);
+    const ohne = {...e, leistung_von:"", leistung_bis:"", lehrerklaerung:{umfang:{zeit:"eigen"}}};
+    assert.deepEqual((await erzeuge(ohne,"data")).zeilen, daten.zeilen);
+    await assert.rejects(erzeuge({...ohne,datum:""},"pdf"),/Datum|date/);
+  }
+});
+
+test("§ 127 · mehrere Veranstaltungen und Unternehmen, eigene Zeiträume und verbundene Gesellschaften", async () => {
+  const erzeuge = ladeErklaerung();
+  for (const sprache of ["de","en"]) {
+    const de = sprache === "de";
+    const umfang = {zeit:"ohne",gruppe:true,erster:true,firmen:["Firma A","","Firma B"],
+      weitere:[{thema:'"Sicherheit"',von:"2026-04-04"},{thema:"„Digitales“",von:"2026-05-08",bis:"2026-05-09"}]};
+    const e = {sprache, datum:"2026-03-10", leistung_von:"2026-03-01", leistung_bis:"2026-03-02",
+      schrift:"times", absender:{name:"Erika Muster"}, empfaenger:{name:"Lernhaus"},
+      lehrerklaerung:{thema:"Kunst",umfang}};
+    const daten = await erzeuge(e,"data");
+    const praefix = daten.zeilen.findIndex(z=>z.text===(de ? "Lehrtätigkeit" : "Teaching engagement"));
+    assert.ok(praefix>0);
+    const absaetze = daten.zeilen.slice(praefix+1,-1).map(z=>z.text);
+    assert.match(absaetze[0],/Firma A, Firma B/);
+    assert.match(absaetze[0],de ? /Tochter- und Schwestergesellschaften/ : /subsidiaries and sister companies/);
+    assert.equal(absaetze[1],de ? "„Kunst“, „Sicherheit“ am 4. April 2026, „Digitales“ vom 8. Mai 2026 bis zum 9. Mai 2026"
+      : "“Kunst”, “Sicherheit” on 4 April 2026, “Digitales” from 8 May 2026 to 9 May 2026");
+    assert.match(absaetze.at(-1),de ? /alle Vorgenannten/ : /all parties named above/);
+    umfang.erster = umfang.gruppe = false;
+    const geaendert = (await erzeuge(e,"data")).zeilen;
+    assert.doesNotMatch(geaendert[praefix+1].text,/Firma A|Tochter-|subsidiaries/);
+    assert.match(geaendert.at(-2).text,/Firma A, Firma B/);
+    for (const termin of [{bis:"2026-05-09"},{von:"2026-05-08",bis:"2026-05-04"},{von:"2026-02-29"}]) {
+      umfang.weitere = [termin];
+      await assert.rejects(erzeuge(e,"docx"), /Beginn|start date|Datum|date/);
+    }
+  }
 });

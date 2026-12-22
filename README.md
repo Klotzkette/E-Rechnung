@@ -104,13 +104,19 @@ Die lokale Nummernliste hilft, einen doppelten Vollstorno zu vermeiden. Sie merk
 
 ### Erklärung für Lehrtätigkeiten nach § 127 SGB IV
 
-**Ohne Rechnung** öffnen Sie oben **Erklärung § 127 SGB IV**. Tragen Sie die Lehrperson, den Vertragspartner, das Datum der Erklärung und den Lehrtag oder Zeitraum ein. Thema und Anschriften sind optional. Prüfen Sie den Wortlaut und wählen Sie **PDF speichern** oder **Word speichern**. Eine Rechnungsnummer, Bankverbindung oder ein Honorar brauchen Sie dafür nicht.
+**Ohne Rechnung** öffnen Sie oben **Erklärung § 127 SGB IV**. Tragen Sie die Lehrperson, den Vertragspartner und das Datum der Erklärung ein. Die Anschriften sind optional. Prüfen Sie den Wortlaut und wählen Sie **PDF speichern** oder **Word speichern**. Eine Rechnungsnummer, Bankverbindung oder ein Honorar brauchen Sie dafür nicht.
 
 Das Fenster übernimmt vorhandene Angaben aus dem Formular. Sie können dort zum Beispiel eine andere Anschrift eintragen, ohne die Rechnung zu ändern. Wählen Sie vor dem Öffnen Deutsch oder Englisch. Ein unter **Grafische Unterschrift** geladenes Bild lässt sich auf Wunsch in die Erklärung einfügen.
 
 **Zusammen mit der Rechnung** öffnen Sie im Formular **Erklärung nach § 127 SGB IV** und setzen den Haken bei **Beim Speichern der Rechnung als separate PDF beilegen**. Über **PDF und Erklärung speichern** erhalten Sie zwei getrennte PDF-Dateien. Die Erklärung liegt auch dem vollständigen Rechnungspaket bei. **Nur XML speichern** gibt weiterhin ausschließlich die Rechnungsdaten aus.
 
-Prüfen Sie, ob die gesetzlichen Voraussetzungen für Ihren Lehrauftrag erfüllt sind. [Gesetzestext zu § 127 SGB IV](https://www.gesetze-im-internet.de/sgb_4/__127.html)
+In beiden Varianten können Sie den Umfang der Erklärung festlegen.
+
+- **Allgemein · ohne Veranstaltungsdatum** lässt den Termin weg. Für eine allgemeine Erklärung lassen Sie auch den Veranstaltungsnamen leer. Das Datum der Erklärung bleibt erhalten. Das Leistungsdatum der Rechnung bleibt unverändert.
+- **Weitere Veranstaltung** fügt jeweils einen Eintrag hinzu. Wählen Sie für jede Veranstaltung bei Bedarf einen Tag oder einen Zeitraum. Im Text stehen die Namen in Anführungszeichen. Die Einträge sind durch Kommas getrennt.
+- **Weitere Unternehmen** klappt die Angaben zu den Unternehmen auf. Fügen Sie die Namen einzeln hinzu oder wählen Sie Vorschläge aus dem Adressbuch. Sie können zusätzlich Tochter- und Schwestergesellschaften einbeziehen. Die Namen stehen wahlweise im ersten oder letzten Absatz. Der Schlusssatz bezieht alle Vorgenannten ein.
+
+Prüfen Sie die Vorschau, die Reichweite der Erklärung und die gesetzlichen Voraussetzungen für jeden Lehrauftrag. [Gesetzestext zu § 127 SGB IV](https://www.gesetze-im-internet.de/sgb_4/__127.html)
 
 ### Schrift und Anordnung
 
